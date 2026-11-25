@@ -23,7 +23,7 @@ def test_tam_lon_va_tem_san_pham_con_hang(server, tmp_path):
     assert urls == [f"{SITE}/san-pham/{p['id']}/" for p in ok], "mỗi SP còn hàng một tem, đúng đường dẫn trang sản phẩm"
     assert h.count('<section class="page tags">') == -(-len(ok) // 21), "21 tem mỗi trang A4"
     assert h.count('class="qr"') == len(ok) + 2, "tấm lớn có 2 mã: web và Zalo"
-    assert "ghé shop nhận hàng" in h and "8:00–21:00" in h and "Áo bóng đá đẹp, chọn size vừa ý, đặt ngay tại Sport 238!" in h
+    assert "8:00–21:00" in h and not re.search(r"(?i)giữ hàng|nhận hàng|ghé shop", h) and "Áo bóng đá đẹp, chọn size vừa ý, đặt ngay tại Sport 238!" in h
     assert not re.search(r"\d\.\d{3}đ", h), "tem không in giá (giá đổi thì tem cũ vẫn đúng)"
     assert not re.search(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng", h)
 

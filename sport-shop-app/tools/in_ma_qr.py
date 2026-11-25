@@ -45,7 +45,7 @@ def build(products, site, shop, zalo, chi_tam_lon=False, review=""):
     <figure class="z">{qr_svg("https://zalo.me/" + zalo)}<figcaption><b>Nhắn Zalo shop</b><span>{e(zalo[:4] + " " + zalo[4:7] + " " + zalo[7:])}</span></figcaption></figure>
     {f'<figure class="z">{qr_svg(review)}<figcaption><b>Đánh giá shop</b><span>trên Google</span></figcaption></figure>' if review else ""}
   </div>
-  <ol class="steps"><li>Quét mã, chọn size, màu</li><li>Gửi đơn qua Zalo hoặc Messenger</li><li>Shop giữ hàng, bạn <b>ghé shop nhận hàng</b></li></ol>
+  <ol class="steps"><li>Quét mã, chọn size, màu</li><li>Gửi đơn qua Zalo hoặc Messenger</li><li>Shop nhắn lại xác nhận đơn</li></ol>
   <p class="addr">{e(ADDRESS)}<br>{e(HOURS)}</p>
   <p class="web">{e(site.replace("https://", "").replace("http://", ""))}</p>
 </section>"""

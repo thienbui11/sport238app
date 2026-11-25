@@ -5,7 +5,7 @@
 - Gửi đơn không cần dán: Messenger điền sẵn (m.me/...?text=đúng nội dung đơn), giỏ, hỏi shop, đặt đội;
   điện thoại có nút Chia sẻ của máy → chữ đơn điền sẵn (không ảnh thì chỉ gửi chữ); máy tính không có nút này.
 Chạy:  py tests/test_gui_don.py http://localhost:3602 [http://localhost:3000]      (in "KẾT QUẢ: N lỗi")"""
-import json, sys, urllib.parse, urllib.request
+import json, re, sys, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 B = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3602").rstrip("/")
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(B + "/"); pg.wait_for_selector("#grid .card")
     ok(pg.inner_text("h1").strip() == SLOGAN, f"tiêu đề lớn là khẩu hiệu mới ({pg.inner_text('h1')!r})")
-    ok("ghé shop nhận hàng" in pg.inner_text(".hero"), "phần mở đầu vẫn ghi 'ghé shop nhận hàng'")
+    ok(not re.search(r"(?i)giữ hàng|nhận hàng|ghé shop", pg.inner_text("body")), "không còn câu giữ hàng / ghé shop nhận hàng (chủ shop yêu cầu 25/11)")
     tiles = pg.eval_on_selector_all(".cat[data-go]", "e=>e.map(x=>x.dataset.go)")
     ok(tiles == ORDER, f"ô danh mục: quần áo, giày trước Cờ cúp ({tiles[:6]})")
     chips = pg.eval_on_selector_all(".chips [data-c]", "e=>e.map(x=>x.dataset.c)")

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   icons: { apple: "/icon-192.png" },
   appleWebApp: { capable: true, title: "SPORT 238", statusBarStyle: "default" },
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL), alternates: { canonical: "/" } } : {}),
-  openGraph: { type: "website", locale: "vi_VN", siteName: "SPORT 238", title: "SPORT 238 – Đồ bóng đá, giày, phụ kiện", description: `${SLOGAN} Chọn size, nhắn shop qua Zalo hoặc Messenger, ghé shop nhận hàng tại KCN An Hiệp, Vĩnh Long.`, ...(SITE_URL ? { url: "/", images: [{ url: "/logo.png", alt: "SPORT 238" }] } : {}) },
+  openGraph: { type: "website", locale: "vi_VN", siteName: "SPORT 238", title: "SPORT 238 – Đồ bóng đá, giày, phụ kiện", description: `${SLOGAN} Chọn size, nhắn shop qua Zalo hoặc Messenger. SPORT 238 – KCN An Hiệp, Vĩnh Long.`, ...(SITE_URL ? { url: "/", images: [{ url: "/logo.png", alt: "SPORT 238" }] } : {}) },
   title: "SPORT 238 – Đồ bóng đá, giày, phụ kiện | KCN An Hiệp",
   description: "SPORT 238 – KCN An Hiệp, Vĩnh Long: áo bóng đá, giày bóng đá, quần áo thể thao, đồng phục đội nhóm, phụ kiện bóng đá. Mở cửa 8:00–21:00 hằng ngày.",
 };
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="wrap">
               <div>
                 <p className="fb"><img src="/logo-96.webp" alt="" width={40} height={40} loading="lazy" />{site.name} – KCN AN HIỆP</p>
-                <p>Đồ bóng đá, giày, quần áo thể thao, phụ kiện. Chọn hàng trên web, nhắn shop qua Zalo hoặc Messenger, rồi ghé shop nhận hàng.</p>
+                <p>Đồ bóng đá, giày, quần áo thể thao, phụ kiện. Chọn hàng trên web, nhắn shop qua Zalo hoặc Messenger.</p>
               </div>
               <ul>
                 <li><Icon n="pin" /><span id="fad">{site.address}</span></li>

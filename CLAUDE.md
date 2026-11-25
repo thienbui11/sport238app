@@ -5,7 +5,8 @@
 ## Quy tắc kinh doanh (không được phá)
 - Cửa hàng: **SPORT 238 – KCN An Hiệp**, 238 ấp Thuận Điền, xã Phú Túc, tỉnh Vĩnh Long (Ngã 3 KCN An Hiệp). Zalo 0962374770. Facebook `facebook.com/Sport238` (Messenger `m.me/Sport238`). Tên Facebook có thể nhập cả đường dẫn; luôn chuẩn hóa về tên trang.
 - Web **chỉ hiển thị sản phẩm**. Khách chọn size/màu, thêm giỏ, **sao chép đơn** rồi nhắn shop qua Zalo/Messenger. Không thanh toán online.
-- **Shop không giao hàng.** Không dùng chữ "ship", "giao hàng", "phí giao", "gửi hàng". Luôn ghi **"ghé shop nhận hàng"** (kèm địa chỉ).
+- **Shop không giao hàng.** Không dùng chữ "ship", "giao hàng", "phí giao", "gửi hàng". **Không ghi các câu "giữ hàng cho bạn", "ghé shop nhận hàng", "ghé lấy"** (chủ shop yêu cầu 25/11/2026, thay quy tắc cũ "luôn ghi ghé shop nhận hàng"); vẫn hiện địa chỉ và giờ mở cửa ("Địa chỉ cửa hàng").
+- Tin nhắn gửi shop (giỏ hàng, hỏi shop) **không ghi mã sản phẩm** (chủ shop yêu cầu 25/11/2026); có tên, size/màu, số lượng, giá, link ảnh/trang SP.
 - **Giờ mở cửa: 8:00–21:00, tất cả các ngày trong tuần** (chủ shop xác nhận 24/11/2026). Sửa ở `CFG.hours` trong `storefront.template.html` và `HOURS` trong `sport-shop-next/frontend/lib/shop.ts`.
 - **Không chặn cứng khi đặt vượt tồn kho** (chủ shop quyết định 24/11/2026): vẫn cho thêm vào giỏ, hiện cảnh báo "Số lượng vượt tồn kho trên web, shop sẽ kiểm tra lại khi chốt đơn", tin nhắn gửi shop có ghi chú. Biến thể tồn 0 thì vẫn không thêm được (ghi "Tạm hết hàng").
 - Dữ liệu hàng lấy từ **Sapo POS** bằng file Excel (nút "Xuất file"), **không có API**. Tồn kho là ảnh chụp theo đợt (ghi "Tồn kho cập nhật ngày …", shop xác nhận khi chốt đơn).

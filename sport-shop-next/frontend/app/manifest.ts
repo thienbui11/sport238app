@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "SPORT 238 – KCN An Hiệp",
     short_name: "SPORT 238",
-    description: `${SLOGAN} Ghé shop nhận hàng tại KCN An Hiệp, Vĩnh Long.`,
+    description: `${SLOGAN} SPORT 238 – KCN An Hiệp, Vĩnh Long.`,
     lang: "vi",
     start_url: "/",
     scope: "/",

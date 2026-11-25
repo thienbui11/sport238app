@@ -34,6 +34,10 @@ with sync_playwright() as p:
     bad=re.findall(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng|vận chuyển",pg.inner_text("body"))
     pg.click("#cb");txt=pg.inner_text("#dr");bad+=re.findall(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng",txt);pg.click("#dx")
     if bad:fail(f"còn chữ giao/ship: {bad}")
+    # chủ shop yêu cầu 25/11/2026: bỏ các câu "giữ hàng cho bạn", "ghé shop nhận hàng"
+    pg.click("#cb");drt=pg.inner_text("#dr");pg.click("#dx")
+    bad2=re.findall(r"(?i)giữ hàng|nhận hàng|ghé shop|ghé lấy",pg.inner_text("body")+" "+drt+" "+(pg.get_attribute("meta[property='og:description']","content") or ""))
+    if bad2:fail(f"còn câu giữ hàng/ghé shop nhận hàng: {bad2}")
     # 3. link Facebook
     for sel,want in [("#sfb","https://www.facebook.com/Sport238"),("#ff","https://www.facebook.com/Sport238"),("#fs","https://m.me/Sport238"),("[data-fp]","https://www.facebook.com/Sport238"),("[data-fb]","https://m.me/Sport238"),("#fab","https://zalo.me/0962374770")]:
         got=pg.get_attribute(sel,"href")

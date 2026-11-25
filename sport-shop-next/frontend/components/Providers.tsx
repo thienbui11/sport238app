@@ -141,8 +141,8 @@ export default function Providers({ site, children }: { site: Site; children: Re
   const orderText = () => {
     if (items.length === 0) return "Chào shop, mình muốn hỏi về sản phẩm ạ.";
     const over = items.some((i) => i.qty > i.stock);
-    const lines = items.map((i, n) => `${n + 1}. ${i.name}${i.lb ? " – " + i.lb : ""} [${i.sku}] x${i.qty} = ${money(i.price * i.qty)}${i.qty > i.stock ? ` (vượt tồn kho trên web, web ghi còn ${i.stock})` : ""}${i.img ? `\n   Ảnh: ${absUrl(i.img)}` : ""}`);
-    return `Chào shop, mình muốn đặt:\n${lines.join("\n")}${over ? "\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn." : ""}\nTổng: ${money(total)}\nMình sẽ ghé shop nhận hàng. Shop giữ hàng giúp mình nhé!`;
+    const lines = items.map((i, n) => `${n + 1}. ${i.name}${i.lb ? " – " + i.lb : ""} x${i.qty} = ${money(i.price * i.qty)}${i.qty > i.stock ? ` (vượt tồn kho trên web, web ghi còn ${i.stock})` : ""}${i.img ? `\n   Ảnh: ${absUrl(i.img)}` : ""}`);
+    return `Chào shop, mình muốn đặt:\n${lines.join("\n")}${over ? "\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn." : ""}\nTổng: ${money(total)}\nShop xác nhận giúp mình nhé!`;
   };
   const cartLink = () => `${location.origin}/?gio=${packCart(cart)}`;
   const takeIncoming = (mode: "replace" | "merge" | "skip") => {

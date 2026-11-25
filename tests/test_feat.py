@@ -1,6 +1,6 @@
 import os
 OUTDIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),"out");os.makedirs(OUTDIR,exist_ok=True)
-import json,sys,urllib.request
+import json,re,sys,urllib.request
 from playwright.sync_api import sync_playwright
 B=sys.argv[1] if len(sys.argv)>1 else "http://localhost:3000"
 try:
@@ -65,8 +65,8 @@ def run(label,viewport,touch=False):
         ok(int(pg.locator(".ci .qty").first.inner_text().replace("−","").replace("+","").strip())==int(first_qty.replace("−","").replace("+","").strip())+1,"nút + tăng số lượng")
         txt=pg.input_value("#ordtxt")
         print("\n----- TIN NHẮN -----\n"+txt+"\n--------------------")
-        ok("Chào shop, mình muốn đặt" in txt and "Size "+size_ok["option1"] in txt and size_ok["sku"] in txt,"tin nhắn có tên, size, mã SKU")
-        ok("Tổng:" in txt and "ghé shop nhận hàng" in txt,"tin nhắn có tổng tiền và dòng nhận hàng tại shop")
+        ok("Chào shop, mình muốn đặt" in txt and "Size "+size_ok["option1"] in txt and size_ok["sku"] not in txt,"tin nhắn có tên, size; không ghi mã sản phẩm (chủ shop yêu cầu 25/11)")
+        ok("Tổng:" in txt and "Shop xác nhận giúp mình" in txt and not re.search(r"(?i)giữ hàng|nhận hàng|ghé shop",txt),"tin nhắn có tổng tiền, không còn câu giữ hàng/ghé shop nhận hàng")
         ok(not any(w in txt.lower() for w in ["ship","giao hàng","phí giao"]),"tin nhắn không có chữ ship/giao hàng")
         ok(pg.is_visible("#ordbox") and pg.is_visible("#cp"),"có khung tin nhắn và nút 'Sao chép đơn hàng'")
         # --- 4. sao chép đơn ---

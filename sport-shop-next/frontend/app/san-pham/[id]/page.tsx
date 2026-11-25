@@ -35,7 +35,7 @@ function describe(p: Product, label = p.name) {
     `Giá ${priceRange(p)}.`,
     sizes.length ? `Size ${sizes.join(", ")}.` : "",
     p.stock > 0 ? "Còn hàng." : "Tạm hết hàng.",
-    "Chọn size, nhắn shop qua Zalo, ghé shop nhận hàng tại KCN An Hiệp, Vĩnh Long.",
+    "Chọn size, nhắn shop qua Zalo. SPORT 238 – KCN An Hiệp, Vĩnh Long.",
   ].filter(Boolean).join(" ");
 }
 

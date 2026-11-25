@@ -83,7 +83,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
   // A4: câu hỏi sao chép sẵn cho shop
   const question = () => [
     `Chào shop, mình muốn hỏi về sản phẩm: ${p.name}`,
-    [v ? `Mã ${v.sku}` : `Mã ${p.id}`, size ? `size ${size}` : "", multi ? `${lbl.toLowerCase()} ${color}` : ""].filter(Boolean).join(", "),
+    [size ? `size ${size}` : "", multi ? `${lbl.toLowerCase()} ${color}` : ""].filter(Boolean).join(", "),
     location.href.split("#")[0],
   ].join(String.fromCharCode(10));
   const bad = (!!v && v.stock <= 0) || (!v && !needSize) || (!v && colorStock(p, color) <= 0);
@@ -143,7 +143,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
           {p.desc && <p className="desc">{p.desc}</p>}
           <p className="upd">{updated && `Tồn kho cập nhật ngày ${updated}. `}Shop xác nhận còn hàng khi chốt đơn.</p>
           <section className="visit2" aria-labelledby="gs-h">
-            <h2 id="gs-h"><Icon n="store" />Ghé shop nhận hàng</h2>
+            <h2 id="gs-h"><Icon n="store" />Địa chỉ cửa hàng</h2>
             <ul className="info">
               <li><Icon n="pin" /><span>{site.address}</span></li>
               <li><Icon n="clock" /><span>Mở cửa {HOURS.time}, {HOURS.days}</span></li>

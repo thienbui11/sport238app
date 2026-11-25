@@ -60,8 +60,8 @@ with sync_playwright() as pw:
             clip = pg.evaluate("navigator.clipboard.readText()")
             name = sized.get("display_title") or sized["title"]
             ok(z.url.startswith("https://zalo.me/"), "Hỏi qua Zalo: mở Zalo")
-            ok(name in clip and f"Mã {v['sku']}" in clip and f"size {v['option1']}" in clip and v["option2"] in clip and f"/san-pham/{sized['id']}/" in clip,
-               f"câu hỏi sao chép sẵn có tên, mã, size, màu, link ({clip!r})")
+            ok(name in clip and v['sku'] not in clip.split("/san-pham/")[0] and f"size {v['option1']}" in clip and v["option2"] in clip and f"/san-pham/{sized['id']}/" in clip,
+               f"câu hỏi sao chép sẵn có tên, size, màu, link; không ghi mã ({clip!r})")
             ok("Đã sao chép câu hỏi" in pg.inner_text("#toast"), "báo đã sao chép câu hỏi")
             z.close()
             ok((pg.get_attribute("#askm", "href") or "").startswith("https://m.me/"), "Hỏi qua Messenger: link m.me")

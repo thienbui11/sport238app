@@ -39,7 +39,7 @@ for p in prods:
     d = meta(h, "name", "description") or ""
     titles.add(t); descs.add(d)
     if name not in t: bad.append(f"{p['id']}: title '{t}'")
-    if not d or name not in d or "ghé shop nhận hàng" not in d: bad.append(f"{p['id']}: description")
+    if not d or name not in d or "KCN An Hiệp" not in d: bad.append(f"{p['id']}: description")
     if meta(h, "property", "og:title") != t: bad.append(f"{p['id']}: og:title")
     if html.escape(name, quote=False) not in h: bad.append(f"{p['id']}: tên SP không có sẵn trong HTML")
     ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)

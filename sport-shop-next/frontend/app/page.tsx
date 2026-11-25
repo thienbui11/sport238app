@@ -26,7 +26,7 @@ export default async function Home() {
           <div>
             <span className="kick">Shop bóng đá · KCN An Hiệp</span>
             <h1 id="hero-h">Áo bóng đá đẹp, chọn size vừa ý, <em>đặt ngay tại Sport 238!</em></h1>
-            <p className="lead">Áo CLB, áo không logo, giày bóng đá, vớ và phụ kiện. Xem tồn kho từng size, gửi đơn qua Zalo hoặc Messenger, shop giữ hàng, bạn ghé shop nhận hàng.</p>
+            <p className="lead">Áo CLB, áo không logo, giày bóng đá, vớ và phụ kiện. Xem tồn kho từng size, gửi đơn qua Zalo hoặc Messenger.</p>
             <div className="hbtns">
               <a className="btn" href="#san-pham">Xem sản phẩm<Icon n="arrow" /></a>
               <a className="btn light" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo</a>
@@ -38,7 +38,7 @@ export default async function Home() {
             </div>
           </div>
           <aside className="visit" aria-label="Địa chỉ cửa hàng">
-            <div className="vt"><img src="/logo-96.webp" alt="" width={48} height={48} /><div><b>Ghé shop nhận hàng</b><span>{site.name} – KCN An Hiệp</span></div></div>
+            <div className="vt"><img src="/logo-96.webp" alt="" width={48} height={48} /><div><b>Địa chỉ cửa hàng</b><span>{site.name} – KCN An Hiệp</span></div></div>
             <ul>
               <li><Icon n="pin" /><span>{site.address}</span></li>
               <li><Icon n="clock" /><span>Mở cửa {HOURS.time}, {HOURS.days}</span></li>
@@ -53,8 +53,8 @@ export default async function Home() {
       <div className="perks">
         <ul className="wrap">
           <li><span className="pi"><Icon n="ruler" /></span><span><b>Xem tồn từng size</b><small>Biết size nào còn trước khi nhắn</small></span></li>
-          <li><span className="pi"><Icon n="box" /></span><span><b>Giữ hàng cho bạn</b><small>Nhắn Zalo, shop xác nhận và giữ hàng</small></span></li>
-          <li><span className="pi"><Icon n="store" /></span><span><b>Ghé shop nhận</b><small>Ngã 3 KCN An Hiệp, mở cửa mỗi ngày</small></span></li>
+          <li><span className="pi"><Icon n="chat" /></span><span><b>Đặt qua Zalo</b><small>Gửi đơn qua Zalo hoặc Messenger</small></span></li>
+          <li><span className="pi"><Icon n="store" /></span><span><b>Ngã 3 KCN An Hiệp</b><small>Mở cửa {HOURS.time} mỗi ngày</small></span></li>
         </ul>
       </div>
 
@@ -65,7 +65,7 @@ export default async function Home() {
         <div className="sh"><div><h2 id="vs-h">Về {site.name}</h2></div></div>
         <div className="about">
           <div className="panel">
-            <p>{site.name} – KCN An Hiệp chuyên quần áo, giày, phụ kiện bóng đá và cầu lông. Nhắn shop để được tư vấn size và giữ hàng, sau đó ghé shop nhận hàng.</p>
+            <p>{site.name} – KCN An Hiệp chuyên quần áo, giày, phụ kiện bóng đá và cầu lông. Nhắn shop qua Zalo hoặc Messenger để được tư vấn size.</p>
             <div className="tags">{SERVICES.map((s) => <span key={s}>{s}</span>)}</div>
           </div>
           <div className="panel">
@@ -89,7 +89,7 @@ export default async function Home() {
         <ol className="steps">
           <li className="step"><i>1</i><div><b>Chọn món</b><p>Chọn size, màu rồi bấm “Thêm vào giỏ”.</p></div></li>
           <li className="step"><i>2</i><div><b>Nhắn shop</b><p>Mở giỏ, bấm gửi đơn qua Zalo hoặc Messenger.</p></div></li>
-          <li className="step"><i>3</i><div><b>Ghé shop nhận hàng</b><p>Shop giữ hàng cho bạn. Mở cửa {HOURS.time} hằng ngày.</p></div></li>
+          <li className="step"><i>3</i><div><b>Shop xác nhận</b><p>Shop nhắn lại xác nhận đơn. Mở cửa {HOURS.time} hằng ngày.</p></div></li>
         </ol>
         <div className="cta">
           <a className="btn" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo {phone(site.zalo)}</a>

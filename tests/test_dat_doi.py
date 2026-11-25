@@ -81,8 +81,8 @@ with sync_playwright() as pw:
             setq(over["option1"], over["inventory_quantity"] + 5 if over["inventory_quantity"] > 0 else 3)
             ok(pg.locator("#tm-over").is_visible(), "số lượng vượt tồn kho: cảnh báo (không chặn)")
             txt = pg.input_value("#tm-msg")
-            ok(all(s in txt for s in ["đội mình muốn đặt đồng phục", kit.get("display_title") or kit["title"], "In tên + số: có", "Danh sách in:", "Logo đội: có", "Tên đội: FC KCN", "Người liên hệ: Anh Tuấn", "vượt tồn kho", "ghé shop nhận hàng"]),
-               "tin nhắn đủ: mẫu, số lượng, in tên số, danh sách, logo, đội, liên hệ, lưu ý tồn, ghé shop nhận")
+            ok(all(s in txt for s in ["đội mình muốn đặt đồng phục", kit.get("display_title") or kit["title"], "In tên + số: có", "Danh sách in:", "Logo đội: có", "Tên đội: FC KCN", "Người liên hệ: Anh Tuấn", "vượt tồn kho", "Shop xác nhận giúp mình"]),
+               "tin nhắn đủ: mẫu, số lượng, in tên số, danh sách, logo, đội, liên hệ, lưu ý tồn, lời nhờ xác nhận")
             ok(not re.search(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng", txt), "tin nhắn không có chữ ship/giao hàng")
             pg.evaluate("navigator.clipboard.writeText('x')")
             with ctx.expect_page() as pi: pg.click("#tm-zalo")

@@ -156,7 +156,7 @@ export default function CartDrawer() {
                 : "Chưa sao chép được tự động. Hãy bấm vào khung tin nhắn ở trên, chọn hết (Ctrl+A), sao chép (Ctrl+C) rồi dán vào chat.")}</span>
             </div>
           </div>
-          <div className="pick" id="dpick"><Icon n="store" /><span>Ghé shop nhận hàng: {site.address}. Mở cửa {HOURS.time} hằng ngày. Shop sẽ nhắn xác nhận và giữ hàng cho bạn.</span></div>
+          <div className="pick" id="dpick"><Icon n="store" /><span>Địa chỉ shop: {site.address}. Mở cửa {HOURS.time} hằng ngày. Shop sẽ nhắn xác nhận đơn cho bạn.</span></div>
         </div>
         <div className="df">
           <div className="sum" hidden={!has}><span>Tạm tính</span><b id="dt">{money(total)}</b></div>

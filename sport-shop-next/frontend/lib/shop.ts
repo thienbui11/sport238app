@@ -33,7 +33,7 @@ export const DEFAULT_SITE = {
   address: "238 ấp Thuận Điền, xã Phú Túc, tỉnh Vĩnh Long (Ngã 3 KCN An Hiệp)",
 };
 export type Site = typeof DEFAULT_SITE;
-/** Giờ mở cửa (khách phải ghé shop nhận hàng nên ghi ở nhiều chỗ) */
+/** Giờ mở cửa (ghi ở nhiều chỗ) */
 export const HOURS = { time: "8:00–21:00", days: "tất cả các ngày trong tuần" };
 /** Số sản phẩm hiện mỗi lần; bấm "Xem thêm" để hiện tiếp */
 export const PAGE = 20;

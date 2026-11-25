@@ -7,7 +7,7 @@ import { BRANDS } from "@/lib/sizes";
 
 export const metadata: Metadata = {
   title: "Bảng size áo bóng đá theo hãng | SPORT 238",
-  description: "Bảng size áo bóng đá RIKI, WIN, Strivend, Bulbal, AMAC, Just Play, Sao Việt, Kaiwin, Egan và gợi ý size theo chiều cao, cân nặng. Ghé shop nhận hàng tại KCN An Hiệp, Vĩnh Long.",
+  description: "Bảng size áo bóng đá RIKI, WIN, Strivend, Bulbal, AMAC, Just Play, Sao Việt, Kaiwin, Egan và gợi ý size theo chiều cao, cân nặng. SPORT 238 – KCN An Hiệp, Vĩnh Long.",
   ...(SITE_URL ? { alternates: { canonical: "/bang-size/" } } : {}),
 };
 

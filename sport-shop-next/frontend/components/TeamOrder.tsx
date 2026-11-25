@@ -1,7 +1,7 @@
 "use client";
 /* B2: Đặt đồng phục đội — chọn mẫu, màu, số lượng theo size, danh sách in tên + số, logo đội → tin nhắn gửi shop.
    Giá in tên + số do chủ shop xác nhận (24/11/2026): từ 5 bộ 15.000đ/bộ, từ 10 bộ 10.000đ/bộ; dưới 5 bộ shop báo giá.
-   Logo đội: shop báo giá. Không thanh toán online; ghé shop nhận hàng. */
+   Logo đội: shop báo giá. Không thanh toán online. */
 import { useEffect, useMemo, useState } from "react";
 import { colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
 import { copyText, shareLink } from "./Extras";
@@ -92,7 +92,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
       ...(team.trim() ? [`Tên đội: ${team.trim()}`] : []),
       ...(who.trim() ? [`Người liên hệ: ${who.trim()}`] : []),
       ...(note.trim() ? [`Ghi chú: ${note.trim()}`] : []),
-      "Mình sẽ ghé shop nhận hàng. Shop xác nhận giúp mình nhé!",
+      "Shop xác nhận giúp mình nhé!",
     ];
     return lines.join(String.fromCharCode(10));
   }, [p, color, qty, sets, shirt, print, unit, printTotal, named, logo, team, who, note, over, sizes]);
