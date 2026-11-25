@@ -210,3 +210,15 @@ def test_lenh_dua_len_nhan_bien_trong_env(tmp_path, monkeypatch):
         assert ghi.read_text() == "khoa-thu"
     finally:
         tat(p)
+
+
+def test_sai_mat_khau_bao_ro(server, tmp_path, monkeypatch):
+    """Trang quản trị đang chạy với mật khẩu khác .env (vd máy chủ thử còn mở): báo rõ, không văng lỗi, không nhập gì."""
+    if not REAL.exists(): pytest.skip("không có file Excel thật")
+    dl = tmp_path / "dl"; dl.mkdir(); shutil.copy(REAL, dl / REAL.name)
+    for k, v in {"ADMIN_PASSWORD": "mat-khau-khac", "SERVER_URL": server["url"], "INBOX": str(tmp_path / "inbox"), "TAI_VE": str(dl),
+                 "DATA_DIR": str(server["data"]), "XUAT_WEB": "html", "THU_MUC_XUAT": str(tmp_path / "dist"), "DEPLOY_CMD": ""}.items():
+        monkeypatch.setenv(k, v)
+    assert daily_update.main([]) == 2
+    assert "KHÔNG ĐĂNG NHẬP ĐƯỢC" in daily_update.LOG.read_text(encoding="utf-8")
+    assert not an.danh_sach_sao_luu(server["data"]) and not (tmp_path / "dist").exists()

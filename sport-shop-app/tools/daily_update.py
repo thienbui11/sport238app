@@ -21,7 +21,7 @@ Cài đặt qua tệp .env cùng thư mục với package.json (hoặc biến m�
   DEPLOY_CMD       lệnh đưa dist lên hosting, vd: npx wrangler pages deploy dist --project-name=sport238
   XUAT_WEB=html    luôn xuất bằng bản HTML dự phòng
 Cần: pip install pandas openpyxl"""
-import datetime, json, os, pathlib, shutil, subprocess, sys, time, urllib.parse, urllib.request
+import datetime, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 APP = HERE.parent
@@ -142,7 +142,15 @@ def nhap(env, server, inbox, data_dir, args):
     products, dropped = conv.build_catalog(str(latest))
     if not products:
         log("File không có sản phẩm thể thao nào, bỏ qua (không thay đổi gì)."); return 1
-    cookie = login(server, env["ADMIN_PASSWORD"])
+    try:
+        cookie = login(server, env["ADMIN_PASSWORD"])
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429):
+            log(f"KHÔNG ĐĂNG NHẬP ĐƯỢC trang quản trị ở {server}: mật khẩu ADMIN_PASSWORD trong tệp .env khác mật khẩu của trang quản trị đang chạy "
+                "(hoặc đã nhập sai nhiều lần nên bị khóa tạm). Hãy đóng mọi cửa sổ trang quản trị đang mở rồi bấm lại cap-nhat-web.bat "
+                "(công cụ tự mở trang quản trị với đúng mật khẩu). Chưa nhập gì, dữ liệu giữ nguyên.")
+            return 2
+        raise
     truoc = _get(server, "/api/admin/products", cookie)["products"]
     canh_bao = an.bat_thuong([p for p in truoc if p.get("active", 1)], products)
     if canh_bao and "--force" not in args:
