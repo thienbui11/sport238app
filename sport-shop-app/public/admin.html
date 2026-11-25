@@ -101,7 +101,7 @@ code{background:var(--sf2);padding:1px 5px;border-radius:5px}
 <div id="app" hidden>
 <div class="tabs"><button type="button" data-t="t1" aria-pressed="true">Sản phẩm &amp; ảnh</button><button type="button" data-t="t2" aria-pressed="false">Nhập từ Sapo</button><button type="button" data-t="t3" aria-pressed="false">Cài đặt shop</button></div>
 <section id="t1">
-<div class="bar"><input type="search" id="s" placeholder="Tìm theo tên hoặc mã sản phẩm…" aria-label="Tìm sản phẩm"><select id="ty" aria-label="Lọc theo danh mục"></select><select id="so" aria-label="Sắp xếp"><option value="">Thứ tự như Sapo</option><option value="sd">Tồn nhiều trước</option><option value="sa">Tồn ít trước</option><option value="n">Tên A–Z</option></select></div>
+<div class="bar"><input type="search" id="s" placeholder="Tìm theo tên hoặc mã sản phẩm…" aria-label="Tìm sản phẩm"><select id="ty" aria-label="Lọc theo danh mục"></select><select id="so" aria-label="Sắp xếp"><option value="n">Tên A–Z</option><option value="">Thứ tự như Sapo</option><option value="sd">Tồn nhiều trước</option><option value="sa">Tồn ít trước</option></select></div>
 <div class="chips" id="chips" role="group" aria-label="Lọc nhanh"></div>
 <div class="bulk" id="bulk" role="region" aria-label="Sửa hàng loạt" hidden>
  <b id="bn"></b>
@@ -135,7 +135,7 @@ code{background:var(--sf2);padding:1px 5px;border-radius:5px}
 var $=function(s){return document.querySelector(s)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var CATS=["Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em","Giày bóng đá","Giày thể thao","Cờ, Cúp, Huy Chương","Phụ kiện thể thao","Vớ/tất ống đồng","Cầu lông"];
 function fbUser(v){v=String(v||"").trim();var m=v.match(/(?:facebook\.com|fb\.com|m\.me)\/(?:profile\.php\?id=)?([^\/?#&\s]+)/i);if(m)v=m[1];return v.replace(/^@/,"")}
-var data={products:[],images:{}},cur=null,edit={},flt={q:"",chip:"all",type:"",sort:""},dirty=false,order=[],sel={},busy=false;
+var data={products:[],images:{}},cur=null,edit={},flt={q:"",chip:"all",type:"",sort:"n"},dirty=false,order=[],sel={},busy=false;
 function nm(p){return p.display_title||p.title}
 function api(u,o){return fetch(u,o).then(function(r){if(r.status===401){$("#login").hidden=false;$("#app").hidden=true;$("#out").hidden=true;throw 0}return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
 function post(u,d){return api(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})}
@@ -159,7 +159,7 @@ function list(){var q=flt.q.trim().toLowerCase(),P=data.products;
  all("[data-ch]").forEach(function(b){b.onclick=function(){flt.chip=b.dataset.ch;list()}});
  var a=base.filter(function(p){return match(p,flt.chip)});
  // Sắp xếp theo tồn: ví dụ lọc "Chưa có ảnh" + "Tồn nhiều trước" để chụp ảnh hàng bán nhiều trước
- if(flt.sort==="n")a.sort(function(x,y){return nm(x).localeCompare(nm(y),"vi")});else if(flt.sort)a.sort(function(x,y){return flt.sort==="sd"?stock(y)-stock(x):stock(x)-stock(y)});
+ if(flt.sort==="n")a.sort(function(x,y){return nm(x).localeCompare(nm(y),"vi",{sensitivity:"base",numeric:true})});else if(flt.sort)a.sort(function(x,y){return flt.sort==="sd"?stock(y)-stock(x):stock(x)-stock(y)});
  order=a.map(function(p){return p.id});$("#cnt").textContent=a.length+" sản phẩm. Bấm vào tên sản phẩm để sửa thông tin và thêm ảnh; đánh dấu ô vuông để sửa hàng loạt.";
  $("#tb").innerHTML=a.map(function(p){var st=stock(p),t=thumb(p),on=!!sel[p.id];
   return '<tr class="r'+(on?' on':'')+'" data-id="'+esc(p.id)+'"><td class="c"><label class="hit"><input type="checkbox" class="sel" data-id="'+esc(p.id)+'"'+(on?' checked':'')+' aria-label="Chọn '+esc(nm(p))+'"></label></td><td class="t">'+(t?'<img class="tn" src="'+esc(t)+'" alt="" loading="lazy">':'<div class="tn"></div>')+'</td><td class="n"><button type="button" class="lnk" data-open="'+esc(p.id)+'">'+esc(nm(p))+'</button><div class="mu">'+esc(p.id)+'</div></td><td class="g">'+esc(p.category||'')+'</td><td class="s'+(st?'':' bad')+'">'+st+'</td><td class="b">'+

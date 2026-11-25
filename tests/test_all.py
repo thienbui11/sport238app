@@ -13,6 +13,26 @@ fails=[];errs=[]
 def show_all(pg):
     # danh sách hiện 20 sản phẩm mỗi lần; bấm "Xem thêm" cho tới hết
     while pg.locator("#more").is_visible(): pg.click("#more button"); pg.wait_for_timeout(40)
+def vkey(s):
+    """Khóa so tên theo bảng chữ cái tiếng Việt (như web): a<ă<â, d<đ, e<ê, o<ô<ơ, u<ư; dấu thanh không tính; 3 từ đầu."""
+    import unicodedata
+    out = []
+    for ch in " ".join(s.lower().split()[:3]):
+        if ch == "đ": out.append(("d", 1)); continue
+        d = unicodedata.normalize("NFD", ch)
+        v = 1 if "̆" in d else 2 if "̂" in d else 3 if "̛" in d else 0
+        out.append((d[0], v))
+    return out
+
+
+def check_abc(names, where):
+    """Thứ tự tên A–Z (chủ shop yêu cầu 25/11): các "Quần áo CV…" liền nhau, tên không đi lùi (so không dấu, không phân biệt hoa thường)."""
+    import unicodedata
+    k = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("đ", "d")) if not unicodedata.combining(c))
+    cv = [i for i, n in enumerate(names) if k(n).startswith("quan ao cv")]
+    back = [(names[i], names[i + 1]) for i in range(len(names) - 1) if vkey(names[i]) > vkey(names[i + 1])]
+    return bool(cv) and cv == list(range(cv[0], cv[0] + len(cv))) and not back, back[:2]
+
 def fail(m):
     fails.append(m); print("  ✗",m)
 with sync_playwright() as p:
@@ -26,6 +46,10 @@ with sync_playwright() as p:
     lines=pg.evaluate("(()=>{const h=document.querySelector('.hero h1');return Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight))})()")
     print("Số dòng tiêu đề hero:",lines)
     if lines>3:fail(f"tiêu đề hero {lines} dòng")
+    show_all(pg)
+    abc_ok, abc_back = check_abc(pg.eval_on_selector_all("#grid .card h3", "e=>e.map(x=>x.textContent.trim())"), "cửa hàng")
+    print("Sắp xếp A–Z:", "đúng" if abc_ok else abc_back)
+    if not abc_ok: fail(f"danh sách chưa xếp theo tên A–Z: {abc_back}")
     tiles=pg.eval_on_selector_all(".cat","els=>els.map(e=>[e.querySelector('b').textContent,e.querySelector('span').textContent])")
     print("Ô danh mục:",tiles)
     if len(tiles)!=9:fail("không đủ 9 ô danh mục")

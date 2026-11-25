@@ -18,6 +18,18 @@ def ok(c, m):
     if not c: fails.append(m)
 
 
+def vkey(s):
+    """Khóa so tên theo bảng chữ cái tiếng Việt (như web): a<ă<â, d<đ, e<ê, o<ô<ơ, u<ư; dấu thanh không tính; 3 từ đầu."""
+    import unicodedata
+    out = []
+    for ch in " ".join(s.lower().split()[:3]):
+        if ch == "đ": out.append(("d", 1)); continue
+        d = unicodedata.normalize("NFD", ch)
+        v = 1 if "̆" in d else 2 if "̂" in d else 3 if "̛" in d else 0
+        out.append((d[0], v))
+    return out
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
@@ -84,6 +96,12 @@ try:
         put(ctx, P[ids[1]], category="Cầu lông")
         pg.reload(); pg.wait_for_selector("#tb tr.r"); P = api(ctx)
         ok(pg.locator("#tb tr.r").count() == len(P), f"danh sách hiện đủ {len(P)} sản phẩm")
+        import unicodedata
+        k = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("đ", "d")) if not unicodedata.combining(c))
+        names = pg.eval_on_selector_all("#tb tr.r .lnk", "e=>e.map(x=>x.textContent.trim())")
+        cv = [i for i, n in enumerate(names) if k(n).startswith("quan ao cv")]
+        ok(pg.input_value("#so") == "n" and cv and cv == list(range(cv[0], cv[0] + len(cv))) and all(vkey(names[i]) <= vkey(names[i + 1]) for i in range(len(names) - 1)),
+           "mặc định xếp theo tên A–Z (các 'Quần áo CV…' liền nhau)")
         exp = {"all": len(P), "noimg": len(P), "out": sum(1 for p in P.values() if stock(p) <= 0),
                "nodesc": sum(1 for p in P.values() if not p["description"].strip()), "hidden": 0, "feat": sum(1 for p in P.values() if p["featured"])}
         got = {k: chip_count(pg, k) for k in exp}

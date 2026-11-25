@@ -143,7 +143,7 @@ background-image:radial-gradient(900px 520px at 88% 18%,rgba(214,40,60,.6),trans
 /* ===== GIAI ĐOẠN 1 (24/11/2026): điện thoại 2 cột, menu điện thoại, thanh dưới, nút đủ lớn cho ngón tay ===== */
 /* nút bấm tối thiểu 44 px */
 .szb{min-width:44px;min-height:44px;font-size:14px;border-radius:12px;padding:4px 10px}
-.clb{min-height:44px;padding:6px 14px;font-size:13px}
+.clb{min-height:44px;min-width:44px;padding:6px 14px;font-size:13px}
 .qty button{width:44px;height:44px;font-size:20px}
 .dh button{width:44px;height:44px;border-radius:50%}
 .cpb{min-height:44px;padding:8px 14px}

@@ -105,6 +105,9 @@ function Card({ p }: { p: Product }) {
 }
 
 /** Danh mục + toàn bộ sản phẩm (lọc, tìm không cần dấu, xem thêm) + khối đồng phục đội */
+/** So tên theo bảng chữ cái tiếng Việt, số theo giá trị ("CV" cạnh "CV Glac") */
+const byName = new Intl.Collator("vi", { sensitivity: "base", numeric: true }).compare;
+
 export default function Storefront({ data, updated }: { data: Packed; updated: string }) {
   const { site, list: S, setList, ret, favs } = useShop();
   const [fopen, setFopen] = useState(false);
@@ -130,7 +133,7 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
         && (!S.size || p.variants.some((v) => v.size === S.size && v.stock > 0))
         && (!range || p.variants.some((v) => v.price >= range.lo && v.price <= range.hi))
         && (!S.brand || p.brand === S.brand) && (!S.fav || favs.includes(p.id)))
-      .sort((a, b) => (S.sort === "asc" ? a.min - b.min : S.sort === "desc" ? b.min - a.min : Number(b.feat) - Number(a.feat) || Number(b.stock > 0) - Number(a.stock > 0)));
+      .sort((a, b) => (S.sort === "asc" ? a.min - b.min : S.sort === "desc" ? b.min - a.min : Number(b.feat) - Number(a.feat) || byName(a.name, b.name)));   // mặc định: nổi bật trước, rồi theo tên A–Z (chủ shop yêu cầu 25/11)
   }, [products, clubIx, S.cat, S.q, S.st, S.sort, S.size, S.brand, S.fav, range, favs]);
   // Gợi ý đội khi đang gõ (chỉ đội đang có hàng trên web); câu tìm đã là tên đội thì thôi gợi ý
   const sugg = useMemo(() => {

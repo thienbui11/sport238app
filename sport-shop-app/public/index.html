@@ -150,7 +150,7 @@ background-image:radial-gradient(900px 520px at 88% 18%,rgba(214,40,60,.6),trans
 /* ===== GIAI ĐOẠN 1 (24/11/2026): điện thoại 2 cột, menu điện thoại, thanh dưới, nút đủ lớn cho ngón tay ===== */
 /* nút bấm tối thiểu 44 px */
 .szb{min-width:44px;min-height:44px;font-size:14px;border-radius:12px;padding:4px 10px}
-.clb{min-height:44px;padding:6px 14px;font-size:13px}
+.clb{min-height:44px;min-width:44px;padding:6px 14px;font-size:13px}
 .qty button{width:44px;height:44px;font-size:20px}
 .dh button{width:44px;height:44px;border-radius:50%}
 .cpb{min-height:44px;padding:8px 14px}
@@ -351,7 +351,7 @@ function menu(on){var b=$("#mb");if(!b)return;b.setAttribute("aria-expanded",Str
 
 /* ---------- thẻ sản phẩm (chọn màu, size, thêm giỏ ngay trên thẻ) ---------- */
 var S={cat:"Tất cả",q:"",st:"",sort:"",limit:PAGE},view="";
-function cmp(a,b){if(S.sort==="asc")return a.min-b.min;if(S.sort==="desc")return b.min-a.min;return(Number(b.feat)-Number(a.feat))||((b.stock>0)-(a.stock>0))}
+function cmp(a,b){if(S.sort==="asc")return a.min-b.min;if(S.sort==="desc")return b.min-a.min;return(Number(b.feat)-Number(a.feat))||a.name.localeCompare(b.name,"vi",{sensitivity:"base",numeric:true})}
 // Biến thể có phải là màu không (nếu là mẫu/loại thì gọi là "Loại" thay vì "Màu")
 var CW=/(trắng|đen|đỏ|xanh|vàng|cam|tím|hồng|xám|nâu|be|kem|navy|sen|bã trầu|cổ vịt|rêu|bích|ghi|bạc|chuối|lam|lục|ngọc|white|black|red|blue)/i;
 function optLbl(p){return p.colors.every(function(c){return CW.test(c)})?"Màu":"Loại"}

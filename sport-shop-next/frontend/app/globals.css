@@ -205,7 +205,7 @@ h1,h2,h3{line-height:1.2;margin:0}p{margin:0}
 .cinfo h3 a:hover{color:var(--brand-ink)}
 .price{font-size:var(--fs-lg);font-weight:800;color:var(--brand-ink);line-height:1.2}
 .cl,.sz{display:flex;flex-wrap:wrap;gap:6px}
-.clb{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.25;transition:border-color var(--dur) var(--ease)}
+.clb{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:44px;min-width:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font-size:var(--fs-sm);font-weight:600;text-align:left;line-height:1.25;transition:border-color var(--dur) var(--ease)}
 .clb[style]::before,.opt[style]::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .clb:hover{border-color:var(--line-strong)}
 .clb[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}

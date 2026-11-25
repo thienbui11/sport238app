@@ -109,7 +109,7 @@ function menu(on){var b=$("#mb");if(!b)return;b.setAttribute("aria-expanded",Str
 
 /* ---------- thẻ sản phẩm (chọn màu, size, thêm giỏ ngay trên thẻ) ---------- */
 var S={cat:"Tất cả",q:"",st:"",sort:"",limit:PAGE},view="";
-function cmp(a,b){if(S.sort==="asc")return a.min-b.min;if(S.sort==="desc")return b.min-a.min;return(Number(b.feat)-Number(a.feat))||((b.stock>0)-(a.stock>0))}
+function cmp(a,b){if(S.sort==="asc")return a.min-b.min;if(S.sort==="desc")return b.min-a.min;return(Number(b.feat)-Number(a.feat))||a.name.localeCompare(b.name,"vi",{sensitivity:"base",numeric:true})}
 // Biến thể có phải là màu không (nếu là mẫu/loại thì gọi là "Loại" thay vì "Màu")
 var CW=/(trắng|đen|đỏ|xanh|vàng|cam|tím|hồng|xám|nâu|be|kem|navy|sen|bã trầu|cổ vịt|rêu|bích|ghi|bạc|chuối|lam|lục|ngọc|white|black|red|blue)/i;
 function optLbl(p){return p.colors.every(function(c){return CW.test(c)})?"Màu":"Loại"}
