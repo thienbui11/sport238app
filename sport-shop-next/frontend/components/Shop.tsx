@@ -224,7 +224,7 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
         </div>
         <p className="count" id="cnt" aria-live="polite">{rest > 0 && `Đang xem ${shown.length}/`}{found.length} sản phẩm{S.cat !== "Tất cả" && ` trong “${S.cat}”`}{q && ` cho “${q}”`}{S.size && `, còn size ${S.size}`}{range && `, giá ${range.label.toLowerCase()}`}{S.brand && `, hãng ${S.brand}`}{S.fav && ", trong Yêu thích"}</p>
         <div className="grid" id="grid" ref={grid}>
-          {shown.length ? shown.map((p) => <Card key={p.id} p={p} />) : <p className="empty">{S.fav && !favs.length ? "Bạn chưa lưu sản phẩm nào vào Yêu thích. Bấm hình trái tim trên sản phẩm để lưu." : <>Không tìm thấy sản phẩm phù hợp{q && ` với “${q}”`}. Thử bỏ bớt bộ lọc, hoặc nhắn shop để hỏi nhé.</>}</p>}
+          {shown.length ? shown.map((p) => <Card key={p.id} p={p} />) : <p className="empty">{S.fav && !favs.length ? "Bạn chưa lưu sản phẩm nào vào Yêu thích. Bấm hình trái tim trên sản phẩm để lưu." : sugg.length ? <>Chưa thấy sản phẩm cho “{q}”. Bấm một gợi ý đội bóng ở trên nhé.</> : <>Không tìm thấy sản phẩm phù hợp{q && ` với “${q}”`}. Thử bỏ bớt bộ lọc, hoặc nhắn shop để hỏi nhé.</>}</p>}
         </div>
         <div className="more" id="more" hidden={rest <= 0}>
           <button type="button" className="btn ghost" id="moreb" onClick={() => { focusFrom.current = shown.length; setList((s) => ({ ...s, limit: s.limit + PAGE })); }}>

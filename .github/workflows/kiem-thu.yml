@@ -38,7 +38,7 @@ jobs:
 
       - name: Cài thư viện Python và Chromium
         run: |
-          pip install pandas openpyxl pillow pytest playwright
+          pip install pandas openpyxl pillow segno pytest playwright
           python -m playwright install --with-deps chromium
 
       - name: Cài thư viện Node (Next.js; axe-core, Lighthouse)

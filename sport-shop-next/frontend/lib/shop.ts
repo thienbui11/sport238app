@@ -60,11 +60,15 @@ export const mText = (url: string, t: string) => {
   const u = `${url}?text=${encodeURIComponent(t)}`;
   return u.length <= 8000 ? u : url;
 };
+/** M12: hồ sơ Google Maps (Google Business Profile) của shop – chỉ nhận link https, để trống thì dùng tìm theo địa chỉ */
+const httpsOnly = (u?: string) => { const t = (u ?? "").trim(); return /^https:\/\/[^\s"'<>]+$/.test(t) ? t : ""; };
+export const GOOGLE_MAPS_URL = httpsOnly(process.env.GOOGLE_MAPS_URL);
+export const GOOGLE_REVIEW_URL = httpsOnly(process.env.GOOGLE_REVIEW_URL);
 export const links = (s: Site) => ({
   zalo: `https://zalo.me/${s.zalo}`,
   messenger: `https://m.me/${s.messenger}`,
   page: `https://www.facebook.com/${s.messenger}`,
-  map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`,
+  map: GOOGLE_MAPS_URL || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`,
 });
 
 export type Variant = { id: string; sku: string; size: string; color: string; price: number; stock: number };

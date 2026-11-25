@@ -26,6 +26,9 @@ Lần chạy đầu, hệ thống tự nạp 175 sản phẩm mẫu từ `data/s
 Đặt tên ảnh theo **mã SKU** trong Sapo: `PVN3939.jpg` là ảnh chính, `PVN3939-1.jpg`, `PVN3939-2.jpg`… là ảnh phụ. Mã SKU là mã của từng phiên bản nên ảnh tự gắn đúng **màu**.
 Bật trang quản trị, rồi **kéo thả thư mục ảnh vào tệp `nap-anh.bat`** (hoặc `python tools/nap_anh.py "D:/anh-san-pham"`; thêm `--dry-run` để xem trước). Ảnh được xoay đúng chiều, thu nhỏ, đổi WebP; ảnh cũ được giữ; chạy lại không nạp trùng. Báo cáo HTML (thư mục `bao-cao/`) liệt kê tệp sai tên và **sản phẩm còn thiếu ảnh kèm mã SKU** để chụp tiếp. Xong thì bấm `cap-nhat-web.bat` để ảnh lên web.
 
+**Mã QR dán tại shop:** bấm `in-ma-qr.bat` (cần `SITE_URL` trong `.env`): trang in A4 gồm tấm lớn treo quầy (QR về web, QR nhắn Zalo, QR đánh giá Google nếu có `GOOGLE_REVIEW_URL`) và tem 21 cái/trang cho từng sản phẩm còn hàng (không in giá). Chọn riêng: `python tools/in_ma_qr.py --ma PVN3939,PVN3944` hoặc `--danh-muc "Giày bóng đá"`.
+**Google Maps:** xem `HUONG-DAN-GOOGLE-MAPS.md`.
+
 ## Cấu trúc
     src/server.js       máy chủ HTTP, API, đăng nhập admin, tải ảnh lên
     src/db.js           toàn bộ truy vấn SQLite (muốn đổi cơ sở dữ liệu thì chỉ sửa file này)

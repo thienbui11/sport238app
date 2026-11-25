@@ -1,7 +1,7 @@
 import { Icon } from "@/components/Icons";
 import Storefront from "@/components/Shop";
 import { MapEmbed, RecentlyViewed } from "@/components/Extras";
-import { abs, CATEGORIES, getCatalog, getSite, HOURS, links, pack, phone, SITE_URL } from "@/lib/shop";
+import { abs, CATEGORIES, getCatalog, getSite, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, HOURS, links, pack, phone, SITE_URL } from "@/lib/shop";
 
 export const revalidate = 60;
 
@@ -15,7 +15,7 @@ export default async function Home() {
     "@context": "https://schema.org", "@type": "SportingGoodsStore", name: site.name,
     address: { "@type": "PostalAddress", streetAddress: "238 ấp Thuận Điền (Ngã 3 KCN An Hiệp)", addressLocality: "xã Phú Túc", addressRegion: "Vĩnh Long", addressCountry: "VN" },
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "08:00", closes: "21:00" }],
-    sameAs: [l.page],
+    sameAs: [l.page, ...(GOOGLE_MAPS_URL ? [GOOGLE_MAPS_URL] : [])],
     ...(SITE_URL ? { url: abs("/"), image: abs("/logo.png") } : {}),
   };
   return (
@@ -77,6 +77,7 @@ export default async function Home() {
               <a className="btn ghost sm" data-map href={l.map} target="_blank" rel="noopener"><Icon n="map" />Chỉ đường</a>
               <a className="btn ghost sm" data-fp href={l.page} target="_blank" rel="noopener"><Icon n="facebook" />Facebook</a>
               <a className="btn sm" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Zalo {phone(site.zalo)}</a>
+              {GOOGLE_REVIEW_URL && <a className="btn ghost sm" id="gr" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener"><Icon n="star" />Đánh giá trên Google</a>}
             </div>
             <MapEmbed address={site.address} />
           </div>

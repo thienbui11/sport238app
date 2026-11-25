@@ -13,7 +13,7 @@ Thông tin về Cloudflare dưới đây tra ngày 24/11/2026; điều khoản c
 
 1. Cài **Node.js 22.9 trở lên** (nodejs.org) và **Python 3.10 trở lên** (python.org, nhớ tích "Add to PATH").
 2. Mở dòng lệnh trong thư mục dự án, chạy:
-   - `pip install pandas openpyxl pillow`
+   - `pip install pandas openpyxl pillow segno`
    - `cd sport-shop-next\frontend` rồi `npm install` (để xuất web bản chính; chưa cài thì công cụ tự dùng bản HTML dự phòng).
 3. Trong thư mục `sport-shop-app`, chép `.env.example` thành **`.env`** rồi sửa:
    - `ADMIN_PASSWORD=` mật khẩu mạnh (không dùng `admin123`). Tệp `.env` không được đưa lên git hay lên mạng.
@@ -86,6 +86,8 @@ Bật: Workers & Pages → dự án → **Metrics** → Web Analytics → **Enab
 - [ ] Bấm thử link Messenger `m.me/Sport238`: trang Facebook đã bật nhận tin nhắn.
 - [ ] Thêm ảnh cho các sản phẩm chính (`nap-anh.bat`; trang quản trị lọc "Chưa có ảnh" + "Tồn nhiều trước").
 - [ ] Soát danh mục; sản phẩm xếp sai thì chọn lại trong trang quản trị (sửa hàng loạt được).
+- [ ] Tạo hồ sơ **Google Maps** cho shop: xem `HUONG-DAN-GOOGLE-MAPS.md`.
+- [ ] In **mã QR** dán tại shop (`in-ma-qr.bat`, sau khi có `SITE_URL`): tấm lớn treo quầy + tem từng sản phẩm.
 - [ ] **Hỏi Sở Công Thương** (hoặc Cục Thương mại điện tử và Kinh tế số) xem web này có phải **thông báo/đăng ký** không. Luật Thương mại điện tử 2025 và Nghị định 248/2026/NĐ-CP có hiệu lực từ 1/7/2026; các nguồn mình đọc chủ yếu nói về sàn và nền tảng, chưa xác nhận được trường hợp web giới thiệu sản phẩm rồi gửi đơn qua chat. Không tự kết luận web "không phải thương mại điện tử".
 - [ ] Sao lưu định kỳ ra ổ khác hoặc đám mây: thư mục `sport-shop-app\data` (có `shop.db`, `uploads`, `sao-luu`) và thư mục ảnh gốc.
 

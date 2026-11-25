@@ -2,14 +2,19 @@
 /* B2: Đặt đồng phục đội — chọn mẫu, màu, số lượng theo size, danh sách in tên + số, logo đội → tin nhắn gửi shop.
    Giá in tên + số do chủ shop xác nhận (24/11/2026): từ 5 bộ 15.000đ/bộ, từ 10 bộ 10.000đ/bộ; dưới 5 bộ shop báo giá.
    Logo đội: shop báo giá. Không thanh toán online; ghé shop nhận hàng. */
-import { useMemo, useState } from "react";
-import { colorStock, defaultColor, links, money, mText, PRINT_PRICES, type Product } from "@/lib/shop";
-import { copyText } from "./Extras";
+import { useEffect, useMemo, useState } from "react";
+import { colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
+import { copyText, shareLink } from "./Extras";
 import { Icon } from "./Icons";
 import { useShop } from "./Providers";
 
 type Player = { name: string; num: string; size: string };
 const MAX_NAME = 15;
+/** M8: đơn đội gói vào link (?don=…) để đội trưởng gửi đồng đội kiểm tra hoặc gửi shop */
+type SharedOrder = { v: 1; p: string; c?: string; q?: Record<string, number>; pr?: boolean; n?: [string, string, string][]; l?: boolean; t?: string; w?: string; g?: string };
+const cleanName = (s: unknown) => String(s ?? "").toUpperCase().slice(0, MAX_NAME);
+const cleanNum = (s: unknown) => String(s ?? "").replace(/\D/g, "").slice(0, 2);
+const cleanText = (s: unknown) => String(s ?? "").slice(0, 200);
 
 /** Giá in tên + số mỗi bộ theo tổng số bộ; null = shop báo giá */
 export function printPrice(sets: number): number | null {
@@ -31,6 +36,31 @@ export default function TeamOrder({ products }: { products: Product[] }) {
   const [who, setWho] = useState("");
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; where: string } | null>(null);
+
+  // Mở link đơn đội được chia sẻ: điền lại mẫu, màu, số lượng, danh sách in, logo, tên đội, liên hệ, ghi chú
+  useEffect(() => {
+    const raw = new URLSearchParams(location.search).get("don");
+    if (raw === null) return;
+    dropParam("don");
+    const d = fromLink<SharedOrder>(raw);
+    const x = d && typeof d === "object" ? products.find((y) => y.id === d.p) : undefined;
+    if (!d || !x) { toast("Link đơn đội không đúng hoặc mẫu áo không còn bán."); return; }
+    const sz = x.sizes.filter(Boolean);
+    setPid(x.id);
+    setColor(d.c && x.colors.includes(d.c) ? d.c : defaultColor(x));
+    setQty(Object.fromEntries(Object.entries(d.q ?? {}).filter(([s, n]) => sz.includes(s) && Number.isInteger(n) && n > 0).map(([s, n]) => [s, Math.min(999, n)])));
+    setPrint(d.pr !== false);
+    setPlayers((Array.isArray(d.n) ? d.n : []).slice(0, 60).map((r) => ({ name: cleanName(r?.[0]), num: cleanNum(r?.[1]), size: sz.includes(String(r?.[2])) ? String(r?.[2]) : "" })));
+    setLogo(!!d.l); setTeam(cleanText(d.t)); setWho(cleanText(d.w)); setNote(cleanText(d.g));
+    toast("Đã mở đơn đặt đội được chia sẻ. Kiểm tra lại rồi gửi shop.");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const shareOrder = () => {
+    if (!p) return;
+    const o: SharedOrder = { v: 1, p: p.id, c: color, q: Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0)), pr: print,
+      n: players.filter((x) => x.name || x.num || x.size).map((x) => [x.name, x.num, x.size]), l: logo, t: team, w: who, g: note };
+    void shareLink(`${location.origin}/dat-doi/?don=${toLink(o)}`, "Đơn đặt đồng phục đội – SPORT 238", toast);
+  };
 
   const choose = (id: string) => {
     const x = products.find((y) => y.id === id);
@@ -158,7 +188,9 @@ export default function TeamOrder({ products }: { products: Product[] }) {
             <div className="tact">
               <a className="btn" id="tm-zalo" data-zl href={l.zalo} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Zalo"); }}><Icon n="chat" />Sao chép đơn & mở Zalo</a>
               <a className="btn ghost" id="tm-mess" href={sets ? mText(l.messenger, text) : l.messenger} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Messenger"); }}><Icon n="messenger" />Mở Messenger (đơn điền sẵn)</a>
+              <button type="button" className="btn ghost" id="tm-link" onClick={shareOrder}><Icon n="share" />Gửi link đơn cho đồng đội</button>
             </div>
+            <p className="muted small">Link đơn giữ đủ mẫu áo, số lượng, danh sách in tên số: đồng đội mở ra kiểm tra, sửa rồi gửi shop.</p>
           </li>
         )}
       </ol>

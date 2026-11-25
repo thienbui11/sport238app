@@ -48,14 +48,14 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 | **M2** | **"Đang mở cửa · đóng lúc 21:00" / "Đã đóng cửa · mở lại 8:00"** theo giờ thật, ở đầu trang và khối Ghé shop | Khách biết lúc nào ghé được | S | – |
 | **M3** | **Hàng mới về**: sản phẩm mới xuất hiện trong file Sapo có nhãn "Mới" 14 ngày và một mục "Hàng mới về" ở trang chủ (tự động từ báo cáo nhập) | Khách quen có lý do quay lại web | S–M | – |
 | **M4** | **"Báo mình khi có hàng"** ở size/sản phẩm hết hàng: Messenger điền sẵn "Shop báo mình khi … size 42 về nhé" | Không mất khách khi hết size | S | – |
-| **M5** | **Mã QR dán tại shop** (BACKLOG E8): tấm A5 có QR về web + tem QR từng sản phẩm dán lên kệ/móc áo → khách quét xem size còn, đặt giữ | Khách tại shop vào web, đặt lần sau | S–M | In và dán |
+| **M5** ✅ | **Mã QR dán tại shop** (BACKLOG E8): tấm A5 có QR về web + tem QR từng sản phẩm dán lên kệ/móc áo → khách quét xem size còn, đặt giữ | Khách tại shop vào web, đặt lần sau | S–M | In và dán | Xong 25/11: `in-ma-qr.bat` → trang in A4: tấm lớn treo quầy (QR web, QR Zalo, QR đánh giá Google nếu có) + tem từng sản phẩm còn hàng (21 tem/trang, không in giá) |
 | **M6** | **Gợi ý mua kèm** trong giỏ và trang SP: áo → vớ/tất; giày → vớ, bó gối, túi rút (chỉ hàng còn trong shop) | Giỏ hàng lớn hơn | S | – |
-| **M7** | **Tìm theo tên CLB, tên gọi quen**: gõ "mu", "man u", "real", "barca", "đội tuyển"… ra đúng áo; gợi ý ngay khi gõ | Khách tìm áo CLB nhanh | S–M | – |
-| **M8** | **Gửi link giỏ hàng/đơn đội**: đội trưởng gom size cả đội, gửi một link cho đồng đội kiểm tra hoặc gửi shop (mở link là thấy đúng giỏ) | Đặt đội dễ hơn | S–M | – |
+| **M7** ✅ | **Tìm theo tên CLB, tên gọi quen**: gõ "mu", "man u", "real", "barca", "đội tuyển"… ra đúng áo; gợi ý ngay khi gõ | Khách tìm áo CLB nhanh | S–M | – | Xong 25/11: Ô tìm kiếm: "mu", "man u", "barcelona", "milan", "đtvn"… ra đúng áo; gợi ý tên đội khi gõ |
+| **M8** ✅ | **Gửi link giỏ hàng/đơn đội**: đội trưởng gom size cả đội, gửi một link cho đồng đội kiểm tra hoặc gửi shop (mở link là thấy đúng giỏ) | Đặt đội dễ hơn | S–M | – | Xong 25/11: Giỏ hàng: nút "Gửi link giỏ hàng"; trang Đặt đội: nút "Gửi link đơn cho đồng đội" |
 | **M9** | **Khối khuyến mãi bật/tắt trong trang quản trị**: chỉ hiện đúng chữ anh/chị nhập (không tự bịa), có ngày hết hạn tự ẩn | Chạy khuyến mãi mùa giải không cần sửa mã | M | Nội dung khuyến mãi khi có |
 | **M10** | **"Bán nhiều tuần này"** ước tính từ tồn kho giảm giữa các lần nhập Excel (ghi rõ "theo tồn kho") | Khách thấy món được ưa chuộng | M | Đồng ý cách tính |
 | **M11** | **In bảng giá / tem giá** theo danh mục từ trang quản trị (A4, có QR) | Treo tại shop, đồng bộ giá với web | S | – |
-| **M12** | **Hồ sơ Google Maps (Google Business Profile)**: hướng dẫn hoàn thiện, link "Đánh giá trên Google" thật | Khách quanh KCN tìm thấy shop trên Maps | S (anh/chị tự làm theo hướng dẫn) | Tài khoản Google |
+| **M12** ✅ | **Hồ sơ Google Maps (Google Business Profile)**: hướng dẫn hoàn thiện, link "Đánh giá trên Google" thật | Khách quanh KCN tìm thấy shop trên Maps | S (anh/chị tự làm theo hướng dẫn) | Tài khoản Google | Xong 25/11: `sport-shop-app/HUONG-DAN-GOOGLE-MAPS.md`; có link thì đặt `GOOGLE_MAPS_URL`, `GOOGLE_REVIEW_URL` trong `.env` |
 
 Ý tưởng **không nên làm**: thanh toán online (trái quy tắc shop), "có X người đang xem"/đánh giá tự tạo (thông tin không thật), tự đăng bài Facebook/Zalo (cần API, dễ bị khóa trang).
 

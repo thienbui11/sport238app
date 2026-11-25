@@ -6,7 +6,7 @@ import CartDrawer from "@/components/CartDrawer";
 import Header, { BottomBar } from "@/components/Header";
 import { Icon } from "@/components/Icons";
 import Providers from "@/components/Providers";
-import { getSite, HOURS, links, phone, SITE_URL, SLOGAN } from "@/lib/shop";
+import { getSite, GOOGLE_REVIEW_URL, HOURS, links, phone, SITE_URL, SLOGAN } from "@/lib/shop";
 import "./globals.css";
 
 // 3 độ đậm là đủ cho hệ thống thiết kế (thường, nhãn/nút, tiêu đề/giá): ít tệp phông hơn, trang nhanh hơn
@@ -45,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <li><Icon n="pin" /><span id="fad">{site.address}</span></li>
                 <li><Icon n="clock" /><span id="fhr">Mở cửa {HOURS.time}, {HOURS.days}</span></li>
                 <li><Icon n="chat" /><span>Zalo <a id="fz" href={l.zalo} target="_blank" rel="noopener">{phone(site.zalo)}</a> · <a id="ff" href={l.page} target="_blank" rel="noopener">Facebook</a></span></li>
+                {GOOGLE_REVIEW_URL && <li><Icon n="star" /><span><a id="fgr" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener">Đánh giá shop trên Google</a></span></li>}
               </ul>
               <p className="flinks"><Link href="/bang-size/">Bảng size</Link> · <Link href="/dat-doi/">Đặt đồng phục đội</Link> · <Link href="/#cach-mua">Cách mua</Link> · <Link href="/#ve-shop">Về shop</Link></p>
               <p className="fnote">© {site.name}. Tồn kho cập nhật theo đợt, shop xác nhận còn hàng khi chốt đơn.</p>

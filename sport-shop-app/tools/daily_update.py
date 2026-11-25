@@ -60,6 +60,9 @@ def xuat_web(env, server, updated, out="dist"):
     Đặt XUAT_WEB=html trong .env để luôn dùng bản HTML."""
     import export_static
     site = env.get("SITE_URL", "")
+    # M12: link Google Maps / đánh giá đặt trong .env → đưa vào bản Next.js lúc build
+    for k in ("GOOGLE_MAPS_URL", "GOOGLE_REVIEW_URL"):
+        if env.get(k): os.environ[k] = env[k]
     if env.get("XUAT_WEB", "").strip().lower() != "html":
         import export_next
         if export_next.available():

@@ -33,6 +33,7 @@ Mỗi bài tự bật máy chủ quản trị Node riêng với dữ liệu mẫ
 - `tests/py/test_nap_anh.py`: nạp ảnh hàng loạt theo mã SKU (đúng SP/màu, WebP ≤ 1400 px, xoay đúng chiều, giữ ảnh cũ, không nạp trùng, báo cáo).
 - `tests/py/test_sapo_parser.py`: bộ đọc Excel Python (9 danh mục, tách size, file thật 14/11: 175 SP, 953 phiên bản, 632 SP trong file, bỏ 68 phiên bản giá 0, không có giá nhập; dữ liệu mẫu = kết quả bộ đọc).
 - `tests/py/test_nhap_an_toan.py`: nhập hằng ngày an toàn (chép từ Tải về không xóa gốc, thiếu cột → dừng, số SP/phiên bản giảm > 30% → dừng trừ khi xác nhận, sao lưu/khôi phục, báo cáo thay đổi, tự bật trang quản trị; cả quy trình với bản chép file Excel thật 14/11).
+- `tests/py/test_in_qr.py`: in mã QR (tem đúng SP còn hàng và đúng đường dẫn, 21 tem/trang, tấm lớn có QR web + Zalo, không in giá; chưa có SITE_URL thì dừng). Đã quét thử bằng zxing-cpp: 133/133 mã đúng.
 - `tests/py/test_server.py`: máy chủ Node (đường dẫn lỗi mã hóa → 400; chọn file Excel ở trang quản trị → báo rõ cách nhập).
 
 ## Đối chiếu bộ đọc Python với Java (khi sửa quy tắc phân loại)
@@ -56,6 +57,12 @@ Cài một lần: `cd tests && npm install` (axe-core 4.14.0, lighthouse 13.6.0;
 
     py tests/test_a11y.py http://localhost:3602     # axe: 5 màn hình × máy tính/điện thoại × sáng/tối; đạt khi 0 lỗi critical/serious
     py tests/lighthouse.py http://localhost:3602    # điện thoại giả lập; trang chủ + 1 trang SP; đạt khi cả 4 mục ≥ 90; báo cáo tests/out/lighthouse/
+
+## Tìm theo tên CLB, gửi link giỏ hàng / đơn đội (M7, M8)
+
+    py tests/test_tim_clb_link.py http://localhost:3602
+
+"mu", "man u", "barcelona", "milan", "đtvn"… ra đúng áo (đối chiếu products.json); gợi ý khi gõ; link giỏ `/?gio=` (giỏ trống dùng luôn, giỏ có hàng hỏi Thay/Gộp/Bỏ qua, link hỏng báo rõ); link đơn đội `/dat-doi/?don=` điền lại đủ; chưa đặt link Google thì không hiện nút đánh giá.
 
 ## Trang quản trị (B6 + N2)
 
