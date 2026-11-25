@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/ProductDetail";
-import { abs, defaultColor, getCatalog, imgsFor, money, priceText, SITE_URL, type Product } from "@/lib/shop";
+import { abs, defaultColor, getCatalog, listed, imgsFor, money, priceText, SITE_URL, type Product } from "@/lib/shop";
 
 export const revalidate = 60;
 
@@ -16,7 +16,7 @@ async function find(id: string) {
   const { products, updated } = await getCatalog();
   const p = products.find((x) => x.id === decodeURIComponent(id));
   // B4: sản phẩm cùng loại (cùng danh mục; ưu tiên cùng hãng, còn hàng), tính sẵn lúc xuất web
-  const related = !p ? [] : products.filter((x) => x.id !== p.id && x.cat === p.cat)
+  const related = !p ? [] : products.filter((x) => x.id !== p.id && x.cat === p.cat && listed(x))
     .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || Number(!!p.brand && b.brand === p.brand) - Number(!!p.brand && a.brand === p.brand))
     .slice(0, 8).map((x) => ({ id: x.id, name: x.name, cat: x.cat, price: priceText(x), color: defaultColor(x), img: imgsFor(x, defaultColor(x))[0] }));
   // Sapo có vài sản phẩm trùng tên: thêm mã để mỗi trang có tiêu đề riêng (chủ shop nên đặt "Tên hiển thị" khác nhau)

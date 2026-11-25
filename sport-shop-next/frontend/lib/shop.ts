@@ -17,6 +17,10 @@ export const CATEGORIES: readonly { name: string; icon: CatIconName }[] = [
 ];
 export const ICON_OF: Record<string, CatIconName> = Object.fromEntries(CATEGORIES.map((c) => [c.name, c.icon]));
 /** Danh mục mà khách cần chọn size */
+/** Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển HẾT HÀNG tạm ẩn khỏi danh sách, tìm kiếm, sitemap (trang riêng vẫn mở được bằng link cũ).
+ *  Danh mục khác: hàng hết xếp sau hàng còn (xem Storefront). Có hàng lại là tự hiện. */
+export const HIDE_WHEN_OUT = ["Quần áo CLB/Đội tuyển"];
+export const listed = (p: { cat: string; stock: number }) => !(HIDE_WHEN_OUT.includes(p.cat) && p.stock <= 0);
 export const NEED_SIZE = ["Giày bóng đá", "Giày thể thao", "Quần áo CLB/Đội tuyển", "Quần áo không logo", "Quần áo trẻ em"];
 
 /** Nhận cả tên ("Sport238") lẫn đường dẫn đầy đủ ("https://www.facebook.com/Sport238"), luôn trả về tên trang */

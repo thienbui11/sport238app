@@ -6,6 +6,9 @@ B=sys.argv[1] if len(sys.argv)>1 else "http://localhost:3000"
 try: api=json.load(urllib.request.urlopen(B+"/api/products"))
 except Exception: api=json.load(urllib.request.urlopen(B+"/products.json"))
 prods=api["products"];fails=[];errs=[]
+# Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển hết hàng tạm ẩn khỏi danh sách web (trang riêng vẫn có)
+def listed(p): return not (p["category"] == "Quần áo CLB/Đội tuyển" and sum(max(0, v["inventory_quantity"]) for v in p["variants"]) <= 0)
+prods=[p for p in prods if listed(p)]
 def show_all(pg):
     # danh sách hiện 20 sản phẩm mỗi lần; bấm "Xem thêm" cho tới hết
     while pg.locator("#more").is_visible(): pg.click("#more button"); pg.wait_for_timeout(40)

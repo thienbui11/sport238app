@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import TeamOrder from "@/components/TeamOrder";
-import { getCatalog, SITE_URL } from "@/lib/shop";
+import { getCatalog, listed, SITE_URL } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Đặt đồng phục đội bóng, in tên số | SPORT 238",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const { products } = await getCatalog();
-  const kits = products.filter((p) => ["Quần áo không logo", "Quần áo CLB/Đội tuyển", "Quần áo trẻ em"].includes(p.cat))
+  const kits = products.filter((p) => ["Quần áo không logo", "Quần áo CLB/Đội tuyển", "Quần áo trẻ em"].includes(p.cat) && listed(p))
     .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "vi"));
   return (
     <div className="wrap sizepage">

@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 B = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3602").rstrip("/")
 AXE = pathlib.Path(__file__).resolve().parent / "node_modules" / "axe-core" / "axe.min.js"
 prods = json.load(urllib.request.urlopen(B + "/products.json"))["products"]
+# Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển hết hàng tạm ẩn khỏi danh sách web (trang riêng vẫn có)
+def listed(p): return not (p["category"] == "Quần áo CLB/Đội tuyển" and sum(max(0, v["inventory_quantity"]) for v in p["variants"]) <= 0)
+prods = [p for p in prods if listed(p)]
 fails, errs = [], []
 
 
@@ -52,7 +55,7 @@ with sync_playwright() as pw:
     ok(len(mu) >= 2 and search(pg, "mu") == mu, f"'mu' → đúng {len(mu)} áo MU (không lẫn chữ khác)")
     ok(search(pg, "man u") == mu and search(pg, "Manchester United") == mu, "'man u', 'Manchester United' → áo MU")
     ok(search(pg, "barcelona") == ids_with("barca") != [], "'barcelona' → áo Barca (tên trong Sapo ghi 'Barca')")
-    ok(search(pg, "milan") == ids_with("milan") and len(ids_with("milan")) == 2, "'milan' → cả Inter Milan và AC Milan")
+    ok(search(pg, "milan") == ids_with("milan"), "'milan' → mọi áo Milan đang hiện (Inter và AC)")
     ok(search(pg, "ac milan") == ids_with("ac milan"), "'ac milan' → chỉ AC Milan")
     ok(search(pg, "áo real madrid") == ids_with("real"), "'áo real madrid' → áo Real")
     ok(search(pg, "đtvn") == ids_with("vn", "việt nam") != [], "'đtvn' → áo đội tuyển Việt Nam")
@@ -70,7 +73,7 @@ with sync_playwright() as pw:
     ok(pg.input_value("#q") == "barcelona" and shown(pg) == ids_with("barca") and not pg.is_visible("#sugg"), "bấm gợi ý → tìm đúng đội, ẩn gợi ý")
     pg.fill("#q", "manch"); pg.wait_for_timeout(200)
     sg = pg.eval_on_selector_all("#sugg [data-sg]", "e=>e.map(x=>x.dataset.sg)")
-    ok("mu" in sg and "man city" in sg, f"gõ 'manch' → gợi ý cả MU và Man City ({sg})")
+    ok("mu" in sg and ("man city" in sg) == bool(ids_with("mc")), f"gõ 'manch' → gợi ý MU (và Man City nếu còn áo đang hiện) ({sg})")
     ok(pg.locator("#grid .card").count() > 0 or "Bấm một gợi ý" in pg.inner_text("#grid"), "gõ dở chưa ra sản phẩm: chỉ khách bấm gợi ý")
     pg.fill("#q", "")
 

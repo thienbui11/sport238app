@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 B = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3602").rstrip("/")
 AXE = pathlib.Path(__file__).resolve().parent / "node_modules" / "axe-core" / "axe.min.js"
 prods = json.load(urllib.request.urlopen(B + "/products.json"))["products"]
+# Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển hết hàng tạm ẩn khỏi danh sách web (trang riêng vẫn có)
+def listed(p): return not (p["category"] == "Quần áo CLB/Đội tuyển" and sum(max(0, v["inventory_quantity"]) for v in p["variants"]) <= 0)
+prods = [p for p in prods if listed(p)]
 fails, errs = [], []
 RANGES = {"duoi-100": (0, 99_999), "100-150": (100_000, 149_999), "150-200": (150_000, 199_999), "200-400": (200_000, 399_999), "tren-400": (400_000, 10**12)}
 

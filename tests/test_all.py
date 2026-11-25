@@ -8,6 +8,9 @@ try:
 except Exception:
     api=json.load(urllib.request.urlopen(B+"/products.json"))   # web tĩnh
 prods=api["products"]
+# Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển hết hàng tạm ẩn khỏi danh sách web (trang riêng vẫn có)
+def listed(p): return not (p["category"] == "Quần áo CLB/Đội tuyển" and sum(max(0, v["inventory_quantity"]) for v in p["variants"]) <= 0)
+allp=prods; prods=[p for p in allp if listed(p)]
 print("API:",len(prods),"sản phẩm")
 fails=[];errs=[]
 def show_all(pg):
@@ -25,13 +28,14 @@ def vkey(s):
     return out
 
 
-def check_abc(names, where):
+def check_abc(names, where, cv=True):
     """Thứ tự tên A–Z (chủ shop yêu cầu 25/11): các "Quần áo CV…" liền nhau, tên không đi lùi (so không dấu, không phân biệt hoa thường)."""
     import unicodedata
     k = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("đ", "d")) if not unicodedata.combining(c))
-    cv = [i for i, n in enumerate(names) if k(n).startswith("quan ao cv")]
+    cvi = [i for i, n in enumerate(names) if k(n).startswith("quan ao cv")]
     back = [(names[i], names[i + 1]) for i in range(len(names) - 1) if vkey(names[i]) > vkey(names[i + 1])]
-    return bool(cv) and cv == list(range(cv[0], cv[0] + len(cv))) and not back, back[:2]
+    cv_ok = not cv or (bool(cvi) and cvi == list(range(cvi[0], cvi[0] + len(cvi))))
+    return cv_ok and not back, back[:2]
 
 def fail(m):
     fails.append(m); print("  ✗",m)
@@ -47,7 +51,13 @@ with sync_playwright() as p:
     print("Số dòng tiêu đề hero:",lines)
     if lines>3:fail(f"tiêu đề hero {lines} dòng")
     show_all(pg)
-    abc_ok, abc_back = check_abc(pg.eval_on_selector_all("#grid .card h3", "e=>e.map(x=>x.textContent.trim())"), "cửa hàng")
+    byid={p["id"]:p for p in allp}
+    order=[byid[i] for i in pg.eval_on_selector_all("#grid .card", "e=>e.map(x=>x.dataset.pid)")]
+    st=[sum(max(0,v["inventory_quantity"]) for v in p["variants"])>0 for p in order]
+    if st!=sorted(st,reverse=True): fail("hàng hết chưa xếp sau hàng còn")
+    nm=lambda p:p.get("display_title") or p["title"]
+    a1, b1 = check_abc([nm(p) for p,s in zip(order,st) if s], "còn hàng"); a2, b2 = check_abc([nm(p) for p,s in zip(order,st) if not s], "hết hàng", cv=False)
+    abc_ok, abc_back = a1 and a2, b1 + b2
     print("Sắp xếp A–Z:", "đúng" if abc_ok else abc_back)
     if not abc_ok: fail(f"danh sách chưa xếp theo tên A–Z: {abc_back}")
     tiles=pg.eval_on_selector_all(".cat","els=>els.map(e=>[e.querySelector('b').textContent,e.querySelector('span').textContent])")

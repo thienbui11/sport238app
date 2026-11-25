@@ -133,7 +133,9 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
         && (!S.size || p.variants.some((v) => v.size === S.size && v.stock > 0))
         && (!range || p.variants.some((v) => v.price >= range.lo && v.price <= range.hi))
         && (!S.brand || p.brand === S.brand) && (!S.fav || favs.includes(p.id)))
-      .sort((a, b) => (S.sort === "asc" ? a.min - b.min : S.sort === "desc" ? b.min - a.min : Number(b.feat) - Number(a.feat) || byName(a.name, b.name)));   // mặc định: nổi bật trước, rồi theo tên A–Z (chủ shop yêu cầu 25/11)
+      .sort((a, b) => (S.sort === "asc" ? a.min - b.min : S.sort === "desc" ? b.min - a.min : Number(b.feat) - Number(a.feat) || byName(a.name, b.name)))
+      // hàng hết luôn xếp sau hàng còn (chủ shop yêu cầu 25/11); trong mỗi nhóm: theo giá nếu khách chọn, mặc định nổi bật trước rồi tên A–Z
+      .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
   }, [products, clubIx, S.cat, S.q, S.st, S.sort, S.size, S.brand, S.fav, range, favs]);
   // Gợi ý đội khi đang gõ (chỉ đội đang có hàng trên web); câu tìm đã là tên đội thì thôi gợi ý
   const sugg = useMemo(() => {

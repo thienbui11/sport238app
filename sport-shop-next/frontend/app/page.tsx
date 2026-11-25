@@ -1,14 +1,15 @@
 import { Icon } from "@/components/Icons";
 import Storefront from "@/components/Shop";
 import { MapEmbed, RecentlyViewed } from "@/components/Extras";
-import { abs, CATEGORIES, getCatalog, getSite, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, HOURS, links, pack, phone, SITE_URL } from "@/lib/shop";
+import { abs, CATEGORIES, getCatalog, listed, getSite, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, HOURS, links, pack, phone, SITE_URL } from "@/lib/shop";
 
 export const revalidate = 60;
 
 const SERVICES = ["Áo bóng đá CLB và đội tuyển", "Áo bóng đá không logo", "Giày bóng đá, giày thể thao", "Quần áo thể thao trẻ em", "Đồng phục đội nhóm, công ty", "Phụ kiện bóng đá, cầu lông"];
 
 export default async function Home() {
-  const [{ products, updated }, site] = await Promise.all([getCatalog(), getSite()]);
+  const [{ products: all, updated }, site] = await Promise.all([getCatalog(), getSite()]);
+  const products = all.filter(listed);
   const l = links(site);
   // Thông tin cửa hàng cho Google (địa chỉ, giờ mở cửa). Không ghi số điện thoại khi chủ shop chưa xác nhận số gọi được.
   const ld = {
