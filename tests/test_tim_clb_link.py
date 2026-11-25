@@ -139,7 +139,8 @@ with sync_playwright() as pw:
 
     print("\n===== M12: chưa đặt link Google thì không hiện nút đánh giá =====")
     ctx = b.new_context(); pg = ctx.new_page(); pg.goto(B + "/"); pg.wait_for_selector("#grid .card")
-    ok(pg.locator("#fgr, #gr").count() == 0 and "google.com/maps/search" in (pg.get_attribute("[data-map]", "href") or ""), "không có GOOGLE_REVIEW_URL: không hiện nút đánh giá; Chỉ đường tìm theo địa chỉ")
+    mh = pg.get_attribute("[data-map]", "href") or ""
+    ok(pg.locator("#fgr, #gr").count() == 0 and ("google.com/maps/search" in mh or mh.startswith("https://maps.app.goo.gl/")), f"chưa có GOOGLE_REVIEW_URL: không hiện nút đánh giá; Chỉ đường mở hồ sơ Google Maps (nếu đã đặt) hoặc tìm theo địa chỉ ({mh})")
     ctx.close(); b.close()
 
 print("\nLỖI JS:", errs[:3]); print("KẾT QUẢ:", len(fails) + len(errs), "lỗi"); print(fails)

@@ -44,19 +44,19 @@ Nguồn: [Cloudflare Pages – Limits](https://developers.cloudflare.com/pages/p
 3. Mở dòng lệnh trong thư mục `sport-shop-app`, chạy lần lượt:
    ```
    npx wrangler login
-   npx wrangler pages project create sport238 --production-branch=main
-   npx wrangler pages deploy dist --project-name=sport238 --branch=main
+   npx wrangler pages project create sport238 --production-branch=dev
+   npx wrangler pages deploy dist --project-name=sport238 --branch=dev
    ```
    - `wrangler login` mở trình duyệt để anh/chị đăng nhập Cloudflare và bấm cho phép (chỉ một lần trên máy này).
    - Tên dự án `sport238` đã có người dùng thì đổi tên khác, và dùng đúng tên đó ở các lệnh sau.
-   - Luôn ghi `--branch=main` (trùng nhánh chính đã tạo). Thiếu nó, máy đang dùng git ở nhánh khác thì web chỉ lên **bản xem thử**, không phải web chính.
+   - Luôn ghi `--branch=dev` (trùng nhánh chính đã tạo). Thiếu nó, máy đang dùng git ở nhánh khác thì web chỉ lên **bản xem thử**, không phải web chính.
 4. Mở địa chỉ `https://sport238.pages.dev` (hoặc tên dự án của anh/chị) trên **điện thoại thật**: chọn size, thêm giỏ, sao chép đơn, mở Zalo, mở Messenger.
 
 ## 5. Tự đưa lên mỗi lần cập nhật
 
 Thêm vào tệp `.env`:
 ```
-DEPLOY_CMD=npx wrangler pages deploy dist --project-name=sport238 --branch=main
+DEPLOY_CMD=npx wrangler pages deploy dist --project-name=sport238 --branch=dev
 ```
 Từ đó mỗi lần bấm `cap-nhat-web.bat` (hoặc máy tự chạy theo lịch `dat-lich.ps1`), web mới tự lên mạng. Kết quả ghi trong `daily_update.log` ("Đưa lên hosting thành công" / "THẤT BẠI").
 
