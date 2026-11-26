@@ -40,6 +40,24 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 - **Zalo trên máy tính:** vẫn phải dán (Ctrl+V); đơn được sao chép sẵn khi bấm nút.
 
 ---
+## ĐỀ XUẤT ĐỢT 3 – LÀM QUY TRÌNH ĐƠN GIẢN HƠN (26/11/2026) – chờ anh/chị duyệt
+
+Mục tiêu: người vận hành **chỉ làm việc trên một trang** (trang quản trị), không phải nhớ các tệp `.bat`.
+
+| Mã | Việc | Bỏ được bước nào | Độ khó |
+|---|---|---|---|
+| **Q1** | **Nút "Cập nhật web" ngay trong trang quản trị**: bấm là tự lấy file Sapo mới nhất, kiểm tra, sao lưu, nhập, xuất, đưa lên mạng; hiện thanh tiến độ và báo cáo thay đổi ngay trên trang; đầu trang luôn ghi "Web cập nhật lần cuối: 10:32 hôm nay – thành công" | `cap-nhat-web.bat`, chuyển qua lại cửa sổ đen | M |
+| **Q2** | **Tự cập nhật khi có file Sapo mới**: trang quản trị để ý thư mục Tải về; vừa bấm "Xuất file" trong Sapo là vài phút sau web tự lên (vẫn kiểm tra file, bất thường thì dừng và báo trên trang quản trị) | Gần như mọi thao tác: chỉ còn **bấm Xuất file trong Sapo** | S–M (sau Q1) |
+| **Q3** | **Sửa xong tự lên web**: bấm Lưu trong trang quản trị → sau 1–2 phút không sửa gì nữa thì tự đưa lên (gom nhiều lần sửa thành một lần) | Bấm cập nhật sau khi sửa tên, mô tả, ảnh | S (sau Q1) |
+| **Q4** | **Nạp ảnh hàng loạt trong trang quản trị**: kéo thả cả thư mục ảnh vào trang, tự nhận mã SKU, thu nhỏ, báo ảnh sai tên / SP còn thiếu ảnh | `nap-anh.bat` | M |
+| **Q5** | **Khôi phục trong trang quản trị**: mục "Lịch sử cập nhật" liệt kê các lần nhập, nút "Quay lại lần này" (không phải đóng trang quản trị) | `khoi-phuc.bat` | M |
+| **Q6** | **Trang quản trị tự chạy khi bật máy** + biểu tượng "SPORT 238 – Quản trị" trên màn hình | `chay-quan-tri.bat` | S |
+| **Q7** | **Sửa bằng điện thoại khi ở shop**: mở trang quản trị trên điện thoại cùng Wi-Fi của shop (vd `http://192.168.1.10:3000/admin`), có mã QR để mở nhanh; chỉ trong mạng nội bộ, vẫn cần mật khẩu | Phải ngồi máy tính để sửa, chụp ảnh xong chép vào máy | S |
+
+Không đề xuất: sửa giá/tồn kho trên trang quản trị (Sapo phải là nơi duy nhất, tránh hai nơi lệch nhau); đưa trang quản trị lên mạng công khai (rủi ro bảo mật).
+Bỏ hẳn bước "Xuất file" chỉ làm được khi có **API của Sapo** (cần anh/chị hỏi Sapo, có thể mất phí).
+
+---
 ## ĐỀ XUẤT MỚI (đợt 2, 24/11/2026 tối) – chờ anh/chị duyệt
 
 | Mã | Việc | Lợi ích | Độ khó | Cần anh/chị |
