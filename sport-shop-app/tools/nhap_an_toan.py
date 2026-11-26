@@ -41,7 +41,9 @@ def lay_tu_tai_ve(tai_ve, inbox, data_dir, mau=MAU_FILE):
     Không bao giờ chuyển hay xóa file gốc."""
     tai_ve, inbox = pathlib.Path(tai_ve), pathlib.Path(inbox)
     if not tai_ve.is_dir(): return None
-    files = sorted((f for f in tai_ve.glob(mau) if f.is_file() and not f.name.startswith("~$")), key=lambda f: f.stat().st_mtime, reverse=True)
+    # mới nhất = sửa gần nhất HOẶC vừa chép vào thư mục (giờ tạo) – giống máy chủ quản trị (src/tudong.js)
+    moi_nhat = lambda f: max(f.stat().st_mtime, getattr(f.stat(), "st_birthtime", 0) or 0)
+    files = sorted((f for f in tai_ve.glob(mau) if f.is_file() and not f.name.startswith("~$")), key=moi_nhat, reverse=True)
     if not files: return None
     moi = files[0]
     h = sha256(moi)

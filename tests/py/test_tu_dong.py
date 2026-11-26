@@ -174,3 +174,21 @@ def test_mo_bang_dien_thoai(srv):
     anon = urllib.request.Request(srv.url + "/api/admin/cap-nhat")
     with pytest.raises(urllib.error.HTTPError) as e: urllib.request.urlopen(anon)
     assert e.value.code == 401, "chưa đăng nhập thì không xem/chạy được"
+
+
+@need_real
+def test_thu_muc_rieng_nhan_moi_file_excel(tmp_path):
+    """Thư mục riêng ngoài màn hình (TAI_VE + MAU_FILE=*.xlsx): bỏ file Sapo đã đổi tên, xuất từ mấy ngày trước vẫn tự cập nhật."""
+    s = Srv(tmp_path, TU_DONG=1, TU_DONG_MS=300, MAU_FILE="*.xlsx")
+    try:
+        f = s.dl / "sapo thang 11.xlsx"; shutil.copy(REAL, f)
+        cu = time.time() - 3 * 86400; os.utime(f, (cu, cu))
+        (s.dl / "ghi chu.txt").write_text("không phải Excel", encoding="utf-8")
+        for _ in range(600):
+            ls = s.get("/api/admin/lich-su")[1]["lichSu"]
+            if ls and not s.get("/api/admin/cap-nhat")[1]["chay"]: break
+            time.sleep(0.2)
+        assert ls and ls[0]["loai"] == "tu-dong" and ls[0]["file"] == f.name and ls[0]["ketQua"] == "chua-dua-len"
+        assert f.exists(), "file trong thư mục giữ nguyên"
+    finally:
+        s.close()

@@ -21,6 +21,12 @@ module.exports = function tuDong(db, { port, password }) {
   const BAO_CAO = rel(env.BAO_CAO, "bao-cao");
   const LICH_SU = path.join(db.DATA, "lich-su-cap-nhat.json");
   const taiVe = () => { const t = (env.TAI_VE ?? "").trim(); return t.toLowerCase() === "khong" ? "" : t || path.join(os.homedir(), "Downloads"); };
+  // Thư mục RIÊNG cho file Sapo (đặt TAI_VE, vd "SPORT 238 - File Sapo" ngoài màn hình): mọi file bỏ vào đều là cố ý,
+  // nên nhận cả file cũ/đổi tên (MAU_FILE=*.xlsx). Thư mục Tải về chung: chỉ nhận file tên Sapo, xuất trong 24 giờ.
+  const thuMucRieng = !!(env.TAI_VE ?? "").trim();
+  const globRe = (g) => new RegExp("^" + g.split("").map((c) => (c === "*" ? ".*" : c === "?" ? "." : c.replace(/[.+^${}()|[\]\\/]/g, "\\$&"))).join("") + "$", "i");
+  const mau = (env.MAU_FILE || "").trim() ? globRe(env.MAU_FILE.trim()) : MAU_FILE;
+  const moiNhat = (st) => Math.max(st.mtimeMs, st.birthtimeMs || 0);   // chép file vào thư mục: giờ tạo = lúc chép
   const macDinh = env.TU_DONG === "1" ? true : env.TU_DONG === "0" ? false : !env.DATA_DIR;
   const CHO_MS = +env.TU_DONG_CHO_MS || 120000;     // Q3: chờ 2 phút không sửa nữa mới đưa lên
   const QUET_MS = +env.TU_DONG_MS || 30000;         // Q2: xem thư mục Tải về mỗi 30 giây
@@ -116,11 +122,11 @@ module.exports = function tuDong(db, { port, password }) {
       if (!caiDat().sapo || job) return;
       const dir = taiVe();
       if (!dir || !fs.existsSync(dir)) return;
-      const files = fs.readdirSync(dir).filter((n) => MAU_FILE.test(n) && !n.startsWith("~$"))
-        .map((n) => { const f = path.join(dir, n), st = fs.statSync(f); return { f, size: st.size, mtime: st.mtimeMs }; })
-        .sort((a, b) => b.mtime - a.mtime);
+      const files = fs.readdirSync(dir).filter((n) => mau.test(n) && !n.startsWith("~$"))
+        .map((n) => { const f = path.join(dir, n), st = fs.statSync(f); return st.isFile() ? { f, size: st.size, mtime: moiNhat(st) } : null; })
+        .filter(Boolean).sort((a, b) => b.mtime - a.mtime);
       const moi = files[0];
-      if (!moi || moi.mtime < batDauLuc - 24 * 36e5) { truoc = null; return; }   // chỉ file xuất trong 24 giờ qua
+      if (!moi || (!thuMucRieng && moi.mtime < batDauLuc - 24 * 36e5)) { truoc = null; return; }   // Tải về chung: chỉ file xuất trong 24 giờ qua
       const on = truoc && truoc.f === moi.f && truoc.size === moi.size && truoc.mtime === moi.mtime;
       truoc = moi;
       if (!on || moi.size === 0) return;
