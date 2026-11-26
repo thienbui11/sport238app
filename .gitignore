@@ -44,3 +44,5 @@ tests/node_modules
 **/data/da-nhap.json
 **/inbox/*.xlsx
 **/inbox/loi
+**/data/may-chu.log
+**/data/lich-su-cap-nhat.json

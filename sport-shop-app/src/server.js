@@ -6,6 +6,7 @@ const db = require("./db");
 const PORT = +process.env.PORT || 3000;
 const PUB = path.join(__dirname, "..", "public");
 const PASS = process.env.ADMIN_PASSWORD || "admin123";
+const td = require("./tudong")(db, { port: PORT, password: PASS });   // Q1–Q3, Q5, Q7: cập nhật web từ trang quản trị
 if (!process.env.ADMIN_PASSWORD) console.warn("⚠ Chưa đặt ADMIN_PASSWORD, đang dùng mật khẩu mặc định 'admin123'. Hãy đổi trước khi đưa lên mạng!");
 
 const sessions = new Map(), fails = new Map();
@@ -70,17 +71,36 @@ async function api(req, res, u, p, m) {
   if (m === "POST" && p === "/api/admin/import") {
     // Bản Node chỉ nhận JSON; tệp Excel (gửi dạng multipart) thì báo rõ để trang quản trị hướng dẫn
     if (/multipart\/form-data/i.test(req.headers["content-type"] || "")) { req.resume(); return json(res, 415, { error: "xlsx_not_supported" }); }
-    return json(res, 200, db.importProducts((await readJson(req, 3e7)).products));
+    const r = db.importProducts((await readJson(req, 3e7)).products); td.onEdit("import");
+    return json(res, 200, r);
   }
   const mp = p.match(/^\/api\/admin\/products\/([^/]+)$/);
-  if (m === "PUT" && mp) return db.setProductInfo(mp[1], await readJson(req, 5e4)) ? json(res, 200, { ok: true }) : json(res, 404, { error: "not_found" });
-  if (m === "POST" && p === "/api/admin/images") { const d = await readJson(req, 1e5); db.setImages(d.product_id, d.color || "", d.urls || []); return json(res, 200, { ok: true }); }
-  if (m === "POST" && p === "/api/admin/config") { db.setConfig(await readJson(req, 1e4)); return json(res, 200, { ok: true }); }
+  if (m === "PUT" && mp) { if (!db.setProductInfo(mp[1], await readJson(req, 5e4))) return json(res, 404, { error: "not_found" }); td.onEdit(); return json(res, 200, { ok: true }); }
+  if (m === "POST" && p === "/api/admin/images") { const d = await readJson(req, 1e5); db.setImages(d.product_id, d.color || "", d.urls || []); td.onEdit(); return json(res, 200, { ok: true }); }
+  if (m === "POST" && p === "/api/admin/config") { db.setConfig(await readJson(req, 1e4)); td.onEdit(); return json(res, 200, { ok: true }); }
+  // ----- Q1–Q3: cập nhật web ngay trong trang quản trị -----
+  if (m === "GET" && p === "/api/admin/cap-nhat") return json(res, 200, td.status());
+  if (m === "POST" && p === "/api/admin/cap-nhat") {
+    const o = await readJson(req, 1e4), r = td.start(o.chiWeb ? "web" : "sapo", { force: !!o.force });
+    return r.ok ? json(res, 200, r) : json(res, r.error === "dang_chay" ? 409 : 500, r);
+  }
+  if (m === "POST" && p === "/api/admin/cap-nhat/cai-dat") return json(res, 200, td.setCaiDat(await readJson(req, 1e4)));
+  const bc = p.match(/^\/api\/admin\/bao-cao\/([^/]+)$/);
+  if (m === "GET" && bc) { const f = td.baoCao(bc[1]); return f ? file(res, f) : json(res, 404, { error: "not_found" }); }
+  // ----- Q5: lịch sử, quay lại bản sao lưu -----
+  if (m === "GET" && p === "/api/admin/lich-su") return json(res, 200, { lichSu: td.lichSu().slice(0, 30), saoLuu: td.backups() });
+  if (m === "POST" && p === "/api/admin/khoi-phuc") {
+    const r = td.restore((await readJson(req, 1e4)).ten);
+    return r.ok ? json(res, 200, r) : json(res, r.error === "dang_chay" ? 409 : 404, r);
+  }
+  // ----- Q7: mở trang quản trị bằng điện thoại cùng Wi-Fi -----
+  if (m === "GET" && p === "/api/admin/mang") { const urls = td.lanUrls(); return json(res, 200, { urls, qr: urls[0] ? td.qrSvg(urls[0]) : null }); }
   if (m === "POST" && p === "/api/admin/upload") {
     const buf = await readBody(req, 8e6), ext = sniff(buf);
     if (!ext) return json(res, 400, { error: "not_an_image" });
-    const name = crypto.randomBytes(10).toString("hex") + "." + ext;
-    fs.writeFileSync(path.join(db.DATA, "uploads", name), buf);
+    // tên theo nội dung: nạp lại cùng một ảnh thì dùng lại tệp cũ (Q4 không tạo ảnh trùng)
+    const name = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 20) + "." + ext, f = path.join(db.DATA, "uploads", name);
+    if (!fs.existsSync(f)) fs.writeFileSync(f, buf);
     return json(res, 200, { url: "/uploads/" + name });
   }
   return json(res, 404, { error: "not_found" });

@@ -34,6 +34,7 @@ Mỗi bài tự bật máy chủ quản trị Node riêng với dữ liệu mẫ
 - `tests/py/test_sapo_parser.py`: bộ đọc Excel Python (9 danh mục, tách size, file thật 14/11: 175 SP, 953 phiên bản, 632 SP trong file, bỏ 68 phiên bản giá 0, không có giá nhập; dữ liệu mẫu = kết quả bộ đọc).
 - `tests/py/test_nhap_an_toan.py`: nhập hằng ngày an toàn (chép từ Tải về không xóa gốc, thiếu cột → dừng, số SP/phiên bản giảm > 30% → dừng trừ khi xác nhận, sao lưu/khôi phục, báo cáo thay đổi, tự bật trang quản trị; cả quy trình với bản chép file Excel thật 14/11).
 - `tests/py/test_in_qr.py`: in mã QR (tem đúng SP còn hàng và đúng đường dẫn, 21 tem/trang, tấm lớn có QR web + Zalo, không in giá; chưa có SITE_URL thì dừng). Đã quét thử bằng zxing-cpp: 133/133 mã đúng.
+- `tests/py/test_tu_dong.py`: Q1–Q3, Q5, Q7 trên máy chủ Node (thư mục tạm, không đưa lên mạng): nút cập nhật, file thiếu → dừng → nhập dù, tự cập nhật khi có file Sapo mới, sửa xong tự đưa lên, quay lại bản sao lưu khi đang chạy, ảnh trùng dùng lại tệp cũ, địa chỉ điện thoại, chưa đăng nhập → 401. `tests/test_admin.py` thêm phần giao diện Q1, Q4, Q5, Q7.
 - `tests/py/test_server.py`: máy chủ Node (đường dẫn lỗi mã hóa → 400; chọn file Excel ở trang quản trị → báo rõ cách nhập).
 
 ## Đối chiếu bộ đọc Python với Java (khi sửa quy tắc phân loại)

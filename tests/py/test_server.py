@@ -30,6 +30,7 @@ def test_l17_tep_excel_bao_ro_tren_trang_quan_tri(server):
         pg.click("#lb")
         pg.wait_for_selector("#app:not([hidden])")
         pg.click("[data-t=t2]")
+        if not pg.locator("#imp-box").evaluate("d=>d.open"): pg.click("#imp-box summary")
         pg.set_input_files("#imp", files=[{"name": "danh_sach.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": b"PK\x03\x04 gia"}])
         pg.wait_for_function("document.querySelector('#im').textContent.length>20")
         msg = pg.inner_text("#im")
@@ -38,4 +39,4 @@ def test_l17_tep_excel_bao_ro_tren_trang_quan_tri(server):
                                            "buffer": json.dumps({"products": [{"id": "T1", "title": "Áo thử", "variants": [{"id": "T1", "option1": "M", "option2": "Đỏ", "price": 100000, "inventory_quantity": 2}]}]}).encode()}])
         pg.wait_for_function("document.querySelector('#im').textContent.startsWith('Xong')")
         b.close()
-    assert "chưa đọc trực tiếp file Excel" in msg and "cap-nhat-web.bat" in msg, msg
+    assert "chưa đọc trực tiếp file Excel" in msg and ("Cập nhật web" in msg or "cap-nhat-web.bat" in msg), msg

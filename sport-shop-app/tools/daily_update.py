@@ -26,7 +26,7 @@ import datetime, json, os, pathlib, shutil, subprocess, sys, time, urllib.error,
 HERE = pathlib.Path(__file__).resolve().parent
 APP = HERE.parent
 sys.path.insert(0, str(HERE))
-LOG = APP / "daily_update.log"
+LOG = pathlib.Path(os.environ.get("NHAT_KY") or APP / "daily_update.log")   # NHAT_KY: chỗ khác khi kiểm thử
 
 
 def load_env():

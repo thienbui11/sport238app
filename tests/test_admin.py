@@ -2,7 +2,7 @@
 Tự bật máy chủ quản trị Node riêng với dữ liệu mẫu trong thư mục tạm (không đụng dữ liệu thật của shop).
 Kết quả lọc, sửa hàng loạt được đối chiếu với API /api/admin/products (không tin vào giao diện).
 Chạy:  py tests/test_admin.py      (in "KẾT QUẢ: N lỗi")"""
-import io, json, os, pathlib, shutil, socket, subprocess, tempfile, time, urllib.request
+import io, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -46,11 +46,14 @@ ok((APP / "public" / "admin.html").read_bytes() == (ROOT / "sport-shop-next/fron
    "hai bản trang quản trị giống hệt (Node và Next.js/Spring Boot)")
 
 tmp = pathlib.Path(tempfile.mkdtemp(prefix="qt-"))
-(tmp / "data").mkdir()
+(tmp / "data").mkdir(); (tmp / "dl").mkdir()
 shutil.copy(APP / "data" / "seed-products.json", tmp / "data" / "seed-products.json")
 port = free_port(); B = f"http://127.0.0.1:{port}"
 srv = subprocess.Popen(["node", "--disable-warning=ExperimentalWarning", "src/server.js"], cwd=APP,
-                       env=dict(os.environ, DATA_DIR=str(tmp / "data"), PORT=str(port), ADMIN_PASSWORD=PW),
+                       env=dict(os.environ, DATA_DIR=str(tmp / "data"), PORT=str(port), ADMIN_PASSWORD=PW,
+                                # Q1–Q3: chạy cập nhật thật nhưng mọi thứ ở thư mục tạm, KHÔNG đưa lên mạng, không đụng thư mục Tải về thật
+                                TAI_VE=str(tmp / "dl"), INBOX=str(tmp / "inbox"), XUAT_WEB="html", THU_MUC_XUAT=str(tmp / "dist"),
+                                BAO_CAO=str(tmp / "bc"), DEPLOY_CMD="", SITE_URL="", NHAT_KY=str(tmp / "nk.log"), TU_DONG="0", PYTHON=sys.executable),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 for _ in range(100):
     try: urllib.request.urlopen(B + "/api/config", timeout=1); break
@@ -161,13 +164,86 @@ try:
         src = pg.get_attribute("#imgs .th img", "src") or ""
         im = Image.open(io.BytesIO(ctx.request.get(B + src).body()))
         ok(src.endswith(".webp") and im.format == "WEBP" and max(im.size) == 1400, f"ảnh tải lên được đổi WebP, thu nhỏ còn 1400 px ({src}, {im.format} {im.size})")
-        pg.click("#sv"); pg.wait_for_function("document.getElementById('dm').textContent==='Đã lưu'")
+        pg.click("#sv"); pg.wait_for_function("document.getElementById('dm').textContent.indexOf('Đã lưu')===0")
+        ok("Cập nhật web" in pg.inner_text("#dm"), "lưu xong nhắc bấm Cập nhật web (tự động đang tắt)")
         p = api(ctx)[tgt]; imgs = ctx.request.get(B + "/api/admin/products").json()["images"]
         ok(p["description"] == "Mô tả thử nghiệm" and any(src in v for k, v in imgs.items() if k == tgt or k.startswith(tgt + ":")), "Lưu: mô tả và ảnh vào đúng sản phẩm")
         pg.click("#cl"); pg.fill("#s", ""); pg.wait_for_timeout(100)
         ok(chip_count(pg, "noimg") == len(P) - 1, "lọc 'Chưa có ảnh' bớt 1 sau khi thêm ảnh")
         axe(pg, "danh sách (máy tính, sáng)")
         pg.click(f"[data-open='{tgt}']"); pg.wait_for_selector("#dg[open]"); axe(pg, "hộp sửa SP (máy tính, sáng)")
+        pg.click("#cl")
+
+        print("\n===== Q1: Cập nhật web ngay trên trang =====")
+        pg.wait_for_function("document.getElementById('wst-s').textContent.indexOf('Có thay đổi chưa lên web')>-1", timeout=20000)
+        ok(pg.is_visible("#wst") and pg.is_visible("#wst-dl"), "thanh trên cùng báo 'Có thay đổi chưa lên web', có nút Đưa lên ngay")
+        real = pathlib.Path.home() / "Downloads" / "danh_sach_san_pham_14.11.2026_7dcf063c851a56535e5688c4e0180807.xlsx"
+        if real.exists(): shutil.copy(real, tmp / "dl" / real.name)      # tên file dài: kiểm tra không tràn màn hình điện thoại
+        pg.click("#cn-ngay")
+        pg.wait_for_function("document.getElementById('wst').className.indexOf('run')>-1", timeout=15000)
+        ok(pg.is_disabled("#cn-ngay") and "Đang cập nhật web" in pg.inner_text("#wst-t"), "đang chạy: thanh báo tiến độ, khóa nút để không bấm chồng")
+        pg.wait_for_function("document.getElementById('wst').className.indexOf('run')<0", timeout=240000)
+        ok("CHƯA đưa lên mạng".lower() in pg.inner_text("#wst-t").lower() and pg.is_hidden("#wst-dl") and "Có thay đổi" not in pg.inner_text("#wst-s"),
+           "xong: báo đã xuất nhưng chưa đưa lên mạng (chưa cài lệnh), hết 'thay đổi chưa lên web'")
+        ok((tmp / "dist" / "index.html").exists(), "đã xuất web vào thư mục")
+        pg.click("[data-t=t2]"); pg.wait_for_selector("#ls .li")
+        ok(pg.is_visible("#cn-kq") and "chưa đưa lên mạng" in pg.inner_text("#cn-kq").lower() and "DEPLOY_CMD" in pg.inner_text("#cn-kq"), "tab Cập nhật web: kết quả lần chạy và cách sửa")
+        ok(pg.locator("#ls .li").count() == 1, "lịch sử có lần vừa chạy")
+        pg.check("#td-sua"); pg.wait_for_timeout(400)
+        ok(ctx.request.get(B + "/api/admin/cap-nhat").json()["caiDat"]["sua"] is True, "bật 'Sửa xong tự đưa lên web' được lưu")
+        pg.uncheck("#td-sua"); pg.wait_for_timeout(300)
+        axe(pg, "tab Cập nhật web")
+
+        print("\n===== Q5: quay lại dữ liệu cũ =====")
+        sys.path.insert(0, str(APP / "tools")); import nhap_an_toan as an
+        bk = an.sao_luu(tmp / "data")
+        put(ctx, api(ctx)[tgt], description="Sửa nhầm rồi", hidden=True)
+        pg.click("[data-t=t1]"); pg.click("[data-t=t2]"); pg.wait_for_selector(f"[data-kp='{bk.name}']")
+        pg.click(f"[data-kp='{bk.name}']"); pg.wait_for_function("document.getElementById('bkm').textContent.indexOf('Đã quay lại')===0", timeout=15000)
+        p = api(ctx)[tgt]
+        ok(p["description"] == "Mô tả thử nghiệm" and p["hidden"] is False, "bấm Quay lại: dữ liệu về như lúc sao lưu (không phải tắt trang quản trị)")
+        pg.wait_for_selector("[data-kp*='truoc-khoi-phuc']")
+        ok(pg.locator("[data-kp*='truoc-khoi-phuc']").count() == 1, "dữ liệu trước khi quay lại cũng được sao lưu")
+
+        print("\n===== Q4: nạp ảnh hàng loạt =====")
+        P = api(ctx)
+        multi = next(x for x in P.values() if len({v["option2"] for v in x["variants"]}) > 1 and not any(k.startswith(x["id"]) for k in ctx.request.get(B + "/api/admin/products").json()["images"]))
+        cs = []
+        for v in multi["variants"]:
+            if v["option2"] not in [c for c, _ in cs]: cs.append((v["option2"], v["sku"]))
+        one = next(x for x in P.values() if len({v["option2"] for v in x["variants"]}) == 1 and x["id"] not in (tgt, multi["id"]))
+        def png(rgb):
+            bb = io.BytesIO(); Image.new("RGB", (900, 600), rgb).save(bb, "PNG"); return bb.getvalue()
+        files = [{"name": f"{cs[0][1]}.png", "mimeType": "image/png", "buffer": png((200, 20, 20))},
+                 {"name": f"{cs[0][1].lower()}-1.png", "mimeType": "image/png", "buffer": png((20, 200, 20))},
+                 {"name": f"{cs[1][1]} (2).png", "mimeType": "image/png", "buffer": png((20, 20, 200))},
+                 {"name": f"{one['variants'][0]['sku']}.png", "mimeType": "image/png", "buffer": png((120, 120, 20))},
+                 {"name": "KHONGCO999.png", "mimeType": "image/png", "buffer": png((1, 2, 3))},
+                 {"name": "ghi-chu.txt", "mimeType": "text/plain", "buffer": b"x"}]
+        pg.click("[data-t=t4]"); pg.set_input_files("#na-in", files=files)
+        ok("4 ảnh" in pg.inner_text("#na-plan") and "3" in pg.inner_text("#na-plan") and "KHONGCO999.png" in pg.inner_text("#na-plan"),
+           f"xem trước: 4 ảnh khớp 3 sản phẩm/màu, báo tệp sai tên ({pg.inner_text('#na-plan')[:120]!r})")
+        axe(pg, "tab Nạp ảnh")
+        pg.click("#na-go"); pg.wait_for_function("document.getElementById('na-kq').textContent.indexOf('Đã nạp')>-1", timeout=60000)
+        im = ctx.request.get(B + "/api/admin/products").json()["images"]
+        ok(len(im.get(f"{multi['id']}:{cs[0][0]}", [])) == 2 and len(im.get(f"{multi['id']}:{cs[1][0]}", [])) == 1 and len(im.get(one["id"], [])) == 1,
+           "ảnh vào đúng sản phẩm, đúng màu (mã SKU của phiên bản); SP một màu → ảnh chung")
+        ok(all(u.endswith(".webp") for u in im[f"{multi['id']}:{cs[0][0]}"]), "ảnh đổi sang WebP")
+        ok("Đã nạp 4 ảnh mới" in pg.inner_text("#na-kq") and pg.locator("#na-miss li").count() > 0, "báo số ảnh đã nạp và SP còn thiếu ảnh (tồn nhiều trước)")
+        pg.set_input_files("#na-in", files=files[:4]); pg.click("#na-go")
+        pg.wait_for_function("document.getElementById('na-kq').textContent.indexOf('Đã nạp')>-1", timeout=60000)
+        im2 = ctx.request.get(B + "/api/admin/products").json()["images"]
+        ok("Đã nạp 0 ảnh mới" in pg.inner_text("#na-kq") and "4 ảnh đã có" in pg.inner_text("#na-kq") and im2 == im, "nạp lại cùng ảnh: bỏ qua, không trùng")
+
+        print("\n===== Q7: mở bằng điện thoại =====")
+        pg.click("[data-t=t3]"); pg.wait_for_timeout(1500)
+        urls = ctx.request.get(B + "/api/admin/mang").json()["urls"]
+        if urls:
+            ok(pg.is_visible("#dt-box") and f":{port}/admin" in pg.inner_text("#dt-url"), f"Cài đặt: hiện địa chỉ cho điện thoại ({pg.inner_text('#dt-url')})")
+            ok(pg.locator("#dt-qr svg").count() == 1, "có mã QR để quét")
+        else:
+            print("  (máy không có mạng Wi-Fi/LAN: bỏ qua)")
+        axe(pg, "tab Cài đặt")
         ctx.close()
 
         for scheme in ("light", "dark"):
@@ -195,6 +271,13 @@ try:
             ok(w >= 385 and pg.is_visible("#sv"), f"hộp sửa SP chiếm cả màn hình điện thoại ({w:.0f} px), thấy nút Lưu")
             axe(pg, f"hộp sửa SP điện thoại ({scheme})")
             pg.click("#cl")
+            for t in ("t2", "t4", "t3"):
+                pg.click(f"[data-t={t}]"); pg.wait_for_timeout(400)
+                ok(pg.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), f"tab {t}: không tràn ngang 390 px")
+                axe(pg, f"tab {t} điện thoại ({scheme})")
+            sm = pg.evaluate("""()=>[...document.querySelectorAll('#wst button,#t2 button,#t4 button,#t2 label.ck')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height<40}).map(e=>e.textContent.trim().slice(0,20))""")
+            ok(not sm, f"nút trong tab mới đủ lớn ({sm[:3]})")
+            pg.click("[data-t=t1]")
             if scheme == "light":
                 ctx2 = b.new_context(viewport={"width": 320, "height": 700}, is_mobile=True, has_touch=True); p2 = ctx2.new_page()
                 p2.goto(B + "/admin"); p2.wait_for_selector("#pw", state="visible"); p2.fill("#pw", PW); p2.click("#lb"); p2.wait_for_selector("#tb tr.r")
