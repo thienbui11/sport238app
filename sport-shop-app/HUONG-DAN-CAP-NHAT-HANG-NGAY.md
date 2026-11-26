@@ -55,7 +55,8 @@ Bấm chuột phải vào **`dat-lich.ps1`** → *Run with PowerShell*. Mặc đ
 | Dòng | Ý nghĩa | Mặc định |
 |---|---|---|
 | `ADMIN_PASSWORD=` | Mật khẩu trang quản trị (bắt buộc) | — |
-| `TAI_VE=` | Thư mục Tải về để tự lấy file Sapo; `TAI_VE=khong` để tắt | Downloads của máy |
+| `TAI_VE=` | Thư mục lấy file Sapo. Máy shop dùng thư mục riêng `C:\Users\Admin\Desktop\SPORT 238 - File Sapo` (26/11/2026); `TAI_VE=khong` để tắt | Downloads của máy |
+| `MAU_FILE=` | Mẫu tên file nhận. Thư mục riêng: `*.xlsx` (nhận cả file đổi tên, file cũ) | `danh_sach_san_pham*.xlsx` (chỉ file xuất trong 24 giờ) |
 | `INBOX=` | Thư mục bỏ file Excel bằng tay | `inbox` |
 | `XUAT_WEB=html` | Luôn xuất bằng bản HTML dự phòng | Next.js, lỗi thì HTML |
 | `DEPLOY_CMD=` | Lệnh đưa web lên mạng sau khi xuất | không đưa |

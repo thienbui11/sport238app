@@ -9,8 +9,12 @@ Trang quản trị tự chạy khi bật máy. Máy cần có mạng để web l
 ## 1. Giá, tồn kho, hàng mới (sửa trong Sapo)
 
 1. Trong **Sapo** → **Sản phẩm** → **Xuất file** → chọn **Tất cả sản phẩm** → tải về.
-2. **Xong.** Khoảng 1–3 phút sau web tự cập nhật.
+2. Mở thư mục **Tải về**, **kéo file vừa tải thả vào thư mục "SPORT 238 - File Sapo"** ngoài màn hình.
+   (Hoặc khi trình duyệt hỏi nơi lưu, chọn thẳng thư mục đó.)
+3. **Xong.** Khoảng 1–3 phút sau web tự cập nhật.
    (Muốn nhanh: mở trang quản trị, bấm nút đỏ **"Cập nhật web"** ở trên cùng.)
+
+Thư mục "SPORT 238 - File Sapo" chỉ dành cho file Excel xuất từ Sapo: đổi tên file cũng được, không cần xóa file cũ (web lấy file bỏ vào gần nhất).
 
 Thanh trên cùng trang quản trị luôn cho biết: **"Web đã cập nhật lúc 10:32 hôm nay"** (chấm xanh) hay có trục trặc (chấm vàng/đỏ).
 
