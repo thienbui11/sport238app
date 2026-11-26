@@ -40,6 +40,28 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 - **Zalo trên máy tính:** vẫn phải dán (Ctrl+V); đơn được sao chép sẵn khi bấm nút.
 
 ---
+## ĐỀ XUẤT ĐỢT 4 – THÊM CHO WEB VÀ TRANG QUẢN TRỊ (26/11/2026) – chờ anh/chị duyệt
+
+Hiện trạng đáng chú ý: **0/175 sản phẩm có ảnh thật**; mọi dữ liệu (ảnh, mô tả, sao lưu) chỉ nằm trên **một máy tính** ở shop.
+
+| Mã | Việc | Ở đâu | Lợi ích | Độ khó |
+|---|---|---|---|---|
+| **R1** | **Chế độ chụp ảnh trên điện thoại**: mở trang quản trị bằng điện thoại → hiện lần lượt sản phẩm chưa có ảnh (tồn nhiều trước) → bấm "Chụp" → ảnh tự thu nhỏ, tải lên đúng sản phẩm/màu → "Món tiếp theo" | Quản trị | Có ảnh thật nhanh nhất (mỗi món ~20 giây), khách tin hơn rất nhiều | M |
+| **R2** | **Sao lưu tự động ra ngoài máy**: mỗi tối chép dữ liệu + ảnh sang thư mục OneDrive/Google Drive hoặc USB; trang quản trị báo "Sao lưu ngoài lần cuối: hôm qua" | Quản trị | Hỏng ổ cứng/mất máy vẫn còn dữ liệu | S |
+| **R3** | **Thông báo trên trang chủ do chủ shop tự sửa**: một dòng/khung "Hàng mới về áo CLB mùa 26–27", "Nghỉ Tết từ … đến …", có ngày tự ẩn | Cả hai | Tự đổi thông báo không cần sửa mã | S |
+| **R4** | **Kiểm tra dữ liệu**: một danh sách việc cần sửa – SP trùng tên, chưa ảnh, chưa mô tả, giá lạ (vd 1.000đ), danh mục nghi xếp sai – mỗi dòng có nút "Sửa" | Quản trị | Biết ngay chỗ nào cần làm, web sạch hơn | S–M |
+| **R5** | **Mô tả soạn theo mẫu + sửa mô tả hàng loạt**: mẫu theo danh mục (chất liệu, form, cách giặt – anh/chị điền), áp cho nhiều SP cùng lúc | Quản trị | 175 SP có mô tả trong vài phút | S |
+| **R6** | **Tài khoản nhân viên**: mật khẩu riêng chỉ được sửa ảnh, mô tả; không được quay lại dữ liệu, đổi cài đặt | Quản trị | Giao việc chụp ảnh cho người phụ an toàn | M |
+| **R7** | **"Đang mở cửa · đóng lúc 21:00" / "Đã đóng cửa · mở lại 8:00"** theo giờ thật (M2 cũ) | Web | Khách biết lúc nào nhắn được shop | S |
+| **R8** | **"Báo mình khi có hàng"** ở size/màu đã hết: Messenger điền sẵn "Shop báo mình khi … size 42 về nhé" (M4 cũ) | Web | Không mất khách khi hết size | S |
+| **R9** | **Hàng mới về**: SP mới xuất hiện trong file Sapo có nhãn "Mới" 14 ngày + mục "Hàng mới về" trên trang chủ (M3 cũ; nay đã có lịch sử nhập) | Cả hai | Khách quen có lý do quay lại | S–M |
+| **R10** | **Xem lượt truy cập ngay trong trang quản trị**: sản phẩm được xem nhiều nhất tuần, khách đến từ Zalo/Facebook/Google (đọc từ Cloudflare Web Analytics – cần bật Web Analytics và thêm quyền đọc cho khóa) | Quản trị | Biết món nào khách quan tâm để chụp ảnh, nhập hàng | M |
+| **R11** | **Báo khi cập nhật bị lỗi**: hiện thông báo góc màn hình Windows (và tô đỏ biểu tượng) khi tự cập nhật bị dừng/lỗi | Quản trị | Không phải mở trang quản trị mới biết có trục trặc | S |
+
+Đã duyệt nhưng chưa làm: **C3** trợ lý chọn đồ. Còn chờ duyệt từ đợt 2: **M6** gợi ý mua kèm, **M10** "bán nhiều tuần này", **M11** in bảng giá/tem giá.
+**M1** (hẹn giờ ghé lấy hàng) **nên bỏ**: trái với quy tắc mới không ghi "ghé lấy", "ghé shop nhận hàng" (25/11/2026).
+
+---
 ## ĐỀ XUẤT ĐỢT 3 – LÀM QUY TRÌNH ĐƠN GIẢN HƠN (26/11/2026) – ✅ đã duyệt và làm xong Q1–Q7 (hướng dẫn: `sport-shop-app/HUONG-DAN-NHANH.md`)
 
 Mục tiêu: người vận hành **chỉ làm việc trên một trang** (trang quản trị), không phải nhớ các tệp `.bat`.
