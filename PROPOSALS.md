@@ -40,6 +40,25 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 - **Zalo trên máy tính:** vẫn phải dán (Ctrl+V); đơn được sao chép sẵn khi bấm nút.
 
 ---
+## ĐỀ XUẤT ĐỢT 5 – ĐẶT ĐỒNG PHỤC ĐỘI, MẪU IN, ẢNH SẢN PHẨM (05/12/2026) – chờ anh/chị duyệt
+
+Đã thử đọc trang Facebook Sport238: Facebook **chặn khi chưa đăng nhập** (chỉ thấy tên trang), và tự động thu thập Facebook trái điều khoản của Meta.
+Cách hợp lệ để lấy ảnh/bài của chính shop: Facebook → Cài đặt trang → **Tải thông tin xuống** (Download your information), hoặc lưu tay các album "mẫu in", "đội đã đặt".
+
+| Mã | Việc | Lợi ích | Độ khó | Cần anh/chị |
+|---|---|---|---|---|
+| **T1** | **Xem trước áo in tên số ngay trên web**: chọn mẫu áo + màu → hình áo (mặt sau) hiện đúng màu, gõ tên + số là thấy in lên áo; chọn **kiểu chữ số, màu chữ, vị trí logo** | Khách hình dung được áo đội trước khi đặt, ít hỏi lại | M | Danh sách kiểu chữ/màu chữ in shop đang làm |
+| **T2** | **Thư viện mẫu in** trên trang Đặt đội: ảnh thật các bộ shop đã in (kiểu số, vị trí, logo), khách bấm "Chọn mẫu này" → ghi vào tin nhắn đơn | Khách chọn theo mẫu có thật, đúng tay nghề của shop | S–M (có ảnh) | Ảnh mẫu in từ Facebook của shop (tải về); đội trong ảnh đồng ý |
+| **T3** | **Lọc mẫu áo đủ hàng cho cả đội**: nhập số người + size từng người → chỉ hiện mẫu còn đủ hàng; mẫu thiếu size ghi rõ thiếu bao nhiêu | Không chọn phải mẫu thiếu size | S | – |
+| **T4** | **Gợi ý size cho từng cầu thủ** trong danh sách in (chiều cao, cân nặng → size theo bảng size hãng, dùng lại B1) | Đội trưởng khỏi hỏi size từng người | S | – |
+| **T5** | **Gửi logo đội kèm đơn**: chọn ảnh logo trên điện thoại → gửi kèm tin nhắn qua nút Chia sẻ (như gửi đơn kèm ảnh) | Shop có logo ngay để báo giá | S | – |
+| **T6** | **Mục "Đội đã đặt"** trên trang chủ/trang Đặt đội: ảnh đội mặc áo của shop (thật) | Khách mới tin tưởng hơn | S | Ảnh + đội đồng ý đăng |
+| **H1** | **Ảnh từ nhà cung cấp, có xin phép**: nhiều nhà phân phối cho đại lý dùng ảnh sản phẩm. Anh/chị xin bộ ảnh (thường là thư mục/link Drive) → đặt tên theo mã SKU → tab "Nạp ảnh" | Nhanh có ảnh đẹp, hợp lệ | S | Xin phép nhà cung cấp |
+| **H2** | **Chế độ chụp ảnh trên điện thoại** (= R1): tự chụp, ảnh đúng hàng đang bán | Ảnh thật, đúng màu/mẫu | M | – |
+
+**Không làm:** tự thu thập ảnh từ trang web bán hàng khác. Ảnh có bản quyền của người khác, và dễ sai mẫu, sai màu so với hàng shop đang có. Riêng thethao1a.vn ghi rõ trong tệp quy định cho máy đọc là **chặn trợ lý AI**. izi.thethaosi.vn là nhà phân phối: nếu là nhà cung cấp của shop thì **xin phép** (H1).
+
+---
 ## ĐỀ XUẤT ĐỢT 4 – THÊM CHO WEB VÀ TRANG QUẢN TRỊ (26/11/2026) – chờ anh/chị duyệt
 
 Hiện trạng đáng chú ý: **0/175 sản phẩm có ảnh thật**; mọi dữ liệu (ảnh, mô tả, sao lưu) chỉ nằm trên **một máy tính** ở shop.
