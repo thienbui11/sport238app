@@ -72,7 +72,7 @@ ok("Disallow: /admin" in robots, "robots.txt chặn /admin")
 if SITE:
     sm = (OUT / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    need = {f"{SITE}/", f"{SITE}/bang-size/", f"{SITE}/dat-doi/"} | {f"{SITE}/san-pham/{p['id']}/" for p in prods if listed(p)}
+    need = {f"{SITE}/", f"{SITE}/bang-size/", f"{SITE}/dat-doi/", f"{SITE}/chon-do/"} | {f"{SITE}/san-pham/{p['id']}/" for p in prods if listed(p)}
     ok(set(locs) == need and len(locs) == len(need), f"sitemap.xml có đúng {len(need)} địa chỉ: trang chủ, bảng size, đặt đội, {len(prods)} SP (thiếu: {sorted(need - set(locs))[:3]}; thừa: {sorted(set(locs) - need)[:3]})")
     ok(f"Sitemap: {SITE}/sitemap.xml" in robots, "robots.txt trỏ tới sitemap")
 hdr = (OUT / "_headers").read_text(encoding="utf-8")

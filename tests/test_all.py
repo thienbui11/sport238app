@@ -56,7 +56,10 @@ with sync_playwright() as p:
     st=[sum(max(0,v["inventory_quantity"]) for v in p["variants"])>0 for p in order]
     if st!=sorted(st,reverse=True): fail("hàng hết chưa xếp sau hàng còn")
     nm=lambda p:p.get("display_title") or p["title"]
-    a1, b1 = check_abc([nm(p) for p,s in zip(order,st) if s], "còn hàng"); a2, b2 = check_abc([nm(p) for p,s in zip(order,st) if not s], "hết hàng", cv=False)
+    # sản phẩm "nổi bật" được lên đầu (quy tắc chủ shop), phần còn lại theo tên A–Z
+    ft = [bool(p.get("featured")) for p,s in zip(order,st) if s]
+    if ft != sorted(ft, reverse=True): fail("sản phẩm nổi bật chưa lên đầu")
+    a1, b1 = check_abc([nm(p) for p,s in zip(order,st) if s and not p.get("featured")], "còn hàng"); a2, b2 = check_abc([nm(p) for p,s in zip(order,st) if not s and not p.get("featured")], "hết hàng", cv=False)
     abc_ok, abc_back = a1 and a2, b1 + b2
     print("Sắp xếp A–Z:", "đúng" if abc_ok else abc_back)
     if not abc_ok: fail(f"danh sách chưa xếp theo tên A–Z: {abc_back}")

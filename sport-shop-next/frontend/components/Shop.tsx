@@ -5,7 +5,7 @@ import { clubsOf, parseClubQuery, suggestClubs } from "@/lib/clubs";
 import { artColors, CATEGORIES, scrollMode, PRICE_RANGES, sizeKey, colorStock, defaultColor, hexesIn, ICON_OF, imgsFor, links, money, optLabel, PAGE, stockStatus, unpack, type Packed, type Product } from "@/lib/shop";
 import { focusSearch, searchIntent } from "./Header";
 import { Art, CatIcon, Icon } from "./Icons";
-import { useShop } from "./Providers";
+import { useShop, type Pick } from "./Providers";
 
 /** Ô giữ chỗ khi CHƯA có ảnh thật: hình minh họa theo danh mục, tô theo màu đang chọn (nếu biết) */
 export function Placeholder({ p, color }: { p: Product; color: string }) {
@@ -32,10 +32,11 @@ export function FavButton({ id, name, className = "" }: { id: string; name: stri
   );
 }
 
-function Card({ p }: { p: Product }) {
+/** preset: size/màu chọn sẵn (trợ lý chọn đồ); khách bấm size khác thì theo lựa chọn của khách · note: một dòng ghi chú dưới tồn kho */
+export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: string }) {
   const { add, toast, picks, setPick } = useShop();
   const remember = useRemember();
-  const pk = picks[p.id];
+  const pk = picks[p.id] ?? preset;
   const color = pk?.c ?? defaultColor(p), size = pk?.s ?? null;
   const [need, setNeed] = useState(false);
   const [st, cls] = stockStatus(p);
@@ -75,14 +76,14 @@ function Card({ p }: { p: Product }) {
         <h3><Link href={href} className="nm" onClick={remember}>{p.name}</Link></h3>
         <div className="price">{(lo !== hi ? "Từ " : "") + money(lo)}</div>
         {multi && (
-          <div className="cl" role="group" aria-label={`Chọn ${lbl.toLowerCase()}`}>
+          <div className="cl" role="group" aria-label={`Chọn ${lbl.toLowerCase()}: ${p.name}`}>
             {p.colors.map((c) => (
               <button key={c} type="button" className={"clb" + (colorStock(p, c) ? "" : " x")} data-col={c} style={swatch(c)} aria-pressed={c === color} onClick={() => pickColor(c)}>{c}</button>
             ))}
           </div>
         )}
         {hasSize && (
-          <div className="sz" role="group" aria-label="Chọn size">
+          <div className="sz" role="group" aria-label={`Chọn size: ${p.name}`}>
             {sizes.map((s) => {
               const v = ofColor.find((x) => x.size === s), ok = !!v && v.stock > 0;
               return (
@@ -97,8 +98,9 @@ function Card({ p }: { p: Product }) {
             ? chosen.stock > 0 ? <>{chosen.size && `Size ${chosen.size} · `}Còn <b>{chosen.stock}</b> sản phẩm</> : "Tạm hết hàng"
             : tot > 0 ? <>Tồn kho{multi && ` ${lbl.toLowerCase()} này`}: <b>{tot}</b> sản phẩm</> : "Tạm hết hàng"}
         </div>
-        {p.stock <= 0 ? <Link className="btn ghost" href={href} onClick={remember}>Xem chi tiết</Link>
-          : <button type="button" className="btn" data-quick="1" onClick={addQuick}><Icon n="cart" />Thêm vào giỏ</button>}
+        {note && <p className="cnote">{note}</p>}
+        {p.stock <= 0 ? <Link className="btn ghost" href={href} onClick={remember} aria-label={`Xem chi tiết: ${p.name}`}>Xem chi tiết</Link>
+          : <button type="button" className="btn" data-quick="1" aria-label={`Thêm vào giỏ: ${p.name}`} onClick={addQuick}><Icon n="cart" />Thêm vào giỏ</button>}
       </div>
     </article>
   );
@@ -184,6 +186,12 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
             </button>
           ))}
         </div>
+        {/* C3: trợ lý chọn đồ */}
+        <Link className="cd-cta" href="/chon-do/" id="go-chon-do">
+          <span className="pi"><Icon n="help" /></span>
+          <span className="tx"><b>Chưa biết chọn gì?</b><small>Trả lời vài câu, web gợi ý mẫu còn hàng đúng size, đúng tầm giá.</small></span>
+          <span className="go">Nhờ trợ lý chọn<Icon n="arrow" /></span>
+        </Link>
       </section>
 
       <section id="san-pham" className="sec wrap" aria-labelledby="sp-h">

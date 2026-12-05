@@ -68,7 +68,7 @@ def export(server="http://localhost:3000", out="dist", site_url="", updated=None
     for p in products["products"]:
         to = "/#p-" + urllib.parse.quote(p["id"], safe="")
         stub(out / "san-pham" / p["id"], to)
-    for d in ("dat-doi", "bang-size"):
+    for d in ("dat-doi", "bang-size", "chon-do"):
         stub(out / d, "/")
     (out / "_headers").write_text(HEADERS, encoding="utf-8")
     robots = "User-agent: *\nAllow: /\n" + (f"Sitemap: {site_url.rstrip('/')}/sitemap.xml\n" if site_url else "")

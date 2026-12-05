@@ -30,7 +30,7 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 | B8 | ⬜ Chưa duyệt | – |
 | B9 | ✖ Không đưa lên web (anh/chị quyết định) | – |
 | C1 | ✅ Xong | Trái tim "Yêu thích" trên sản phẩm, lọc "Yêu thích" |
-| **C3** | ⬜ **Chưa làm** – tôi đã nhầm làm C4 thay cho C3. Sẽ làm tiếp (bản đơn giản: hỏi cần gì → cho ai → size/chiều cao → tầm giá → ra danh sách còn hàng). Không hỏi "đá sân gì" được vì tên giày trong Sapo không ghi loại sân (chỉ 1/33 đôi có "TF") | – |
+| **C3** | ✅ Xong (05/12/2026) | Trang `/chon-do/` "Trợ lý chọn đồ": hỏi cần gì → cho ai → đội nào → size (hoặc chiều cao, cân nặng theo bảng size của hãng) → tầm giá; mỗi lựa chọn ghi số mẫu còn hàng; kết quả có size chọn sẵn, thêm giỏ ngay; không có mẫu thì gợi ý nới lựa chọn + hỏi shop (câu hỏi viết sẵn). Lối vào: trang chủ (dưới Danh mục), menu "Chọn đồ". Không hỏi "đá sân gì" vì tên giày trong Sapo không ghi loại sân |
 | C4 | ✅ Đã làm (ngoài danh sách duyệt) | Cài web lên màn hình điện thoại |
 | D1–D7, E2 | ✅ Xong | Ảnh trước–sau: `screenshots/so-sanh.html` |
 
@@ -77,7 +77,7 @@ Hiện trạng đáng chú ý: **0/175 sản phẩm có ảnh thật**; mọi d�
 | **R10** | **Xem lượt truy cập ngay trong trang quản trị**: sản phẩm được xem nhiều nhất tuần, khách đến từ Zalo/Facebook/Google (đọc từ Cloudflare Web Analytics – cần bật Web Analytics và thêm quyền đọc cho khóa) | Quản trị | Biết món nào khách quan tâm để chụp ảnh, nhập hàng | M |
 | **R11** | **Báo khi cập nhật bị lỗi**: hiện thông báo góc màn hình Windows (và tô đỏ biểu tượng) khi tự cập nhật bị dừng/lỗi | Quản trị | Không phải mở trang quản trị mới biết có trục trặc | S |
 
-Đã duyệt nhưng chưa làm: **C3** trợ lý chọn đồ. Còn chờ duyệt từ đợt 2: **M6** gợi ý mua kèm, **M10** "bán nhiều tuần này", **M11** in bảng giá/tem giá.
+Đã duyệt và đã làm hết (C3 xong 05/12/2026). Còn chờ duyệt từ đợt 2: **M6** gợi ý mua kèm, **M10** "bán nhiều tuần này", **M11** in bảng giá/tem giá.
 **M1** (hẹn giờ ghé lấy hàng) **nên bỏ**: trái với quy tắc mới không ghi "ghé lấy", "ghé shop nhận hàng" (25/11/2026).
 
 ---

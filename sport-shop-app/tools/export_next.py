@@ -36,6 +36,19 @@ def check_public(products_json):
     return d
 
 
+def phang_rsc(out):
+    """Next.js 16 xuất tệp tải trước trang dạng thư mục (__next.dat-doi/__PAGE__.txt) nhưng trình duyệt lại hỏi tên có dấu chấm
+    (__next.dat-doi.__PAGE__.txt) → lỗi 404, bấm link không tải trước được. Chép thêm một bản đúng tên trình duyệt hỏi."""
+    n = 0
+    for d in [x for x in out.rglob("__next.*") if x.is_dir() and not x.parent.name.startswith("__next.")]:
+        for f in d.rglob("*"):
+            if f.is_file():
+                flat = d.parent / ".".join([d.name, *f.relative_to(d).parts])
+                if not flat.exists():
+                    shutil.copy(f, flat); n += 1
+    return n
+
+
 def export(server="http://localhost:3000", out="dist", site_url="", updated=None, quiet=False):
     server = server.rstrip("/")
     out = pathlib.Path(out) if pathlib.Path(out).is_absolute() else APP / out
@@ -57,6 +70,7 @@ def export(server="http://localhost:3000", out="dist", site_url="", updated=None
         shutil.rmtree(out)
     shutil.copytree(src, out)
     shutil.rmtree(out / "admin", ignore_errors=True)       # trang quản trị KHÔNG đưa lên mạng
+    phang_rsc(out)
     data = check_public(out / "products.json")
     (out / "_headers").write_text(HEADERS + "/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n", encoding="utf-8")
     # chép ảnh sản phẩm đang dùng
