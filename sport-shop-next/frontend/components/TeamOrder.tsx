@@ -3,7 +3,8 @@
    Giá in tên + số do chủ shop xác nhận (24/11/2026): từ 5 bộ 15.000đ/bộ, từ 10 bộ 10.000đ/bộ; dưới 5 bộ shop báo giá.
    Logo đội: shop báo giá. Không thanh toán online. */
 import { useEffect, useMemo, useState } from "react";
-import { colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
+import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
+import JerseyPreview, { bestInk, contrast, FONTS, INK, LOGO, type FontId, type InkId, type LogoId } from "./JerseyPreview";
 import { copyText, shareLink } from "./Extras";
 import { Icon } from "./Icons";
 import { useShop } from "./Providers";
@@ -11,10 +12,13 @@ import { useShop } from "./Providers";
 type Player = { name: string; num: string; size: string };
 const MAX_NAME = 15;
 /** M8: đơn đội gói vào link (?don=…) để đội trưởng gửi đồng đội kiểm tra hoặc gửi shop */
-type SharedOrder = { v: 1; p: string; c?: string; q?: Record<string, number>; pr?: boolean; n?: [string, string, string][]; l?: boolean; t?: string; w?: string; g?: string };
+type SharedOrder = { v: 1; p: string; c?: string; q?: Record<string, number>; pr?: boolean; n?: [string, string, string][]; l?: boolean; t?: string; w?: string; g?: string; f?: string; k?: string; lp?: string };
 const cleanName = (s: unknown) => String(s ?? "").toUpperCase().slice(0, MAX_NAME);
 const cleanNum = (s: unknown) => String(s ?? "").replace(/\D/g, "").slice(0, 2);
 const cleanText = (s: unknown) => String(s ?? "").slice(0, 200);
+const SIZE_THAT = /^(\d{1,2}|XS|S|M|L|XL|XXL|XXXL|[2-6]XL)$/;
+const THU_TU = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL", "5XL", "6XL"];
+const hang = (z: string) => (/^\d+$/.test(z) ? +z : 100 + (z === "XXXL" ? THU_TU.indexOf("3XL") : THU_TU.indexOf(z)));
 
 /** Giá in tên + số mỗi bộ theo tổng số bộ; null = shop báo giá */
 export function printPrice(sets: number): number | null {
@@ -36,6 +40,15 @@ export default function TeamOrder({ products }: { products: Product[] }) {
   const [who, setWho] = useState("");
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; where: string } | null>(null);
+  // T1: xem trước áo in – kiểu chữ, màu chữ (tự chọn màu dễ đọc theo màu áo cho tới khi khách tự chọn), vị trí logo
+  const [font, setFont] = useState<FontId>("dam");
+  const [ink, setInk] = useState<InkId | "">("");
+  const [logoPos, setLogoPos] = useState<LogoId>("trai");
+  const [side, setSide] = useState<"sau" | "truoc">("sau");
+  const [xem, setXem] = useState(0);
+  // T3: tìm mẫu đủ hàng cho cả đội
+  const [nhom, setNhom] = useState<"lon" | "nho">("lon");
+  const [can, setCan] = useState<Record<string, number>>({});
 
   // Mở link đơn đội được chia sẻ: điền lại mẫu, màu, số lượng, danh sách in, logo, tên đội, liên hệ, ghi chú
   useEffect(() => {
@@ -52,13 +65,16 @@ export default function TeamOrder({ products }: { products: Product[] }) {
     setPrint(d.pr !== false);
     setPlayers((Array.isArray(d.n) ? d.n : []).slice(0, 60).map((r) => ({ name: cleanName(r?.[0]), num: cleanNum(r?.[1]), size: sz.includes(String(r?.[2])) ? String(r?.[2]) : "" })));
     setLogo(!!d.l); setTeam(cleanText(d.t)); setWho(cleanText(d.w)); setNote(cleanText(d.g));
+    if (FONTS.some((y) => y.id === d.f)) setFont(d.f as FontId);
+    if (INK.some((y) => y.id === d.k)) setInk(d.k as InkId);
+    if (LOGO.some((y) => y.id === d.lp)) setLogoPos(d.lp as LogoId);
     toast("Đã mở đơn đặt đội được chia sẻ. Kiểm tra lại rồi gửi shop.");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const shareOrder = () => {
     if (!p) return;
     const o: SharedOrder = { v: 1, p: p.id, c: color, q: Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0)), pr: print,
-      n: players.filter((x) => x.name || x.num || x.size).map((x) => [x.name, x.num, x.size]), l: logo, t: team, w: who, g: note };
+      n: players.filter((x) => x.name || x.num || x.size).map((x) => [x.name, x.num, x.size]), l: logo, t: team, w: who, g: note, f: font, k: inkId, lp: logoPos };
     void shareLink(`${location.origin}/dat-doi/?don=${toLink(o)}`, "Đơn đặt đồng phục đội – SPORT 238", toast);
   };
 
@@ -75,6 +91,29 @@ export default function TeamOrder({ products }: { products: Product[] }) {
   const over = sizes.filter((s) => (qty[s] || 0) > (variantOf(s)?.stock ?? 0));
   const named = players.filter((x) => x.name.trim() || x.num.trim());
   const dupNums = [...new Set(named.map((x) => x.num.trim()).filter((n, i, a) => n && a.indexOf(n) !== i))];
+  const hx = p ? artColors(p, color) : [], body = hx[0] ?? "#d9d6d6", trim = hx[1] ?? (contrast(body, "#ffffff") > 3 ? "#ffffff" : "#222222");
+  const inkId: InkId = ink || bestInk(body), inkHex = INK.find((x) => x.id === inkId)!.hex, kho = contrast(inkHex, body) < 2.2;
+  const shown = named[Math.min(xem, Math.max(0, named.length - 1))];
+  const fontLb = FONTS.find((x) => x.id === font)!.label, inkLb = INK.find((x) => x.id === inkId)!.label, logoLb = LOGO.find((x) => x.id === logoPos)!.label;
+  // T3: mỗi mẫu + màu trong nhóm: còn đủ hàng cho số lượng đội cần không, thiếu size nào
+  const pool = products.filter((x) => (nhom === "nho") === (x.cat === "Quần áo trẻ em"));
+  // chỉ size thật (Sapo có vài "size" nhập lộn như "S-Hồng"), xếp S → M → L → XL → XXL → 3XL…; trẻ em: số tăng dần
+  const canSizes = [...new Set(pool.flatMap((x) => x.sizes.filter((z) => SIZE_THAT.test(z))))].sort((a, b) => hang(a) - hang(b));
+  const canTong = canSizes.reduce((a, z) => a + (can[z] || 0), 0);
+  const ketQua = useMemo(() => {
+    if (!canTong) return [];
+    return pool.flatMap((x) => x.colors.map((c) => {
+      const thieu = canSizes.filter((z) => can[z]).map((z) => [z, Math.max(0, (can[z] || 0) - (x.variants.find((v) => v.color === c && v.size === z)?.stock ?? 0))] as const).filter(([, k]) => k > 0);
+      const gia = Math.min(...x.variants.filter((v) => v.color === c).map((v) => v.price));
+      return { x, c, thieu, tong: thieu.reduce((a, [, k]) => a + k, 0), gia };
+    })).filter((r) => r.tong < canTong).sort((a, b) => a.tong - b.tong || a.gia - b.gia || a.x.name.localeCompare(b.x.name, "vi")).slice(0, 12);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [can, nhom, products]);
+  const chonMau = (x: Product, c: string) => {
+    setPid(x.id); setColor(c); setMsg(null);
+    setQty(Object.fromEntries(Object.entries(can).filter(([z, k]) => k > 0 && x.sizes.includes(z))));
+    setTimeout(() => document.getElementById("tm-b2")?.scrollIntoView({ block: "start" }), 50);
+  };
 
   const text = useMemo(() => {
     if (!p) return "";
@@ -86,7 +125,8 @@ export default function TeamOrder({ products }: { products: Product[] }) {
       `Tiền áo (tạm tính): ${money(shirt)}`,
       print ? `In tên + số: có – ${unit ? `${sets} bộ × ${money(unit)} = ${money(printTotal)}` : "dưới 5 bộ, nhờ shop báo giá"}` : "In tên + số: không",
       ...(print && named.length ? ["Danh sách in:", ...named.map((x, i) => `${i + 1}. ${x.name.trim() || "(không tên)"} – số ${x.num.trim() || "?"} – size ${x.size || "?"}`)] : []),
-      `Logo đội: ${logo ? "có (mình gửi file logo qua Zalo, nhờ shop báo giá)" : "không"}`,
+      ...(print ? [`Kiểu in mình chọn trên web: ${fontLb.toLowerCase()}, màu chữ ${inkLb.toLowerCase()} (shop xác nhận khi chốt)`] : []),
+      `Logo đội: ${logo ? `có – ${logoLb.toLowerCase()} (mình gửi file logo qua Zalo, nhờ shop báo giá)` : "không"}`,
       `Tạm tính: ${money(shirt + printTotal)}${(print && !unit) || logo ? " (chưa gồm phần shop báo giá)" : ""}`,
       ...(over.length ? [`Lưu ý: size ${over.join(", ")} vượt tồn kho trên web, nhờ shop kiểm tra lại.`] : []),
       ...(team.trim() ? [`Tên đội: ${team.trim()}`] : []),
@@ -95,7 +135,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
       "Shop xác nhận giúp mình nhé!",
     ];
     return lines.join(String.fromCharCode(10));
-  }, [p, color, qty, sets, shirt, print, unit, printTotal, named, logo, team, who, note, over, sizes]);
+  }, [p, color, qty, sets, shirt, print, unit, printTotal, named, logo, team, who, note, over, sizes, fontLb, inkLb, logoLb]);
 
   const send = async (where: string) => {
     const ok = await copyText(text);
@@ -107,6 +147,35 @@ export default function TeamOrder({ products }: { products: Product[] }) {
 
   return (
     <div className="team">
+      <section className="tim" id="tm-tim" aria-labelledby="tm-tim-h">
+        <h2 id="tm-tim-h">Tìm mẫu còn đủ hàng cho cả đội</h2>
+        <p className="muted small">Nhập số áo đội cần theo từng size: web chỉ hiện mẫu, màu còn hàng, mẫu đủ hàng ở trên cùng.</p>
+        <div className="seg" role="group" aria-label="Áo cho">
+          <button type="button" id="tm-lon" aria-pressed={nhom === "lon"} onClick={() => { setNhom("lon"); setCan({}); }}>Người lớn</button>
+          <button type="button" id="tm-nho" aria-pressed={nhom === "nho"} onClick={() => { setNhom("nho"); setCan({}); }}>Trẻ em</button>
+        </div>
+        <div className="qgrid">
+          {canSizes.map((z) => (
+            <label key={z} className="qcell"><span>Size {z}</span>
+              <input className="inp" type="number" inputMode="numeric" min={0} max={999} data-can={z} value={can[z] || ""} placeholder="0"
+                onChange={(e) => { const k = Math.max(0, Math.min(999, Math.floor(Number(e.target.value) || 0))); setCan((o) => ({ ...o, [z]: k })); }} />
+            </label>
+          ))}
+        </div>
+        {canTong > 0 && (
+          <div className="kqs" aria-live="polite">
+            <p><b>{canTong} bộ</b> – {ketQua.filter((r) => !r.tong).length ? `${ketQua.filter((r) => !r.tong).length} mẫu/màu còn đủ hàng` : "chưa có mẫu nào đủ hết, dưới đây là mẫu thiếu ít nhất"}:</p>
+            <ul>{ketQua.map((r) => (
+              <li key={r.x.id + r.c} className={"kq" + (r.tong ? " thieu" : "")} data-kq={`${r.x.id}|${r.c}`}>
+                <span className="sw" style={{ background: artColors(r.x, r.c)[0] ?? "var(--surface-2)" }} aria-hidden="true" />
+                <span className="kt"><b>{r.x.name}</b><small>{r.c !== "Mặc định" ? `Màu ${r.c} · ` : ""}từ {money(r.gia)}</small>
+                  <small className={r.tong ? "bad" : "ok"}>{r.tong ? `Thiếu: ${r.thieu.map(([z, k]) => `size ${z} ${k} áo`).join(", ")}` : "Còn đủ hàng"}</small></span>
+                <button type="button" className="btn ghost sm" data-chon={`${r.x.id}|${r.c}`} onClick={() => chonMau(r.x, r.c)}>Chọn mẫu này</button>
+              </li>))}
+            </ul>
+          </div>
+        )}
+      </section>
       <ol className="steps2">
         <li>
           <h2>1. Chọn mẫu áo</h2>
@@ -124,7 +193,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
           )}
         </li>
         {p && (
-          <li>
+          <li id="tm-b2">
             <h2>2. Số lượng theo size</h2>
             {sizes.length ? (
               <div className="qgrid">
@@ -167,6 +236,42 @@ export default function TeamOrder({ products }: { products: Product[] }) {
               </>
             )}
             <label className="ck"><input type="checkbox" id="tm-logo" checked={logo} onChange={(e) => setLogo(e.target.checked)} />In logo đội (gửi file logo cho shop qua Zalo; shop báo giá)</label>
+            {(print || logo) && (
+              <div className="jpv" id="tm-xem">
+                <div className="jpa">
+                  <JerseyPreview body={body} trim={trim} name={shown?.name ?? ""} num={shown?.num ?? ""} font={font} ink={inkId} logo={logo ? logoPos : ""} side={side} />
+                  <div className="seg" role="group" aria-label="Xem mặt áo">
+                    <button type="button" id="tm-sau" aria-pressed={side === "sau"} onClick={() => setSide("sau")}>Mặt sau</button>
+                    <button type="button" id="tm-truoc" aria-pressed={side === "truoc"} onClick={() => setSide("truoc")}>Mặt trước</button>
+                  </div>
+                </div>
+                <div className="jpo">
+                  <p className="muted small">Hình minh họa để đội hình dung. Kiểu chữ, cỡ chữ thật do shop in và xác nhận khi chốt đơn.</p>
+                  {named.length > 1 && (
+                    <label className="fld"><span>Xem áo của</span>
+                      <select className="sel" id="tm-ai" value={Math.min(xem, named.length - 1)} onChange={(e) => setXem(+e.target.value)}>
+                        {named.map((x, i) => <option key={i} value={i}>{x.name || "(chưa có tên)"} – số {x.num || "?"}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {print && (
+                    <>
+                      <div className="lab">Kiểu chữ</div>
+                      <div className="opts">{FONTS.map((x) => <button key={x.id} type="button" className="opt" data-font={x.id} aria-pressed={font === x.id} onClick={() => setFont(x.id)}>{x.label}</button>)}</div>
+                      <div className="lab">Màu chữ</div>
+                      <div className="opts">{INK.map((x) => <button key={x.id} type="button" className="opt" data-ink={x.id} aria-pressed={inkId === x.id} style={{ ["--sw" as string]: x.hex }} onClick={() => setInk(x.id)}>{x.label}</button>)}</div>
+                      {kho && <p className="ow" id="tm-kho"><Icon n="warn" />Chữ {inkLb.toLowerCase()} khó đọc trên màu áo này, nên chọn màu chữ khác.</p>}
+                    </>
+                  )}
+                  {logo && (
+                    <>
+                      <div className="lab">Vị trí logo</div>
+                      <div className="opts">{LOGO.map((x) => <button key={x.id} type="button" className="opt" data-logo={x.id} aria-pressed={logoPos === x.id} onClick={() => { setLogoPos(x.id); setSide("truoc"); }}>{x.label}</button>)}</div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </li>
         )}
         {p && (

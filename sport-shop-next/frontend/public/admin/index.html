@@ -92,7 +92,15 @@ pre.log{max-height:280px;overflow:auto;margin:10px 0 0;padding:10px 12px;backgro
 details.card summary{cursor:pointer;font-weight:600;min-height:32px}
 .dtq{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.dtq svg{width:160px;height:160px;background:#fff;border-radius:8px}
 .big{font-size:17px;font-weight:700;overflow-wrap:anywhere}
-.plan{margin:10px 0}.plan ul{margin:6px 0;padding-left:20px}
+.plan{margin:10px 0}
+/* R1: chế độ chụp ảnh từng món (điện thoại) */
+.cp{display:grid;gap:12px}.cp .cph{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.cp .ten{font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.cp .meta{display:grid;gap:4px;font-size:15px}.cp .meta b{font-weight:700}
+.cp .thumbs{display:flex;flex-wrap:wrap;gap:8px}.cp .thumbs img{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}
+.cp .nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cp .nut .chup{grid-column:1/-1;min-height:56px;font-size:17px}
+.cp label.btn{cursor:pointer}
+.bar1{height:8px;border-radius:999px;background:var(--sf2);overflow:hidden}.bar1>i{display:block;height:100%;background:var(--ac)}.plan ul{margin:6px 0;padding-left:20px}
 /* điện thoại: mỗi sản phẩm một thẻ gọn */
 @media(max-width:760px){
  main{padding:12px}.bar{grid-template-columns:1fr 1fr}.bar #s{grid-column:1/-1}.top b{font-size:16px}
@@ -140,10 +148,10 @@ details.card summary{cursor:pointer;font-weight:600;min-height:32px}
 </section>
 <section id="t2" hidden>
 <div class="card" id="cn-box" hidden><h3>Cập nhật web</h3>
-<p>Trong Sapo bấm <b>Xuất file</b> (Tất cả sản phẩm) rồi bấm <b>Cập nhật web</b>: tự lấy file mới nhất trong thư mục Tải về, kiểm tra, sao lưu, nhập rồi đưa lên mạng. Không có file mới thì chỉ đưa phần vừa sửa lên.</p>
+<p>Trong Sapo bấm <b>Xuất file</b> (Tất cả sản phẩm) rồi bấm <b>Cập nhật web</b>: tự lấy file mới nhất trong thư mục file Sapo, kiểm tra, sao lưu, nhập rồi đưa lên mạng. Không có file mới thì chỉ đưa phần vừa sửa lên.</p>
 <div id="cn-run" hidden><p class="big" id="cn-ten"></p><pre class="log" id="cn-log" tabindex="0" aria-label="Nhật ký đang chạy"></pre></div>
 <div id="cn-kq" hidden></div>
-<label class="ck"><input type="checkbox" id="td-sapo"> Tự cập nhật khi có file Sapo mới trong thư mục Tải về</label>
+<label class="ck"><input type="checkbox" id="td-sapo"> Tự cập nhật khi có file Sapo mới bỏ vào thư mục</label>
 <label class="ck"><input type="checkbox" id="td-sua"> Sửa xong tự đưa lên web (sau 2 phút không sửa nữa)</label>
 <p class="mu" id="td-tv"></p>
 </div>
@@ -153,13 +161,21 @@ details.card summary{cursor:pointer;font-weight:600;min-height:32px}
 <p class="mu">Chạy <code>python tools/sapo_xlsx_to_json.py file.xlsx san-pham.json</code> rồi chọn file <code>san-pham.json</code>. Nếu dùng backend Spring Boot: chọn thẳng file Excel (.xlsx). Ảnh, tên hiển thị và mô tả đã nhập được giữ nguyên; sản phẩm không còn trong file sẽ bị ẩn.</p>
 <input type="file" id="imp" accept=".json,.xlsx" aria-label="Chọn file nhập hàng"><p id="im" class="mu" role="status"></p></details>
 </section>
-<section id="t4" class="card" hidden><h3>Nạp ảnh hàng loạt</h3>
+<section id="t4" hidden>
+<div class="card" id="cp-box"><h3>Chụp ảnh từng món</h3>
+<p>Dùng điện thoại (tab <b>Cài đặt</b> có mã QR để mở trang này trên điện thoại). Trang hiện lần lượt từng món <b>chưa có ảnh</b>, hàng tồn nhiều trước; bấm <b>Chụp ảnh</b>, ảnh tự thu nhỏ và vào đúng sản phẩm, đúng màu.</p>
+<p class="mu" id="cp-tom"></p>
+<button type="button" class="btn p" id="cp-go">Bắt đầu chụp</button>
+<div class="cp" id="cp" hidden aria-live="polite"></div>
+</div>
+<div class="card"><h3>Nạp ảnh hàng loạt</h3>
 <p>Đặt tên ảnh theo <b>mã SKU</b> trong Sapo: <code>PVN3939.jpg</code> là ảnh chính, <code>PVN3939-1.jpg</code>, <code>PVN3939-2.jpg</code>… là ảnh phụ. Mã là của từng phiên bản nên ảnh tự vào đúng sản phẩm, đúng màu. Ảnh cũ được giữ; ảnh đã nạp rồi sẽ bỏ qua.</p>
 <label class="dz" id="na-dz">Kéo thả <b>cả thư mục ảnh</b> (hoặc nhiều ảnh) vào đây, hoặc bấm để chọn ảnh<input type="file" id="na-in" accept="image/*,.jpg,.jpeg,.png,.webp" multiple hidden></label>
 <div class="row"><button type="button" class="btn" id="na-dir">Chọn cả thư mục…</button><input type="file" id="na-dirin" multiple webkitdirectory hidden></div>
 <div id="na-plan" class="plan"></div>
 <button type="button" class="btn p" id="na-go" hidden></button>
 <div id="na-kq" role="status" aria-live="polite"></div>
+</div>
 </section>
 <section id="t3" hidden><div class="card"><h3>Thông tin shop</h3>
 <label class="l" for="c1">Tên shop</label><input type="text" id="c1"><label class="l" for="c2">Tên trang Facebook (dán đường dẫn hoặc tên đều được, ví dụ Sport238)</label><input type="text" id="c2"><label class="l" for="c3">Số Zalo (ví dụ 0962374770)</label><input type="text" id="c3">
@@ -272,7 +288,7 @@ function render(st){ST=st;var w=$("#wst"),c=st.cuoi,run=st.chay,t,sub="",cls;
  if(st.cho)sub=(st.cho.luc?"Có thay đổi chưa lên web – tự đưa lên lúc "+new Date(st.cho.luc).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+".":"Có thay đổi chưa lên web.")+(sub?" · "+sub:"");
  w.className="wst "+cls;$("#wst-t").innerHTML='<span class="dot"></span>'+esc(t);$("#wst-s").textContent=sub;$("#wst-dl").hidden=!st.cho||!!run;$("#cn-ngay").disabled=!!run;
  if(st.web)$("#xw").href=st.web;
- $("#td-sapo").checked=st.caiDat.sapo;$("#td-sua").checked=st.caiDat.sua;$("#td-tv").textContent=st.taiVe?"Thư mục Tải về đang theo dõi: "+st.taiVe:"";
+ $("#td-sapo").checked=st.caiDat.sapo;$("#td-sua").checked=st.caiDat.sua;$("#td-tv").textContent=st.taiVe?"Thư mục file Sapo đang theo dõi: "+st.taiVe:"";
  $("#cn-run").hidden=!run;if(run){$("#cn-ten").textContent=run.ten+" – "+dur(Date.now()-run.batDau);var lg=$("#cn-log"),end=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;lg.textContent=run.log.join("\n");if(end)lg.scrollTop=lg.scrollHeight}
  var kq=$("#cn-kq");kq.hidden=!!run||!c;if(c&&!run){var k2=KQ[c.ketQua]||KQ.loi;kq.className="kq "+k2[0];
   kq.innerHTML='<p class="big">'+esc(k2[1])+'</p><p>'+esc(c.ten)+" · lúc "+esc(hm(c.luc))+(c.giay?" · "+esc(dur(c.giay*1000)):"")+(c.file?" · file "+esc(c.file):"")+'</p>'+(c.tomTat?'<p>'+esc(c.tomTat)+'</p>':'')+(c.lyDo?'<p><b>'+esc(c.lyDo)+'</b></p>':'')+
@@ -309,6 +325,31 @@ function naRun(){if(!NA)return;var ks=Object.keys(NA.g),tot=ks.reduce(function(a
  .then(function(){return load()}).then(function(){var miss=data.products.filter(function(p){return p.active&&!p.hidden&&!imgCount(p)}).sort(function(a,b){return stock(b)-stock(a)});NA=null;b.hidden=true;$("#na-plan").innerHTML="";
   $("#na-kq").innerHTML='<div class="kq ok"><p class="big">Đã nạp '+added+' ảnh mới</p><p>'+(dup?dup+' ảnh đã có từ trước nên bỏ qua. ':'')+(err?err+' ảnh lỗi (chỉ nhận JPG, PNG, WEBP dưới 8MB). ':'')+(TD?(ST&&ST.caiDat.sua?"Web tự cập nhật sau 2 phút.":"Bấm \u201cCập nhật web\u201d để đưa lên."):"")+'</p></div>'+
   (miss.length?'<p><b>Còn '+miss.length+' sản phẩm chưa có ảnh</b> (hàng tồn nhiều ở trên – nên chụp trước):</p><ul id="na-miss">'+miss.slice(0,25).map(function(p){return'<li>'+esc(nm(p))+' <span class="mu">– tồn '+stock(p)+' – mã '+esc(p.variants.map(function(v){return v.sku}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4).join(", "))+'</span></li>'}).join("")+'</ul>':'<p>Mọi sản phẩm đang bán đều đã có ảnh.</p>')})}
+/* ===== R1: chụp ảnh từng món – chỉ dùng API có sẵn (tải ảnh, lưu ảnh) nên chạy được với cả Spring Boot ===== */
+var CP={ds:[],i:0,chup:0};
+function cpQueue(){var out=[];data.products.forEach(function(p){if(!p.active||p.hidden)return;var cs=colors(p),multi=cs.length>1;
+ (multi?cs:[""]).forEach(function(c){var k=keyOf(p,multi?c:""),vs=p.variants.filter(function(v){return !c||v.option2===c}),st=vs.reduce(function(a,v){return a+Math.max(0,v.inventory_quantity)},0);
+  if(st>0&&!(data.images[k]||[]).length)out.push({p:p,c:multi?c:"",k:k,st:st,skus:vs.map(function(v){return v.sku}).filter(function(x,i,a){return a.indexOf(x)===i}),sz:vs.filter(function(v){return v.inventory_quantity>0}).map(function(v){return v.option1}).filter(function(x,i,a){return x&&a.indexOf(x)===i})})})});
+ return out.sort(function(a,b){return b.st-a.st})}
+function cpTom(){var n=cpQueue().length;$("#cp-tom").textContent=n?n+" món/màu còn hàng chưa có ảnh.":"Mọi món còn hàng đều đã có ảnh.";$("#cp-go").disabled=!n}
+function cpDraw(){var box=$("#cp"),it=CP.ds[CP.i];box.hidden=false;$("#cp-go").hidden=true;
+ if(!it){box.innerHTML='<div class="kq ok"><p class="big">Xong lượt chụp: đã chụp '+CP.chup+' ảnh.</p><p>'+(TD?(ST&&ST.caiDat.sua?"Web tự cập nhật sau 2 phút.":"Bấm \u201cCập nhật web\u201d để đưa lên."):"")+'</p></div><button type="button" class="btn" id="cp-end">Đóng</button>';$("#cp-end").onclick=cpEnd;return}
+ var im=data.images[it.k]||[],pct=Math.round(CP.i/CP.ds.length*100);
+ box.innerHTML='<div class="cph"><b>Món '+(CP.i+1)+'/'+CP.ds.length+'</b><span class="mu">Đã chụp '+CP.chup+' ảnh</span></div><div class="bar1" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="ten" id="cp-ten">'+esc(nm(it.p))+'</div><div class="meta">'+(it.c?'<span>Màu: <b>'+esc(it.c)+'</b></span>':'')+'<span>Mã: <b>'+esc(it.skus.slice(0,6).join(", "))+(it.skus.length>6?" …":"")+'</b></span>'+(it.sz.length?'<span>Size còn: '+esc(it.sz.join(", "))+'</span>':'')+'<span>Tồn: '+it.st+'</span></div>'+
+  '<div class="thumbs" id="cp-th">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="Ảnh '+(i+1)+' vừa chụp">'}).join("")+'</div><p class="mu" id="cp-m" role="status"></p>'+
+  '<div class="nut"><label class="btn p chup" id="cp-chup">'+(im.length?"Chụp thêm ảnh":"Chụp ảnh")+'<input type="file" accept="image/*" capture="environment" hidden id="cp-cam"></label>'+
+  '<label class="btn" id="cp-chon">Chọn ảnh có sẵn<input type="file" accept="image/*" multiple hidden id="cp-file"></label>'+
+  '<button type="button" class="btn'+(im.length?' p':'')+'" id="cp-next">'+(im.length?"Món tiếp theo":"Bỏ qua món này")+'</button>'+
+  '<button type="button" class="btn" id="cp-back"'+(CP.i?'':' disabled')+'>Món trước</button><button type="button" class="btn" id="cp-stop">Dừng chụp</button></div>';
+ $("#cp-cam").onchange=$("#cp-file").onchange=function(e){cpUp(it,e.target.files);e.target.value=""};
+ $("#cp-next").onclick=function(){CP.i++;cpDraw();window.scrollTo(0,$("#cp-box").offsetTop-70)};$("#cp-back").onclick=function(){CP.i=Math.max(0,CP.i-1);cpDraw()};$("#cp-stop").onclick=cpEnd}
+function cpUp(it,files){var fs=Array.prototype.slice.call(files).filter(function(f){return/^image\//.test(f.type)});if(!fs.length)return;var urls=(data.images[it.k]||[]).slice();$("#cp-m").textContent="Đang tải "+fs.length+" ảnh lên…";
+ fs.reduce(function(pr,f){return pr.then(function(){return shrinkImg(f).then(function(bl){return api("/api/admin/upload",{method:"POST",body:bl})}).then(function(j){if(urls.indexOf(j.url)<0){urls.push(j.url);CP.chup++}})})},Promise.resolve())
+ .then(function(){return post("/api/admin/images",{product_id:it.p.id,color:it.c,urls:urls})}).then(function(){data.images[it.k]=urls;cpDraw();$("#cp-m").textContent="Đã lưu ảnh. Chụp thêm hoặc bấm \u201cMón tiếp theo\u201d."})
+ .catch(function(){$("#cp-m").textContent="Chưa tải được ảnh (chỉ nhận JPG, PNG, WEBP dưới 8MB). Thử lại."})}
+function cpEnd(){$("#cp").hidden=true;$("#cp").innerHTML="";$("#cp-go").hidden=false;load().then(cpTom);poll(true)}
+$("#cp-go").onclick=function(){CP={ds:cpQueue(),i:0,chup:0};cpDraw()};
 function walk(entry){return new Promise(function(ok){if(entry.isFile)return entry.file(function(f){ok([f])},function(){ok([])});
  var r=entry.createReader(),out=[];(function rd(){r.readEntries(function(es){if(!es.length)return Promise.all(out).then(function(a){ok([].concat.apply([],a))});es.forEach(function(e){out.push(walk(e))});rd()},function(){ok([])})})()})}
 $("#na-in").onchange=function(e){naShow(Array.prototype.slice.call(e.target.files));e.target.value=""};
@@ -324,8 +365,8 @@ $("#s").oninput=function(e){flt.q=e.target.value;list()};$("#ty").onchange=funct
 $("#lb").onclick=function(){post("/api/admin/login",{password:$("#pw").value}).then(function(){$("#lm").textContent="";return load()}).then(cfg).then(tdInit).catch(function(){$("#lm").textContent="Sai mật khẩu hoặc bị khóa tạm thời"})};
 $("#pw").onkeydown=function(e){if(e.key==="Enter")$("#lb").click()};
 $("#out").onclick=function(){fetch("/api/admin/logout",{method:"POST"}).catch(function(){}).then(function(){location.reload()})};
-all(".tabs button").forEach(function(b){b.onclick=function(){all(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b);$("#"+x.dataset.t).hidden=x!==b});if(b.dataset.t==="t2"){lichSu();poll(true)}if(b.dataset.t==="t3")mang()}});
-$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(e){$("#im").textContent=e&&e.message==="xlsx_not_supported"?(TD?"Ô này chưa đọc trực tiếp file Excel. Hãy để file Sapo trong thư mục Tải về rồi bấm nút “Cập nhật web” ở trên (tự đọc Excel, nhập và đưa lên web), hoặc chọn file .json đã chuyển sẵn.":"Bản trang quản trị này chưa đọc trực tiếp file Excel. Hãy chép file Excel vào thư mục inbox rồi bấm cap-nhat-web.bat (tự đọc Excel và nhập), hoặc chọn file .json đã chuyển sẵn."):"File không hợp lệ hoặc nhập thất bại."})};
+all(".tabs button").forEach(function(b){b.onclick=function(){all(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b);$("#"+x.dataset.t).hidden=x!==b});if(b.dataset.t==="t2"){lichSu();poll(true)}if(b.dataset.t==="t3")mang();if(b.dataset.t==="t4")cpTom()}});
+$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(e){$("#im").textContent=e&&e.message==="xlsx_not_supported"?(TD?"Ô này chưa đọc trực tiếp file Excel. Hãy bỏ file Sapo vào thư mục file Sapo rồi bấm nút “Cập nhật web” ở trên (tự đọc Excel, nhập và đưa lên web), hoặc chọn file .json đã chuyển sẵn.":"Bản trang quản trị này chưa đọc trực tiếp file Excel. Hãy chép file Excel vào thư mục inbox rồi bấm cap-nhat-web.bat (tự đọc Excel và nhập), hoặc chọn file .json đã chuyển sẵn."):"File không hợp lệ hoặc nhập thất bại."})};
 function cfg(){return fetch("/api/config").then(function(r){return r.json()}).then(function(c){$("#c1").value=c.shopName;$("#c2").value=c.messengerUser;$("#c3").value=c.zaloPhone})}
 $("#cs").onclick=function(){post("/api/admin/config",{shopName:$("#c1").value,messengerUser:fbUser($("#c2").value),zaloPhone:$("#c3").value}).then(function(){$("#cm").textContent=savedMsg();poll(true)})};
 load().then(cfg).then(tdInit).catch(function(){});

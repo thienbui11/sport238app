@@ -47,9 +47,9 @@ Cách hợp lệ để lấy ảnh/bài của chính shop: Facebook → Cài đ�
 
 | Mã | Việc | Lợi ích | Độ khó | Cần anh/chị |
 |---|---|---|---|---|
-| **T1** | **Xem trước áo in tên số ngay trên web**: chọn mẫu áo + màu → hình áo (mặt sau) hiện đúng màu, gõ tên + số là thấy in lên áo; chọn **kiểu chữ số, màu chữ, vị trí logo** | Khách hình dung được áo đội trước khi đặt, ít hỏi lại | M | Danh sách kiểu chữ/màu chữ in shop đang làm |
+| **T1** ✅ | **Xem trước áo in tên số ngay trên web**: chọn mẫu áo + màu → hình áo (mặt sau) hiện đúng màu, gõ tên + số là thấy in lên áo; chọn **kiểu chữ số, màu chữ, vị trí logo** | Khách hình dung được áo đội trước khi đặt, ít hỏi lại | M | Danh sách kiểu chữ/màu chữ in shop đang làm |
 | **T2** | **Thư viện mẫu in** trên trang Đặt đội: ảnh thật các bộ shop đã in (kiểu số, vị trí, logo), khách bấm "Chọn mẫu này" → ghi vào tin nhắn đơn | Khách chọn theo mẫu có thật, đúng tay nghề của shop | S–M (có ảnh) | Ảnh mẫu in từ Facebook của shop (tải về); đội trong ảnh đồng ý |
-| **T3** | **Lọc mẫu áo đủ hàng cho cả đội**: nhập số người + size từng người → chỉ hiện mẫu còn đủ hàng; mẫu thiếu size ghi rõ thiếu bao nhiêu | Không chọn phải mẫu thiếu size | S | – |
+| **T3** ✅ | **Lọc mẫu áo đủ hàng cho cả đội**: nhập số người + size từng người → chỉ hiện mẫu còn đủ hàng; mẫu thiếu size ghi rõ thiếu bao nhiêu | Không chọn phải mẫu thiếu size | S | – |
 | **T4** | **Gợi ý size cho từng cầu thủ** trong danh sách in (chiều cao, cân nặng → size theo bảng size hãng, dùng lại B1) | Đội trưởng khỏi hỏi size từng người | S | – |
 | **T5** | **Gửi logo đội kèm đơn**: chọn ảnh logo trên điện thoại → gửi kèm tin nhắn qua nút Chia sẻ (như gửi đơn kèm ảnh) | Shop có logo ngay để báo giá | S | – |
 | **T6** | **Mục "Đội đã đặt"** trên trang chủ/trang Đặt đội: ảnh đội mặc áo của shop (thật) | Khách mới tin tưởng hơn | S | Ảnh + đội đồng ý đăng |
@@ -65,7 +65,7 @@ Hiện trạng đáng chú ý: **0/175 sản phẩm có ảnh thật**; mọi d�
 
 | Mã | Việc | Ở đâu | Lợi ích | Độ khó |
 |---|---|---|---|---|
-| **R1** | **Chế độ chụp ảnh trên điện thoại**: mở trang quản trị bằng điện thoại → hiện lần lượt sản phẩm chưa có ảnh (tồn nhiều trước) → bấm "Chụp" → ảnh tự thu nhỏ, tải lên đúng sản phẩm/màu → "Món tiếp theo" | Quản trị | Có ảnh thật nhanh nhất (mỗi món ~20 giây), khách tin hơn rất nhiều | M |
+| **R1** ✅ | **Chế độ chụp ảnh trên điện thoại**: mở trang quản trị bằng điện thoại → hiện lần lượt sản phẩm chưa có ảnh (tồn nhiều trước) → bấm "Chụp" → ảnh tự thu nhỏ, tải lên đúng sản phẩm/màu → "Món tiếp theo" | Quản trị | Có ảnh thật nhanh nhất (mỗi món ~20 giây), khách tin hơn rất nhiều | M |
 | **R2** | **Sao lưu tự động ra ngoài máy**: mỗi tối chép dữ liệu + ảnh sang thư mục OneDrive/Google Drive hoặc USB; trang quản trị báo "Sao lưu ngoài lần cuối: hôm qua" | Quản trị | Hỏng ổ cứng/mất máy vẫn còn dữ liệu | S |
 | **R3** | **Thông báo trên trang chủ do chủ shop tự sửa**: một dòng/khung "Hàng mới về áo CLB mùa 26–27", "Nghỉ Tết từ … đến …", có ngày tự ẩn | Cả hai | Tự đổi thông báo không cần sửa mã | S |
 | **R4** | **Kiểm tra dữ liệu**: một danh sách việc cần sửa – SP trùng tên, chưa ảnh, chưa mô tả, giá lạ (vd 1.000đ), danh mục nghi xếp sai – mỗi dòng có nút "Sửa" | Quản trị | Biết ngay chỗ nào cần làm, web sạch hơn | S–M |

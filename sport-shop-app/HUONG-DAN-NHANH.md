@@ -24,6 +24,10 @@ Thanh trên cùng trang quản trị luôn cho biết: **"Web đã cập nhật 
    Sửa nhiều món một lúc: đánh dấu ô vuông bên trái → chọn việc ở thanh hiện ra.
 2. **Xong.** Sau 2 phút không sửa gì nữa, web tự cập nhật. (Muốn ngay: bấm **"Đưa lên ngay"**.)
 
+## 3a. Chụp ảnh từng món bằng điện thoại
+
+Mở trang quản trị trên điện thoại (tab **Cài đặt** có mã QR) → tab **Nạp ảnh** → **Bắt đầu chụp**. Trang hiện từng món chưa có ảnh (hàng tồn nhiều trước), ghi rõ mã, màu, size để tìm trên kệ → bấm **Chụp ảnh** → **Món tiếp theo**. Ảnh tự vào đúng sản phẩm, đúng màu; web tự cập nhật sau 2 phút.
+
 ## 3. Thêm ảnh hàng loạt
 
 1. Đặt tên ảnh theo **mã SKU**: `PVN3939.jpg` là ảnh chính, `PVN3939-1.jpg`, `PVN3939-2.jpg`… là ảnh phụ.

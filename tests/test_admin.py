@@ -235,6 +235,38 @@ try:
         im2 = ctx.request.get(B + "/api/admin/products").json()["images"]
         ok("Đã nạp 0 ảnh mới" in pg.inner_text("#na-kq") and "4 ảnh đã có" in pg.inner_text("#na-kq") and im2 == im, "nạp lại cùng ảnh: bỏ qua, không trùng")
 
+        print("\n===== R1: chụp ảnh từng món =====")
+        pg.click("[data-t=t1]"); pg.click("[data-t=t4]"); pg.wait_for_timeout(300)
+        im0 = ctx.request.get(B + "/api/admin/products").json()["images"]; P = api(ctx)
+        def cs_of(x):
+            u = []
+            for v in x["variants"]:
+                if v["option2"] not in u: u.append(v["option2"])
+            return u
+        q = []
+        for x in P.values():
+            if not x["active"] or x["hidden"]: continue
+            cs = cs_of(x); multi = len(cs) > 1
+            for c in (cs if multi else [""]):
+                k = f"{x['id']}:{c}" if multi else x["id"]
+                st = sum(max(0, v["inventory_quantity"]) for v in x["variants"] if not c or v["option2"] == c)
+                if st > 0 and not im0.get(k): q.append((st, k, x, c))
+        q.sort(key=lambda t: -t[0])
+        ok(f"{len(q)} món/màu" in pg.inner_text("#cp-tom"), f"đếm đúng món còn hàng chưa có ảnh ({len(q)}; {pg.inner_text('#cp-tom')})")
+        pg.click("#cp-go"); pg.wait_for_selector("#cp-ten")
+        st0, k0, x0, c0 = q[0]
+        ok((x0.get("display_title") or x0["title"]) in pg.inner_text("#cp-ten") and str(st0) in pg.inner_text("#cp"), "món đầu là món tồn nhiều nhất, có tên, mã, size, tồn")
+        ok(pg.get_attribute("#cp-cam", "capture") == "environment" and pg.get_attribute("#cp-cam", "accept") == "image/*", "nút Chụp ảnh mở camera sau của điện thoại")
+        pg.set_input_files("#cp-cam", files=[{"name": "chup.jpg", "mimeType": "image/png", "buffer": png((10, 120, 200))}])
+        pg.wait_for_function("document.getElementById('cp-m').textContent.indexOf('Đã lưu')===0", timeout=30000)
+        im1 = ctx.request.get(B + "/api/admin/products").json()["images"]
+        ok(len(im1.get(k0, [])) == 1 and pg.locator("#cp-th img").count() == 1 and "Món tiếp theo" in pg.inner_text("#cp-next"), "chụp xong: ảnh vào đúng SP/màu, hiện ảnh vừa chụp, nút 'Món tiếp theo'")
+        pg.click("#cp-next")
+        ok((q[1][2].get("display_title") or q[1][2]["title"]) in pg.inner_text("#cp-ten") and "Món 2/" in pg.inner_text("#cp"), "sang món tiếp theo")
+        pg.click("#cp-back"); ok("Món 1/" in pg.inner_text("#cp"), "quay lại món trước")
+        pg.click("#cp-stop"); pg.wait_for_timeout(800)
+        ok(pg.is_hidden("#cp") and f"{len(q) - 1} món/màu" in pg.inner_text("#cp-tom"), "dừng chụp: còn lại bớt 1 món")
+
         print("\n===== Q7: mở bằng điện thoại =====")
         pg.click("[data-t=t3]"); pg.wait_for_timeout(1500)
         urls = ctx.request.get(B + "/api/admin/mang").json()["urls"]
