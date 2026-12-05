@@ -75,6 +75,8 @@ export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: st
         <small className={p.brand ? "hb" : undefined}><span className="mc">{p.cat}</span>{p.brand && <span className="mbr"><span className="sep"> · </span>{p.brand}</span>}</small>
         <h3><Link href={href} className="nm" onClick={remember}>{p.name}</Link></h3>
         <div className="price">{(lo !== hi ? "Từ " : "") + money(lo)}</div>
+        {/* nhiều màu/loại: một hàng vuốt ngang, ghi số lượng để khách biết còn nữa */}
+        {p.colors.length > 2 && <small className="cln" aria-hidden="true">{p.colors.length} {lbl.toLowerCase()}, kéo ngang để xem</small>}
         {multi && (
           <div className="cl" role="group" aria-label={`Chọn ${lbl.toLowerCase()}: ${p.name}`}>
             {p.colors.map((c) => (

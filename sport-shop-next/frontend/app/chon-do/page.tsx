@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ChonDo from "@/components/ChonDo";
-import { Icon } from "@/components/Icons";
+import PageHead from "@/components/PageHead";
 import { getCatalog, listed, pack, SITE_URL } from "@/lib/shop";
 
 export const metadata: Metadata = {
@@ -13,11 +12,11 @@ export const metadata: Metadata = {
 export default async function Page() {
   const { products } = await getCatalog();
   return (
-    <div className="wrap sizepage">
-      <Link className="back" href="/#san-pham"><Icon n="left" />Tất cả sản phẩm</Link>
-      <h1>Trợ lý chọn đồ</h1>
-      <p className="lead2">Trả lời vài câu ngắn, web tìm giúp các mẫu còn hàng đúng size và tầm giá của bạn. Mỗi lựa chọn đều ghi sẵn số mẫu còn hàng.</p>
-      <ChonDo data={pack(products.filter(listed))} />
-    </div>
+    <>
+      <PageHead kick="Chưa biết chọn gì?" title="Trợ lý chọn đồ" lead="Trả lời vài câu ngắn, web tìm giúp các mẫu còn hàng đúng size và tầm giá của bạn. Mỗi lựa chọn đều ghi sẵn số mẫu còn hàng." />
+      <div className="wrap sizepage">
+        <ChonDo data={pack(products.filter(listed))} />
+      </div>
+    </>
   );
 }
