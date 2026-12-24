@@ -6,7 +6,7 @@ Không có thanh toán online. Dữ liệu hàng hóa lấy từ file Excel xu�
 > **Đưa lên mạng bán thật và cập nhật hằng ngày:** xem `HUONG-DAN-DUA-LEN-MANG.md`.
 
 ## Chạy thử
-Cần **Node.js 22.9 trở lên** (không cần `npm install`, vì không dùng thư viện ngoài).
+Cần **Node.js 22.13 trở lên** (không cần `npm install`, vì không dùng thư viện ngoài).
 
     cp .env.example .env      # rồi sửa mật khẩu admin, tên Facebook, số Zalo
     npm start

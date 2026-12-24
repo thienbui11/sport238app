@@ -76,7 +76,7 @@ def test_env_may_moi_sua_duong_dan(cu, moi, tmp_path):
     assert e["ADMIN_PASSWORD"] == "mat-khau-that" and e["DEPLOY_CMD"].startswith("npx wrangler") and e.get("TU_DONG", "") == ""
     assert pathlib.Path(e["TAI_VE"]) == moi[1] / "Desktop" / "SPORT 238 - File Sapo" and pathlib.Path(e["TAI_VE"]).is_dir()
     assert pathlib.Path(e["THU_MUC_ANH"]) == moi[1] / "My Drive" / "SPORT 238" / "Ảnh sản phẩm"
-    assert e["INBOX"] == "" and any("npx wrangler login" in x for x in r["luu_y"])
+    assert e["INBOX"] == "" and any("npx.cmd wrangler login" in x for x in r["luu_y"])
 
 
 def test_khong_co_thu_muc_anh_thi_tat_va_bao(cu, moi, tmp_path):
@@ -132,6 +132,26 @@ def test_tim_goi_moi_nhat(tmp_path):
     (tmp_path / "Desktop" / "SPORT238-chuyen-may-20261224-100000.zip").write_bytes(b"")
     b = tmp_path / "Downloads" / "SPORT238-chuyen-may-20261225-100000.zip"; b.write_bytes(b"")
     assert cm.tim_goi(tmp_path) == b
+
+
+def test_man_hinh_theo_windows_khi_onedrive_doi_cho(tmp_path, monkeypatch):
+    """OneDrive hay chuyển màn hình sang OneDrive\\Desktop mà vẫn để lại thư mục Desktop cũ không ai thấy: hỏi Windows trước."""
+    that = tmp_path / "OneDrive" / "Máy tính"; that.mkdir(parents=True); (tmp_path / "Desktop").mkdir()
+    monkeypatch.setattr(cm, "_man_hinh_windows", lambda: that)
+    assert cm.man_hinh() == that
+    monkeypatch.setattr(cm.pathlib.Path, "home", classmethod(lambda c: tmp_path))
+    g = that / "SPORT238-chuyen-may-20261224-100000.zip"; g.write_bytes(b"")
+    assert cm.tim_goi() == g
+    monkeypatch.setattr(cm, "_man_hinh_windows", lambda: None)
+    assert cm.man_hinh() == tmp_path / "Desktop"
+
+
+def test_node_cu_thi_dung_truoc_khi_doi_gi(moi, tmp_path, monkeypatch):
+    goi = tmp_path / "SPORT238-chuyen-may-20261224-100000.zip"; goi.write_bytes(b"x")
+    monkeypatch.setattr(cm.shutil, "which", lambda n: "node")
+    monkeypatch.setattr(cm.subprocess, "run", lambda *a, **k: type("R", (), {"stdout": "v22.12.0\n", "returncode": 0})())
+    with pytest.raises(SystemExit, match="22.13 trở lên.*v22.12.0"): cm.cai_dat(moi[0], goi)
+    assert json.loads((APP / "package.json").read_text(encoding="utf-8"))["engines"]["node"] == ">=22.13"
 
 
 def test_tep_bat_chi_dung_ascii():

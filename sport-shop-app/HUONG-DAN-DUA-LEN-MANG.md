@@ -11,7 +11,7 @@ Thông tin về Cloudflare dưới đây tra ngày 24/11/2026; điều khoản c
 
 ## 2. Cài trên máy shop (một lần)
 
-1. Cài **Node.js 22.9 trở lên** (nodejs.org) và **Python 3.10 trở lên** (python.org, nhớ tích "Add to PATH").
+1. Cài **Node.js 22.13 trở lên** (nodejs.org) và **Python 3.10 trở lên** (python.org, nhớ tích "Add to PATH").
 2. Mở dòng lệnh trong thư mục dự án, chạy:
    - `pip install pandas openpyxl pillow segno`
    - `cd sport-shop-next\frontend` rồi `npm install` (để xuất web bản chính; chưa cài thì công cụ tự dùng bản HTML dự phòng).
@@ -47,6 +47,7 @@ Nguồn: [Cloudflare Pages – Limits](https://developers.cloudflare.com/pages/p
    npx wrangler pages project create sport238 --production-branch=dev
    npx wrangler pages deploy dist --project-name=sport238 --branch=dev
    ```
+   - PowerShell báo "running scripts is disabled": gõ `npx.cmd` thay cho `npx`.
    - `wrangler login` mở trình duyệt để anh/chị đăng nhập Cloudflare và bấm cho phép (chỉ một lần trên máy này).
    - Tên dự án `sport238` đã có người dùng thì đổi tên khác, và dùng đúng tên đó ở các lệnh sau.
    - Luôn ghi `--branch=dev` (trùng nhánh chính đã tạo). Thiếu nó, máy đang dùng git ở nhánh khác thì web chỉ lên **bản xem thử**, không phải web chính.

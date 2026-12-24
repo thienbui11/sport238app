@@ -20,6 +20,7 @@ DAU = "#MAY_CHINH "                 # dòng .env gốc được cất sau dấu 
 DAU_CT = "#MAY_CHINH_CONG_TAC "
 GHI_CHU = "# May nay la MAY PHU: khong dua web len mang. Muon lam may chinh lai: python tools/chuyen_may.py bat-lai"
 FILE_SAPO = "SPORT 238 - File Sapo"
+NODE_CAN = (22, 13)                 # bản cũ hơn chưa có sẵn node:sqlite (thử 22.12: trang quản trị không mở được)
 
 
 # ---------- .env ----------
@@ -50,9 +51,24 @@ def dat_env(text, doi):
 def _doc(f): return f.read_text(encoding="utf-8-sig")
 
 
+def _man_hinh_windows():
+    """Chỗ thật của màn hình theo Windows (OneDrive có thể đã chuyển đi nơi khác). Không phải Windows → None."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            d = pathlib.Path(os.path.expandvars(winreg.QueryValueEx(k, "Desktop")[0]))
+        return d if d.is_dir() else None
+    except (ImportError, OSError):
+        return None
+
+
+def _cac_man_hinh(home=None):
+    nha = pathlib.Path(home or pathlib.Path.home())
+    return [d for d in (None if home else _man_hinh_windows(), nha / "Desktop", nha / "OneDrive" / "Desktop") if d and d.is_dir()]
+
+
 def man_hinh(home=None):
-    home = pathlib.Path(home or pathlib.Path.home())
-    return next((d for d in (home / "Desktop", home / "OneDrive" / "Desktop") if d.is_dir()), home)
+    return next(iter(_cac_man_hinh(home)), pathlib.Path(home or pathlib.Path.home()))
 
 
 # ---------- máy cũ ----------
@@ -108,8 +124,7 @@ def bat_lai(app):
 
 # ---------- máy mới ----------
 def tim_goi(home=None):
-    home = pathlib.Path(home or pathlib.Path.home())
-    ds = [f for d in (home / "Desktop", home / "OneDrive" / "Desktop", home / "Downloads") if d.is_dir() for f in d.glob(TEN_GOI + "-*.zip")]
+    ds = [f for d in [*_cac_man_hinh(home), pathlib.Path(home or pathlib.Path.home()) / "Downloads"] if d.is_dir() for f in d.glob(TEN_GOI + "-*.zip")]
     return max(ds, key=lambda f: f.name, default=None)
 
 
@@ -129,25 +144,25 @@ def _sang_may_nay(p, home):
     return pathlib.Path(home, *re.split(r"[\\/]+", m.group(1).rstrip("\\/"))) if m else pathlib.Path(p)
 
 
-def _sua_env(goc, home):
-    env, doi, luu_y = doc_env(goc), {}, []
+def _sua_env(goc, home=None):
+    env, doi, luu_y, nha = doc_env(goc), {}, [], pathlib.Path(home or pathlib.Path.home())
     if env.get("DATA_DIR"): doi["DATA_DIR"] = None
     for k in ("INBOX", "BAO_CAO", "THU_MUC_XUAT", "NHAT_KY", "PYTHON"):
         if _tuyet_doi(env.get(k, "")): doi[k] = ""
     sapo = env.get("TAI_VE", "")
     if _tuyet_doi(sapo):
-        d = _sang_may_nay(sapo, home)
+        d = _sang_may_nay(sapo, nha)
         if not d.is_dir():
             d = man_hinh(home) / FILE_SAPO; d.mkdir(exist_ok=True)
         doi["TAI_VE"] = str(d); luu_y.append(f"Thư mục file Sapo trên máy này: {d}")
     anh = env.get("THU_MUC_ANH", "")
     if _tuyet_doi(anh):
-        d = _sang_may_nay(anh, home)
+        d = _sang_may_nay(anh, nha)
         doi["THU_MUC_ANH"] = str(d) if d.is_dir() else ""
         luu_y.append(f"Thư mục ảnh chung: {d}" if d.is_dir() else "Chưa thấy thư mục ảnh chung nên đang tắt. Cài Google Drive xong thì điền lại THU_MUC_ANH trong .env (HUONG-DAN-MAY-KHAC.md).")
     if not env.get("DEPLOY_CMD"): luu_y.append("Máy cũ chưa có lệnh đưa web lên (DEPLOY_CMD), xem HUONG-DAN-DUA-LEN-MANG.md.")
     elif "wrangler" in env["DEPLOY_CMD"] and not env.get("CLOUDFLARE_API_TOKEN"):
-        luu_y.append("CẦN LÀM: đăng nhập Cloudflare một lần trên máy này, mở PowerShell gõ:  npx wrangler login")
+        luu_y.append("CẦN LÀM: đăng nhập Cloudflare một lần trên máy này, mở PowerShell gõ:  npx.cmd wrangler login")
     return dat_env(goc, doi), luu_y
 
 
@@ -162,12 +177,12 @@ def kiem_goi(app, goi, dang_chay=_dang_chay):
         raise SystemExit("Tệp này không phải gói chuyển máy SPORT 238, hoặc chép bị hỏng. Hãy chép lại từ máy cũ.")
     cong = {doc_env(goc).get("PORT") or "3000", (doc_env(_doc(f_env)).get("PORT") if f_env.exists() else "") or "3000"}
     if any(dang_chay(c) for c in cong):
-        raise SystemExit("Trang quản trị đang chạy trên máy này. Hãy chạy  .\\cai-dat-tu-chay.ps1 -Go , khởi động lại máy, rồi làm lại bước này.")
+        raise SystemExit("Trang quản trị đang chạy trên máy này. Hãy mở PowerShell trong thư mục sport-shop-app, gõ:  powershell -ExecutionPolicy Bypass -File cai-dat-tu-chay.ps1 -Go  rồi khởi động lại máy và làm lại bước này.")
     return goc
 
 
 def mo_goi(app, goi, home=None, dang_chay=_dang_chay):
-    app, home = pathlib.Path(app), pathlib.Path(home or pathlib.Path.home())
+    app = pathlib.Path(app)
     data, f_env = app / "data", app / ".env"
     data.mkdir(parents=True, exist_ok=True)
     goc = kiem_goi(app, goi, dang_chay)
@@ -201,10 +216,10 @@ def cai_dat(app, goi):
     if goi is None or not pathlib.Path(goi).is_file(): raise SystemExit("Chưa thấy gói chuyển máy. Kéo thả tệp SPORT238-chuyen-may-….zip vào cai-dat-may-chinh.bat (hoặc để tệp ngoài màn hình).")
     node = shutil.which("node")
     v = subprocess.run([node, "-v"], capture_output=True, text=True).stdout.strip() if node else ""
-    if tuple(int(x) for x in re.findall(r"\d+", v)[:2]) < (22, 9): raise SystemExit("Máy cần Node.js 22.9 trở lên. Mở PowerShell gõ:  winget install OpenJS.NodeJS.LTS  rồi mở lại cửa sổ và làm lại.")
+    if tuple(int(x) for x in re.findall(r"\d+", v)[:2]) < NODE_CAN: raise SystemExit(f"Máy cần Node.js {NODE_CAN[0]}.{NODE_CAN[1]} trở lên (đang có: {v or 'chưa cài'}). Mở PowerShell gõ:  winget install OpenJS.NodeJS.LTS  rồi mở lại cửa sổ và làm lại.")
     kiem_goi(app, goi)
     print("1/4 Cài thư viện Python …", flush=True)
-    if subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pandas", "openpyxl", "pillow", "segno"]).returncode: raise SystemExit("Cài thư viện Python bị lỗi. Kiểm tra mạng rồi làm lại.")
+    if subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "--no-warn-script-location", "pandas", "openpyxl", "pillow", "segno"]).returncode: raise SystemExit("Cài thư viện Python bị lỗi. Kiểm tra mạng rồi làm lại.")
     print("2/4 Cài thư viện giao diện web (vài phút) …", flush=True)
     front = pathlib.Path(app).parent / "sport-shop-next" / "frontend"
     if subprocess.run("npm ci --no-audit --no-fund", cwd=front, shell=True).returncode: raise SystemExit("Cài thư viện giao diện bị lỗi. Kiểm tra mạng rồi làm lại (thiếu phần này web sẽ lên bằng giao diện dự phòng).")
