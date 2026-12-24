@@ -46,14 +46,14 @@ ok((APP / "public" / "admin.html").read_bytes() == (ROOT / "sport-shop-next/fron
    "hai bản trang quản trị giống hệt (Node và Next.js/Spring Boot)")
 
 tmp = pathlib.Path(tempfile.mkdtemp(prefix="qt-"))
-(tmp / "data").mkdir(); (tmp / "dl").mkdir()
+(tmp / "data").mkdir(); (tmp / "dl").mkdir(); (tmp / "anh chung").mkdir()
 shutil.copy(APP / "data" / "seed-products.json", tmp / "data" / "seed-products.json")
 port = free_port(); B = f"http://127.0.0.1:{port}"
 srv = subprocess.Popen(["node", "--disable-warning=ExperimentalWarning", "src/server.js"], cwd=APP,
                        env=dict(os.environ, DATA_DIR=str(tmp / "data"), PORT=str(port), ADMIN_PASSWORD=PW,
                                 # Q1–Q3: chạy cập nhật thật nhưng mọi thứ ở thư mục tạm, KHÔNG đưa lên mạng, không đụng thư mục Tải về thật
                                 TAI_VE=str(tmp / "dl"), INBOX=str(tmp / "inbox"), XUAT_WEB="html", THU_MUC_XUAT=str(tmp / "dist"),
-                                BAO_CAO=str(tmp / "bc"), DEPLOY_CMD="", SITE_URL="", NHAT_KY=str(tmp / "nk.log"), TU_DONG="0", PYTHON=sys.executable),
+                                BAO_CAO=str(tmp / "bc"), THU_MUC_ANH=str(tmp / "anh chung"), TU_DONG_MS="300", DEPLOY_CMD="", SITE_URL="", NHAT_KY=str(tmp / "nk.log"), TU_DONG="0", PYTHON=sys.executable),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 for _ in range(100):
     try: urllib.request.urlopen(B + "/api/config", timeout=1); break
@@ -234,6 +234,28 @@ try:
         pg.wait_for_function("document.getElementById('na-kq').textContent.indexOf('Đã nạp')>-1", timeout=60000)
         im2 = ctx.request.get(B + "/api/admin/products").json()["images"]
         ok("Đã nạp 0 ảnh mới" in pg.inner_text("#na-kq") and "4 ảnh đã có" in pg.inner_text("#na-kq") and im2 == im, "nạp lại cùng ảnh: bỏ qua, không trùng")
+
+        print("\n===== Ảnh từ thư mục chung (Google Drive) =====")
+        d = tmp / "anh chung"
+        ok(pg.is_visible("#tc-box") and str(d) in pg.inner_text("#tc-tm") and not pg.is_checked("#tc-bat"), "hiện thư mục đang theo dõi; dữ liệu thử: tắt sẵn")
+        p2 = next(x for x in P.values() if len({v["option2"] for v in x["variants"]}) == 1 and x["id"] not in im2 and x["id"] != tgt and x["active"] and not x["hidden"])
+        (d / f"{p2['variants'][0]['sku']}.png").write_bytes(png((80, 10, 90))); (d / "áo mới.png").write_bytes(png((8, 100, 9)))
+        pg.click("[data-t=t1]"); pg.fill("#s", p2["id"]); pg.wait_for_timeout(300); pg.click("#tb tr.r .nm" if pg.locator("#tb tr.r .nm").count() else "#tb tr.r button")
+        pg.wait_for_selector("#dg[open]"); pg.fill("#f2", "Mô tả sửa trong lúc ảnh đang vào")
+        ctx.request.post(B + "/api/admin/cap-nhat/cai-dat", data=json.dumps({"anh": True}), headers={"Content-Type": "application/json"})
+        for _ in range(100):
+            a = ctx.request.get(B + "/api/admin/cap-nhat").json()["anh"]
+            if a["luc"] and not a["dangChay"]: break
+            time.sleep(0.2)
+        pg.click("#sv"); pg.wait_for_function("document.getElementById('dm').textContent.indexOf('Đã lưu')>-1")
+        r = ctx.request.get(B + "/api/admin/products").json()
+        ok(len(r["images"].get(p2["id"], [])) == 1 and next(x for x in r["products"] if x["id"] == p2["id"])["description"].startswith("Mô tả sửa"),
+           "ảnh tự vào đúng sản phẩm; lưu mô tả lúc đó không làm mất ảnh vừa vào")
+        pg.click("#cl"); pg.fill("#s", ""); pg.click("[data-t=t4]"); pg.wait_for_function("document.getElementById('tc-kq').textContent.indexOf('1 tệp sai tên')>-1")
+        ok("áo mới" in pg.inner_text("#tc-kq") and "1 ảnh mới" in pg.inner_text("#tc-kq") and pg.is_checked("#tc-bat"), "báo kết quả và tệp sai tên")
+        axe(pg, "thẻ Ảnh từ thư mục chung")
+        pg.uncheck("#tc-bat"); pg.wait_for_function("document.getElementById('tc-kq').textContent.indexOf('Đang tắt')>-1")
+        ok(ctx.request.get(B + "/api/admin/cap-nhat").json()["anh"]["bat"] is False, "công tắc tắt được")
 
         print("\n===== R1: chụp ảnh từng món =====")
         pg.click("[data-t=t1]"); pg.click("[data-t=t4]"); pg.wait_for_timeout(300)

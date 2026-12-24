@@ -89,8 +89,11 @@ def to_webp(path):
         return out.getvalue(), im.size
 
 
-def plan(folder, catalog):
-    """Ghép tệp ảnh với sản phẩm/màu. Trả (kế hoạch theo khóa ảnh, tệp không khớp, tệp không hỗ trợ)."""
+def plan(folder, catalog, files=None):
+    """Ghép tệp ảnh với sản phẩm/màu. Trả (kế hoạch theo khóa ảnh, tệp không khớp, tệp không hỗ trợ).
+    files: {tên hiện trong báo cáo: Path} – để trống thì lấy các tệp ngay trong thư mục."""
+    if files is None:
+        files = {f.name: f for f in pathlib.Path(folder).iterdir() if f.is_file()}
     by_sku = {}
     for p in catalog["products"]:
         colors = []
@@ -100,15 +103,13 @@ def plan(folder, catalog):
         for v in p["variants"]:
             by_sku[str(v["sku"]).upper()] = {"product": p, "color": v["option2"] if len(colors) > 1 else "", "sku": v["sku"]}
     groups, unmatched, unsupported = {}, [], []
-    for f in sorted(pathlib.Path(folder).iterdir(), key=lambda x: x.name.lower()):
-        if not f.is_file():
-            continue
+    for ten, f in sorted(files.items(), key=lambda x: (x[1].name.lower(), x[0])):
         if f.suffix.lower() not in EXTS:
-            unsupported.append(f.name)
+            unsupported.append(ten)
             continue
         hit = parse_name(f.stem, by_sku)
         if not hit:
-            unmatched.append(f.name)
+            unmatched.append(ten)
             continue
         info, order = hit
         key = (info["product"]["id"], info["color"])

@@ -8,15 +8,13 @@ Cách làm tiếp: đọc tệp này → `CLAUDE.md` → `AUDIT.md` → `PROPOSA
 
 ## BÀN GIAO SANG MÁY KHÁC (24/12/2026) — phiên mới đọc phần này trước
 - **Đã xong, đã đưa lên https://sport238.pages.dev (nhánh `dev`):** C3 trợ lý chọn đồ, nâng cấp giao diện E (xem mục ✅ bên dưới). Kiểm thử 23/23 đạt.
-- **Đang bàn với chủ shop, CHƯA làm, chờ chủ shop chọn:**
-  1. **Cho máy khác vào nhập hàng, thêm ảnh.** Đã trình bày 3 cách:
-     - Cloudflare Tunnel + Access (miễn phí đến 50 người, cần mua tên miền).
-     - Thư mục Google Drive/OneDrive chia sẻ "File Sapo" + "Ảnh sản phẩm", máy shop tự nhập (việc cần làm: tự nạp ảnh khi có ảnh mới trong thư mục theo dõi; trang quản trị Node chưa nhận file .xlsx tải lên).
-     - Chrome Remote Desktop.
-     - Không dùng Tailscale (gói miễn phí chỉ cho phi thương mại).
-  2. **AI xem ảnh để đoán ảnh của sản phẩm nào.** Chủ shop có sẵn thư mục ảnh (chưa đặt tên theo SKU).
+- ✅ **Máy khác nhập hàng, thêm ảnh (24/12/2026):** chủ shop chọn **thư mục Google Drive chung**. Mã đã xong: tự nạp ảnh từ `THU_MUC_ANH` (`tools/nap_anh_thu_muc.py`, `src/tudong.js`, thẻ "Ảnh từ thư mục chung" ở tab Nạp ảnh); file Sapo dùng lại `TAI_VE`. Hộp sửa sản phẩm chỉ lưu ảnh của màu có sửa (không ghi đè ảnh vừa tự nạp). Kiểm thử `tests/py/test_anh_thu_muc.py` (11), `tests/test_admin.py` thêm mục thư mục chung. Thiết kế: `tai-lieu/thiet-ke-thu-muc-drive-chung.md`.
+  - **Còn việc trên máy shop:** kéo mã mới về, cài Google Drive cho máy tính, sửa `.env` theo `sport-shop-app/HUONG-DAN-MAY-KHAC.md`, khởi động lại, thử 1 ảnh và 1 file Sapo từ máy khác. Chưa thử với Google Drive thật trên Windows.
+- **Cài thêm trang quản trị trên máy thứ hai (chủ shop hỏi 24/12/2026):** phiên đám mây không vào được máy đó; các bước tự cài ở `HUONG-DAN-MAY-KHAC.md` mục D (máy phụ để trống `DEPLOY_CMD`, `TU_DONG=0`). Đã chạy thử bản tải mới trên Linux, chưa thử trên Windows.
+- **Đang bàn với chủ shop, CHƯA làm:**
+  1. **AI xem ảnh để đoán ảnh của sản phẩm nào.** Chủ shop có sẵn thư mục ảnh (chưa đặt tên theo SKU).
      - Đề xuất đã gửi: Claude tự xem ảnh trong phiên (không dùng API tính tiền) → bảng đề xuất ảnh → SP + màu + mức chắc chắn → trang duyệt Đúng/Sai/Chọn SP khác → chỉ ảnh đã duyệt mới đổi tên SKU và nạp bằng `tools/nap_anh.py`. Không sửa thư mục ảnh gốc.
-     - **Đang chờ chủ shop gửi đường dẫn thư mục ảnh và số ảnh**; bước đầu là xem thử 20 ảnh.
+     - **Đang chờ chủ shop gửi khoảng 20 ảnh thử (gửi thẳng vào khung chat được) và tổng số ảnh.** `data/seed-products.json` có đủ 175 SP kèm SKU nên làm được cả ở phiên đám mây.
 - **Chỉ làm được trên máy shop (không làm được ở phiên đám mây claude.ai/code):** dữ liệu thật (`sport-shop-app/data`, `.env`), máy chủ quản trị cổng 3000, thư mục file Sapo, thư mục ảnh của chủ shop, lệnh đưa lên Cloudflare (`wrangler`). Phiên đám mây chỉ sửa mã và kiểm thử với dữ liệu mẫu (`data/seed-products.json`).
 - `sport-shop-app/.env.example` trên máy shop còn sửa dở chứa mật khẩu thật (Q13): **không commit**.
 

@@ -96,7 +96,7 @@ def test_file_thieu_dung_lai_roi_nhap_du(srv):
 def test_tu_dong_khi_co_file_sapo_moi(tmp_path):
     s = Srv(tmp_path, TU_DONG=1, TU_DONG_MS=300)
     try:
-        assert s.get("/api/admin/cap-nhat")[1]["caiDat"] == {"sapo": True, "sua": True}
+        assert s.get("/api/admin/cap-nhat")[1]["caiDat"] == {"sapo": True, "sua": True, "anh": True}
         shutil.copy(REAL, s.dl / REAL.name); os.utime(s.dl / REAL.name)      # vừa "tải về"
         for _ in range(600):
             ls = s.get("/api/admin/lich-su")[1]["lichSu"]

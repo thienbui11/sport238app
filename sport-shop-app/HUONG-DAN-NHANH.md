@@ -34,6 +34,10 @@ Mở trang quản trị trên điện thoại (tab **Cài đặt** có mã QR) �
 2. Tab **Nạp ảnh** → **kéo thả cả thư mục ảnh** vào ô (hoặc bấm "Chọn cả thư mục…") → xem trước → bấm **"Nạp … ảnh"**.
 3. Trang báo đã nạp bao nhiêu ảnh, tệp nào sai tên, sản phẩm nào còn thiếu ảnh. Web tự cập nhật sau 2 phút.
 
+## 3b. Nhập hàng, thêm ảnh từ máy khác
+
+Dùng thư mục Google Drive chung: người ở máy khác bỏ file Sapo và ảnh vào đó, máy shop tự nhập. Cài một lần theo `HUONG-DAN-MAY-KHAC.md`. Tệp ảnh sai tên hiện ở tab **Nạp ảnh**, thẻ "Ảnh từ thư mục chung".
+
 ## 4. Sửa bằng điện thoại (khi ở shop)
 
 Tab **Cài đặt** → mục **"Mở trang quản trị bằng điện thoại"** → dùng điện thoại (cùng Wi-Fi của shop) quét mã QR → đăng nhập → sửa, chụp ảnh tải lên luôn.
