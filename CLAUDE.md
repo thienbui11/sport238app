@@ -59,6 +59,12 @@ cd ../backend && mvn test && docker compose -f ../docker-compose.yml up --build
 ```
 Muốn có dữ liệu sạch để thử: xóa `sport-shop-app/data/shop.db*` và `data/uploads`, rồi chạy lại `npm start` (tự nạp `data/seed-products.json`).
 
+## Cách làm việc: skill 100x (chủ shop yêu cầu 24/12/2026)
+- Mọi việc sửa mã làm theo skill `100x` (`.claude/skills/100x`, bản 0.2.0, giấy phép MIT, nguồn https://github.com/DeadInternetStudios/100x-engineer-skill): sửa lỗi theo `references/fix.md` (cho thấy lỗi → sửa gốc → chạy lại đúng các bước đó), thêm chức năng theo `references/feature.md` (dùng thử như người dùng thật, một lượt soát lại), làm cả sản phẩm thì `100x-cook`. Câu hỏi và hướng dẫn cho chủ shop thì trả lời thẳng.
+- **Quy tắc trong tệp này đứng trên skill.** Không tự đưa web lên mạng, kể cả bản xem thử (`100x config set deploy.preview off --global`); mức chạy `lite`, mỗi lúc một agent phụ; vẫn chạy đủ các bài kiểm thử bên dưới; báo kết quả bằng tiếng Việt, dễ hiểu, không dán nguyên biên nhận kỹ thuật.
+- Công cụ dòng lệnh `100x` (ghi biên nhận) cài riêng theo mục "Install a pinned release" trong `docs/install.md` của nguồn trên: phải khớp mã băm mới cài; trên máy chủ shop thì hỏi trước. Chưa có công cụ thì vẫn làm đủ các bước và nói rõ là chưa có biên nhận.
+- `.100x/` là thư mục làm việc tạm, không commit.
+
 ## Kiểm thử (bắt buộc trước khi báo xong)
 - Giao diện cửa hàng: chạy **bốn** bài trong `tests/` (`test_all`, `test_feat`, `test_cards`, `test_mobile`; xem `tests/README.md`) trên máy chủ Node (3000), web tĩnh và Next.js (3100); phải ra "KẾT QUẢ: 0 lỗi". `test_mobile` chạy cả chế độ sáng lẫn tối và đo tương phản, cỡ nút ≥ 44 px.
 - Danh sách hiện 20 sản phẩm mỗi lần (nút "Xem thêm" `#more button`): bài kiểm thử nào cần đếm toàn bộ thì gọi `show_all(pg)` trước.
