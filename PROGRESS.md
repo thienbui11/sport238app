@@ -6,7 +6,21 @@ Cách làm tiếp: đọc tệp này → `CLAUDE.md` → `AUDIT.md` → `PROPOSA
 - Làm tuần tự từng việc, không chạy hàng chục agent cùng lúc; không dùng git worktree (đang lỗi đọc cấu hình git trên máy này).
 - Agent phụ mặc định chạy Sonnet (`CLAUDE_CODE_SUBAGENT_MODEL=sonnet` trong `~/.claude/settings.json`). Việc chỉ đọc, tìm kiếm, chép số liệu: dùng agent `doc-nhanh` (Haiku, `.claude/agents/doc-nhanh.md`). Opus chỉ cho việc lập trình khó.
 
-## TIẾN ĐỘ HIỆN TẠI (cập nhật 24/11/2026 chiều) — đọc phần này trước
+## BÀN GIAO SANG MÁY KHÁC (24/12/2026) — phiên mới đọc phần này trước
+- **Đã xong, đã đưa lên https://sport238.pages.dev (nhánh `dev`):** C3 trợ lý chọn đồ, nâng cấp giao diện E (xem mục ✅ bên dưới). Kiểm thử 23/23 đạt.
+- **Đang bàn với chủ shop, CHƯA làm, chờ chủ shop chọn:**
+  1. **Cho máy khác vào nhập hàng, thêm ảnh.** Đã trình bày 3 cách:
+     - Cloudflare Tunnel + Access (miễn phí đến 50 người, cần mua tên miền).
+     - Thư mục Google Drive/OneDrive chia sẻ "File Sapo" + "Ảnh sản phẩm", máy shop tự nhập (việc cần làm: tự nạp ảnh khi có ảnh mới trong thư mục theo dõi; trang quản trị Node chưa nhận file .xlsx tải lên).
+     - Chrome Remote Desktop.
+     - Không dùng Tailscale (gói miễn phí chỉ cho phi thương mại).
+  2. **AI xem ảnh để đoán ảnh của sản phẩm nào.** Chủ shop có sẵn thư mục ảnh (chưa đặt tên theo SKU).
+     - Đề xuất đã gửi: Claude tự xem ảnh trong phiên (không dùng API tính tiền) → bảng đề xuất ảnh → SP + màu + mức chắc chắn → trang duyệt Đúng/Sai/Chọn SP khác → chỉ ảnh đã duyệt mới đổi tên SKU và nạp bằng `tools/nap_anh.py`. Không sửa thư mục ảnh gốc.
+     - **Đang chờ chủ shop gửi đường dẫn thư mục ảnh và số ảnh**; bước đầu là xem thử 20 ảnh.
+- **Chỉ làm được trên máy shop (không làm được ở phiên đám mây claude.ai/code):** dữ liệu thật (`sport-shop-app/data`, `.env`), máy chủ quản trị cổng 3000, thư mục file Sapo, thư mục ảnh của chủ shop, lệnh đưa lên Cloudflare (`wrangler`). Phiên đám mây chỉ sửa mã và kiểm thử với dữ liệu mẫu (`data/seed-products.json`).
+- `sport-shop-app/.env.example` trên máy shop còn sửa dở chứa mật khẩu thật (Q13): **không commit**.
+
+## TIẾN ĐỘ HIỆN TẠI (cập nhật 24/11/2026 chiều)
 Chủ shop đã duyệt PROPOSALS: **A1–A7, B1–B6, C1, C3, D1–D7, E2**; việc mới **N1** (gửi đơn kèm hình SP), **N2** (giao diện trang quản trị dễ nhìn). Không đưa thẻ tích điểm lên web. Câu hỏi còn mở: `QUESTIONS.md`.
 - ✅ **A1** nạp ảnh hàng loạt theo SKU (`sport-shop-app/tools/nap_anh.py`, `nap-anh.bat`; pytest `tests/py/test_nap_anh.py`).
 - ✅ **A7** lỗi L14, L17 (pytest `tests/py/test_server.py`).
