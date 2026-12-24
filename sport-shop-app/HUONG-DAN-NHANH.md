@@ -14,6 +14,8 @@ Trang quản trị tự chạy khi bật máy. Máy cần có mạng để web l
 3. **Xong.** Khoảng 1–3 phút sau web tự cập nhật.
    (Muốn nhanh: mở trang quản trị, bấm nút đỏ **"Cập nhật web"** ở trên cùng.)
 
+**Cách khác, dùng được từ máy khác hoặc điện thoại cùng Wi-Fi:** mở trang quản trị → tab **Cập nhật web** → **Tải file Sapo lên** → chọn file vừa xuất. Web tự kiểm tra, sao lưu, nhập rồi cập nhật.
+
 Thư mục "SPORT 238 - File Sapo" chỉ dành cho file Excel xuất từ Sapo: đổi tên file cũng được, không cần xóa file cũ (web lấy file bỏ vào gần nhất).
 
 Thanh trên cùng trang quản trị luôn cho biết: **"Web đã cập nhật lúc 10:32 hôm nay"** (chấm xanh) hay có trục trặc (chấm vàng/đỏ).

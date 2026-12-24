@@ -174,7 +174,7 @@ def nhap(env, server, inbox, data_dir, args):
         except OSError: pass
     data_dir.mkdir(parents=True, exist_ok=True)
     (data_dir / "last_import.txt").write_text(datetime.date.today().strftime("%d/%m/%Y"), encoding="utf-8")
-    an.ghi_da_nhap(data_dir, latest)
+    for f in files: an.ghi_da_nhap(data_dir, f)     # file cũ hơn còn nằm trong inbox cũng coi là đã xong, không lấy lại từ thư mục theo dõi
     done = inbox / "da-xu-ly"; done.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     for f in files:

@@ -21,7 +21,9 @@ def server(tmp_path):
     data.mkdir()
     shutil.copy(APP / "data" / "seed-products.json", data / "seed-products.json")
     port = free_port()
-    env = dict(os.environ, DATA_DIR=str(data), PORT=str(port), ADMIN_PASSWORD=PASSWORD)
+    # không đụng thư mục thật, không đưa lên mạng kể cả khi bài kiểm thử bấm trúng nút cập nhật web
+    env = dict(os.environ, DATA_DIR=str(data), PORT=str(port), ADMIN_PASSWORD=PASSWORD, TU_DONG="0", TAI_VE="khong", THU_MUC_ANH="", DEPLOY_CMD="", SITE_URL="",
+               XUAT_WEB="html", INBOX=str(tmp_path / "inbox"), THU_MUC_XUAT=str(tmp_path / "dist"), BAO_CAO=str(tmp_path / "bc"), NHAT_KY=str(tmp_path / "nk.log"))
     p = subprocess.Popen(["node", "--disable-warning=ExperimentalWarning", "src/server.js"], cwd=APP, env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"

@@ -52,7 +52,7 @@ module.exports = function tuDong(db, { port, password }) {
 
   // ---------- Q1: chạy một lần cập nhật ----------
   let job = null, cho = null, choTimer = null, chayLai = false;
-  const LOAI = { sapo: "Cập nhật web (file Sapo + đưa lên)", web: "Đưa phần vừa sửa lên web", "tu-dong": "Tự động: có file Sapo mới", "khoi-phuc": "Đưa dữ liệu vừa quay lại lên web" };
+  const LOAI = { sapo: "Cập nhật web (file Sapo + đưa lên)", "tai-len": "Cập nhật web (file Sapo tải lên từ trang quản trị)", web: "Đưa phần vừa sửa lên web", "tu-dong": "Tự động: có file Sapo mới", "khoi-phuc": "Đưa dữ liệu vừa quay lại lên web" };
 
   function start(loai = "sapo", { force = false } = {}) {
     if (job) return { error: "dang_chay" };
@@ -60,7 +60,7 @@ module.exports = function tuDong(db, { port, password }) {
     if (!py) return { error: "khong_co_python" };
     if (choTimer) { clearTimeout(choTimer); choTimer = null; }
     cho = null;                                     // lần chạy này xuất dữ liệu mới nhất nên gồm luôn phần đang chờ
-    const args = [path.join("tools", "daily_update.py"), ...(loai === "sapo" || loai === "tu-dong" ? ["--tu-dong"] : ["--export-only"]), ...(force ? ["--force"] : [])];
+    const args = [path.join("tools", "daily_update.py"), ...(["sapo", "tu-dong", "tai-len"].includes(loai) ? ["--tu-dong"] : ["--export-only"]), ...(force ? ["--force"] : [])];
     const j = job = { loai, ten: LOAI[loai] + (force ? " – nhập dù số SP giảm" : ""), batDau: Date.now(), log: [], baoCao: "", file: "", lyDo: "" };
     const p = spawn(py, args, {
       cwd: APP, windowsHide: true,
@@ -94,6 +94,19 @@ module.exports = function tuDong(db, { port, password }) {
     });
     p.on("error", (err) => { j.log.push("Không chạy được công cụ cập nhật: " + err.message); });
     return { ok: true };
+  }
+
+  // ---------- Tải file Sapo lên từ trang quản trị (24/12/2026): để vào inbox rồi chạy như Q1 (kiểm tra, sao lưu, báo cáo) ----------
+  function nhanFileSapo(ten, buf) {
+    if (job) return { error: "dang_chay" };
+    if (buf.length < 100 || buf.readUInt32BE(0) !== 0x504b0304) return { error: "not_xlsx" };     // .xlsx là tệp zip: "PK\x03\x04"
+    const sach = String(ten || "").split(/[\\/]/).pop().replace(/\.xlsx$/i, "").replace(/[<>:"|?*\u0000-\u001f]/g, " ").replace(/^[\s.~$]+|[\s.]+$/g, "").slice(0, 100) || "file-sapo";
+    const inbox = rel(env.INBOX, "inbox"), f = path.join(inbox, sach + ".xlsx");
+    fs.mkdirSync(inbox, { recursive: true });
+    fs.writeFileSync(f, buf);
+    const r = start("tai-len");
+    if (r.error) fs.rmSync(f, { force: true });
+    return r;
   }
 
   // ---------- Q3: sửa xong tự đưa lên ----------
@@ -265,5 +278,5 @@ module.exports = function tuDong(db, { port, password }) {
   }
   const baoCao = (ten) => (/^cap-nhat-\d{8}-\d{6}\.html$/.test(ten || "") ? path.join(BAO_CAO, ten) : null);
 
-  return { start, status, onEdit, setCaiDat, lichSu: docLichSu, backups, restore, lanUrls, qrSvg, baoCao, quet };
+  return { start, nhanFileSapo, status, onEdit, setCaiDat, lichSu: docLichSu, backups, restore, lanUrls, qrSvg, baoCao, quet };
 };

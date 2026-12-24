@@ -148,12 +148,15 @@ details.card summary{cursor:pointer;font-weight:600;min-height:32px}
 </section>
 <section id="t2" hidden>
 <div class="card" id="cn-box" hidden><h3>Cập nhật web</h3>
-<p>Trong Sapo bấm <b>Xuất file</b> (Tất cả sản phẩm) rồi bấm <b>Cập nhật web</b>: tự lấy file mới nhất trong thư mục file Sapo, kiểm tra, sao lưu, nhập rồi đưa lên mạng. Không có file mới thì chỉ đưa phần vừa sửa lên.</p>
+<p>Trong Sapo bấm <b>Xuất file</b> (Tất cả sản phẩm), rồi tải file đó lên đây: web tự kiểm tra, sao lưu, nhập rồi đưa lên mạng. Dùng được từ máy khác, điện thoại.</p>
+<div class="dz" id="fs-dz"><p style="margin:0 0 10px">Kéo thả <b>file Excel Sapo</b> vào đây, hoặc</p><button type="button" class="btn p" id="fs-go">Tải file Sapo lên</button><input type="file" id="fs-in" accept=".xlsx" aria-label="Chọn file Excel Sapo" hidden></div>
+<p id="fs-m" role="status" style="overflow-wrap:anywhere"></p>
+<p class="mu">Nút <b>Cập nhật web</b> ở trên cùng thì lấy file mới nhất trong thư mục file Sapo của máy chính; không có file mới thì chỉ đưa phần vừa sửa lên.</p>
 <div id="cn-run" hidden><p class="big" id="cn-ten"></p><pre class="log" id="cn-log" tabindex="0" aria-label="Nhật ký đang chạy"></pre></div>
 <div id="cn-kq" hidden></div>
 <label class="ck"><input type="checkbox" id="td-sapo"> Tự cập nhật khi có file Sapo mới bỏ vào thư mục</label>
 <label class="ck"><input type="checkbox" id="td-sua"> Sửa xong tự đưa lên web (sau 2 phút không sửa nữa)</label>
-<p class="mu" id="td-tv"></p>
+<p class="mu" id="td-tv" style="overflow-wrap:anywhere"></p>
 </div>
 <div class="card" id="ls-box" hidden><h3>Lịch sử cập nhật</h3><div id="ls"></div></div>
 <div class="card" id="bk-box" hidden><h3>Quay lại dữ liệu cũ</h3><p class="mu">Mỗi lần nhập file Sapo, dữ liệu trước đó được sao lưu. Lỡ nhập nhầm thì bấm "Quay lại" ở lần muốn quay về; dữ liệu hiện tại cũng được sao lưu trước, nên quay lại nhầm vẫn sửa được.</p><div id="bk"></div><p id="bkm" role="status" class="mu"></p></div>
@@ -302,7 +305,8 @@ function render(st){ST=st;var w=$("#wst"),c=st.cuoi,run=st.chay,t,sub="",cls;
   (c.ketQua==="chua-dua-len"?'<p class="mu">Cần điền DEPLOY_CMD trong tệp .env (xem HUONG-DAN-DUA-LEN-MANG.md).</p>':'');
   var fb=$("#cn-force");if(fb)fb.onclick=function(){tdStart({force:true})}}
  tcRender(st.anh);
- if(lastRun&&!run){lastRun=false;load();if(!$("#t2").hidden)lichSu()}lastRun=!!run}
+ $("#fs-go").disabled=!!run||fsBan;
+ if(lastRun&&!run){lastRun=false;$("#fs-m").textContent="";load();if(!$("#t2").hidden)lichSu()}lastRun=!!run}
 /* Ảnh từ thư mục chung (THU_MUC_ANH, vd Google Drive) */
 var tcLuc=null,tcHtml="";
 function tcDs(t,ds,n){return n?'<p class="bad">'+esc(t)+'</p><ul>'+ds.slice(0,30).map(function(x){return'<li style="overflow-wrap:anywhere">'+esc(x)+'</li>'}).join("")+(n>30?'<li>… và '+(n-30)+' tệp nữa</li>':'')+'</ul>':''}
@@ -319,6 +323,16 @@ function lichSu(){if(!TD)return;api("/api/admin/lich-su").then(function(d){
  all("[data-kp]").forEach(function(b){b.onclick=function(){if(!confirm("Quay lại dữ liệu hàng và ảnh như lúc "+b.dataset.luc+"?\nDữ liệu hiện tại sẽ được sao lưu trước."))return;$("#bkm").textContent="Đang quay lại…";
   post("/api/admin/khoi-phuc",{ten:b.dataset.kp}).then(function(){$("#bkm").textContent="Đã quay lại dữ liệu lúc "+b.dataset.luc+"."+(ST&&ST.caiDat.sua?" Web sẽ tự cập nhật sau 2 phút.":" Bấm \u201cCập nhật web\u201d để đưa lên.");return load()}).then(function(){lichSu();poll(true)}).catch(function(e){$("#bkm").textContent=e&&e.message==="dang_chay"?"Đang cập nhật web, chờ xong rồi quay lại.":"Không quay lại được."})}})})}
 function tdInit(){return api("/api/admin/cap-nhat").then(function(st){TD=true;$("#wst").hidden=false;$("#cn-box").hidden=$("#ls-box").hidden=$("#bk-box").hidden=false;render(st);poll()}).catch(function(e){if(e===0)throw e;TD=false;$("#imp-box").open=true})}
+/* Tải file Sapo lên từ trình duyệt (máy khác, điện thoại cũng được) */
+var fsBan=false;
+function fsUp(f){if(!f||fsBan)return;var m=$("#fs-m");if(!/\.xlsx$/i.test(f.name)){m.textContent="File này không phải Excel (.xlsx). Hãy chọn file vừa xuất từ Sapo.";return}
+ if(f.size>3e7){m.textContent="File quá lớn (trên 30 MB). Hãy xuất lại từ Sapo.";return}
+ fsBan=true;$("#fs-go").disabled=true;m.textContent="Đang tải "+f.name+" lên…";
+ api("/api/admin/file-sapo?ten="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}).then(function(){m.textContent="Đã nhận "+f.name+", đang cập nhật web. Theo dõi ở ngay bên dưới."})
+ .catch(function(e){m.textContent=e&&e.message==="dang_chay"?"Đang có một lần cập nhật chạy, chờ xong rồi tải lại.":e&&e.message==="not_xlsx"?"File này không phải Excel hoặc đã hỏng. Hãy xuất lại từ Sapo.":e&&e.message==="khong_co_python"?"Máy chính chưa cài Python nên chưa nhập được.":"Không tải lên được. Kiểm tra mạng rồi thử lại."})
+ .then(function(){fsBan=false;$("#fs-go").disabled=false;poll(true)})}
+$("#fs-go").onclick=function(){$("#fs-in").click()};$("#fs-in").onchange=function(e){fsUp(e.target.files[0]);e.target.value=""};
+(function(z){z.ondragover=function(e){e.preventDefault();z.classList.add("on")};z.ondragleave=function(){z.classList.remove("on")};z.ondrop=function(e){e.preventDefault();z.classList.remove("on");fsUp(e.dataTransfer.files[0])}})($("#fs-dz"));
 $("#cn-ngay").onclick=function(){tdStart({})};$("#wst-dl").onclick=function(){tdStart({chiWeb:true})};
 $("#td-sapo").onchange=$("#td-sua").onchange=function(){post("/api/admin/cap-nhat/cai-dat",{sapo:$("#td-sapo").checked,sua:$("#td-sua").checked}).then(function(){poll(true)})};
 $("#tc-bat").onchange=function(){post("/api/admin/cap-nhat/cai-dat",{anh:$("#tc-bat").checked}).then(function(){poll(true)})};
@@ -383,7 +397,7 @@ $("#lb").onclick=function(){post("/api/admin/login",{password:$("#pw").value}).t
 $("#pw").onkeydown=function(e){if(e.key==="Enter")$("#lb").click()};
 $("#out").onclick=function(){fetch("/api/admin/logout",{method:"POST"}).catch(function(){}).then(function(){location.reload()})};
 all(".tabs button").forEach(function(b){b.onclick=function(){all(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b);$("#"+x.dataset.t).hidden=x!==b});if(b.dataset.t==="t2"){lichSu();poll(true)}if(b.dataset.t==="t3")mang();if(b.dataset.t==="t4"){cpTom();poll(true)}}});
-$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(e){$("#im").textContent=e&&e.message==="xlsx_not_supported"?(TD?"Ô này chưa đọc trực tiếp file Excel. Hãy bỏ file Sapo vào thư mục file Sapo rồi bấm nút “Cập nhật web” ở trên (tự đọc Excel, nhập và đưa lên web), hoặc chọn file .json đã chuyển sẵn.":"Bản trang quản trị này chưa đọc trực tiếp file Excel. Hãy chép file Excel vào thư mục inbox rồi bấm cap-nhat-web.bat (tự đọc Excel và nhập), hoặc chọn file .json đã chuyển sẵn."):"File không hợp lệ hoặc nhập thất bại."})};
+$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;if(TD&&/\.xlsx$/i.test(f.name)){$("#im").textContent="File Excel được nhập bằng nút \u201cTải file Sapo lên\u201d: xem kết quả ở đầu trang này.";fsUp(f);return}$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(e){$("#im").textContent=e&&e.message==="xlsx_not_supported"?"Bản trang quản trị này chưa đọc trực tiếp file Excel. Hãy chép file Excel vào thư mục inbox rồi bấm cap-nhat-web.bat (tự đọc Excel và nhập), hoặc chọn file .json đã chuyển sẵn.":"File không hợp lệ hoặc nhập thất bại."})};
 function cfg(){return fetch("/api/config").then(function(r){return r.json()}).then(function(c){$("#c1").value=c.shopName;$("#c2").value=c.messengerUser;$("#c3").value=c.zaloPhone})}
 $("#cs").onclick=function(){post("/api/admin/config",{shopName:$("#c1").value,messengerUser:fbUser($("#c2").value),zaloPhone:$("#c3").value}).then(function(){$("#cm").textContent=savedMsg();poll(true)})};
 load().then(cfg).then(tdInit).catch(function(){});

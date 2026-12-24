@@ -84,6 +84,10 @@ async function api(req, res, u, p, m) {
     const o = await readJson(req, 1e4), r = td.start(o.chiWeb ? "web" : "sapo", { force: !!o.force });
     return r.ok ? json(res, 200, r) : json(res, r.error === "dang_chay" ? 409 : 500, r);
   }
+  if (m === "POST" && p === "/api/admin/file-sapo") {
+    const r = td.nhanFileSapo(u.searchParams.get("ten"), await readBody(req, 3e7));
+    return json(res, r.ok ? 200 : r.error === "dang_chay" ? 409 : r.error === "not_xlsx" ? 400 : 500, r);
+  }
   if (m === "POST" && p === "/api/admin/cap-nhat/cai-dat") return json(res, 200, td.setCaiDat(await readJson(req, 1e4)));
   const bc = p.match(/^\/api\/admin\/bao-cao\/([^/]+)$/);
   if (m === "GET" && bc) { const f = td.baoCao(bc[1]); return f ? file(res, f) : json(res, 404, { error: "not_found" }); }

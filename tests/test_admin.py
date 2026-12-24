@@ -194,6 +194,21 @@ try:
         pg.uncheck("#td-sua"); pg.wait_for_timeout(300)
         axe(pg, "tab Cập nhật web")
 
+        print("\n===== Tải file Sapo lên từ trang quản trị =====")
+        sys.path[:0] = [str(APP / "tools"), str(ROOT / "tests" / "py")]
+        from test_nhap_an_toan import excel
+        ok(pg.is_visible("#fs-go") and pg.locator("#fs-go").bounding_box()["height"] >= 40, "có nút 'Tải file Sapo lên'")
+        pg.set_input_files("#fs-in", files=[{"name": "anh.jpg", "mimeType": "image/jpeg", "buffer": b"x"}])
+        ok("không phải Excel" in pg.inner_text("#fs-m"), "chọn nhầm file: báo ngay")
+        pg.set_input_files("#fs-in", str(excel(tmp / "sapo lọc nhầm.xlsx")))
+        pg.wait_for_function("document.getElementById('wst').className.indexOf('run')>-1", timeout=15000)
+        ok(pg.is_disabled("#fs-go") and pg.is_visible("#cn-run"), "đang nhập: khóa nút, hiện nhật ký")
+        pg.wait_for_function("document.getElementById('wst').className.indexOf('run')<0", timeout=120000)
+        ok("sapo lọc nhầm.xlsx" in pg.inner_text("#cn-kq") and "giảm mạnh" in pg.inner_text("#cn-kq") and pg.is_visible("#cn-force") and pg.inner_text("#fs-m") == "",
+           "file chỉ có 1 sản phẩm: dừng, chưa nhập, hỏi lại")
+        ok(sum(1 for p in api(ctx).values() if p["active"]) == len(P), "dữ liệu giữ nguyên")
+        axe(pg, "nút tải file Sapo"); shutil.rmtree(tmp / "inbox", ignore_errors=True)
+
         print("\n===== Q5: quay lại dữ liệu cũ =====")
         sys.path.insert(0, str(APP / "tools")); import nhap_an_toan as an
         bk = an.sao_luu(tmp / "data")
