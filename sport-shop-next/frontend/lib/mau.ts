@@ -21,6 +21,12 @@ export const NHOM_MAU = [
 ] as const;
 export type MauId = (typeof NHOM_MAU)[number]["id"];
 const nhom = (id: string) => NHOM_MAU.find((n) => n.id === id);
+/** Nhóm riêng cho các màu/loại mà tên không cho biết màu ("Mặc định", "Papola"…), để khách lọc màu vẫn tìm ra được chúng */
+export const CHUA_GHI = "chua-ghi";
+/** Chữ hiện cho bộ lọc màu: "Màu đỏ", "Chưa ghi màu" */
+export const tenLocMau = (id: string) => (id === CHUA_GHI ? "Chưa ghi màu" : `Màu ${nhom(id)?.label.toLowerCase() ?? ""}`);
+/** Màu/loại này có thuộc nhóm đang lọc không */
+export const hopMau = (p: Product, color: string, id: string) => { const n = nhomCua(p, color); return id === CHUA_GHI ? n.length === 0 : n.includes(id); };
 
 /** Các nhóm màu của một màu/loại trong sản phẩm (tên hai màu "Trắng-Navy" thuộc cả hai nhóm) */
 export function nhomCua(p: Product, color: string): string[] {
@@ -30,12 +36,12 @@ export function nhomCua(p: Product, color: string): string[] {
 /** Màu/loại CÒN HÀNG của sản phẩm thuộc nhóm màu đang lọc (và còn đúng size đang lọc, nếu có). Không có thì null. */
 export function mauKhop(p: Product, id: string, size = ""): string | null {
   const n = nhom(id);
-  if (!n) return null;
+  if (!n && id !== CHUA_GHI) return null;
   const con = (c: string) => p.variants.some((v) => v.color === c && v.stock > 0 && (!size || v.size === size));
-  const khop = p.colors.filter((c) => con(c) && nhomCua(p, c).includes(id));
+  const khop = p.colors.filter((c) => con(c) && hopMau(p, c, id));
   if (!khop.length) return null;
   // ưu tiên màu chính (đứng đầu tên màu), rồi tới màu mặc định của sản phẩm
-  const chinh = khop.filter((c) => (n.hexes as readonly string[]).includes(artColors(p, c)[0]));
+  const chinh = n ? khop.filter((c) => (n.hexes as readonly string[]).includes(artColors(p, c)[0])) : [];
   const ds = chinh.length ? chinh : khop, md = defaultColor(p);
   return ds.includes(md) ? md : ds[0];
 }
@@ -56,11 +62,19 @@ export function demMau(ps: Product[]): { id: string; label: string; hex: string;
   }
   return NHOM_MAU.map((x) => ({ id: x.id, label: x.label, hex: x.hex, n: dem.get(x.id) ?? 0 })).filter((x) => x.n > 0);
 }
-/** Lựa chọn hiện trên thẻ khi đang lọc: tôn trọng màu/size khách đã bấm nếu còn hợp với bộ lọc, không thì chọn sẵn theo bộ lọc */
-export function chonTren(p: Product, own: { c: string; s: string | null } | undefined, id: string, size: string): { c: string; s: string | null } | undefined {
-  const goc = chonSan(p, id, size);
-  if (!own || !goc) return own ?? goc;
-  if (id && !nhomCua(p, own.c).includes(id)) return goc;
-  if (!size || own.s) return own;
-  return p.variants.some((v) => v.color === own.c && v.size === size && v.stock > 0) ? { c: own.c, s: size } : goc;
+/** Màu, size đang chọn của một sản phẩm.
+ *  dau: chọn trong lần lọc nào (dauLoc) · tu: có mặt khi WEB chọn sẵn chứ không phải khách bấm, giữ lại lựa chọn trước đó của khách */
+export type Pick = { c: string; s: string | null; dau?: string; tu?: Pick | null };
+export const dauLoc = (mau: string, size: string) => `${mau}|${size}`;
+/** Web chọn sẵn hộ khách (thẻ theo bộ lọc, áo trên giá): đánh dấu để đổi bộ lọc là bỏ, không dính lại như khách tự bấm */
+export const tuChon = (moi: { c: string; s: string | null }, cu: Pick | undefined, dau: string): Pick => ({ c: moi.c, s: moi.s, dau, tu: cu?.tu !== undefined ? cu.tu : cu ?? null });
+/** Lựa chọn hiện trên thẻ: AI NÓI SAU CÙNG THÌ THEO NGƯỜI ĐÓ. Khách bấm trong lần lọc này → theo khách;
+ *  bộ lọc đặt sau lần bấm → theo bộ lọc (giữ màu khách đã bấm nếu màu đó còn đúng size). san: thứ chọn sẵn, mặc định theo bộ lọc */
+export function chonTren(p: Product, own: Pick | undefined, id: string, size: string, san = chonSan(p, id, size), dau = dauLoc(id, size)): { c: string; s: string | null } | undefined {
+  if (own?.dau === dau) return own;
+  const khach = own?.tu !== undefined ? own.tu ?? undefined : own;       // bỏ thứ web tự chọn ở lần lọc trước
+  if (!khach || !san) return khach ?? san;
+  if (id && !hopMau(p, khach.c, id)) return san;
+  if (!size) return khach;
+  return p.variants.some((v) => v.color === khach.c && v.size === size && v.stock > 0) ? { c: khach.c, s: size } : san;
 }

@@ -178,6 +178,13 @@ export const phone = (z: string) => z.replace(/^(\d{4})(\d{3})(\d{3,4})$/, "$1 $
 export const scrollMode = (): ScrollBehavior => (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 export const imgsFor = (p: Product, color: string) => p.images[`${p.id}:${color}`] ?? p.images[p.id] ?? [];
 export const priceText = (p: Product) => (p.min !== p.max ? "Từ " : "") + money(p.min);
+/** Giá của một màu/loại khi chưa chọn size (mẫu mỗi màu một giá thì không ghi "Từ" theo màu khác); ưu tiên size còn hàng */
+export const priceOfColor = (p: Product, color: string) => {
+  const all = p.variants.filter((v) => v.color === color), con = all.filter((v) => v.stock > 0), g = (con.length ? con : all).map((v) => v.price);
+  if (!g.length) return priceText(p);
+  const lo = Math.min(...g);
+  return (lo !== Math.max(...g) ? "Từ " : "") + money(lo);
+};
 export const stockStatus = (p: Product): [string, string] => (p.stock <= 0 ? ["Hết hàng", "out"] : p.stock <= 5 ? ["Sắp hết", "warn"] : ["Còn hàng", ""]);
 export function sizeGroup(cat: string, s: string): string {
   if (cat === "Giày bóng đá" || cat === "Giày thể thao" || !s) return "";

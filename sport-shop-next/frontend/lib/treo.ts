@@ -2,7 +2,8 @@
    Tính lúc xuất web nên cùng dữ liệu luôn ra cùng một giá áo. */
 import { colorStock, hexesIn, money, type Product } from "./shop";
 
-export type AoTreo = { id: string; name: string; color: string; price: string; sizes: string[]; c1: string; c2?: string };
+/** color: tên màu để ghi lên mác (trống khi mẫu chỉ có một màu) · c: đúng tên màu trong dữ liệu, để mở trang chi tiết ra đúng áo này */
+export type AoTreo = { id: string; name: string; color: string; c: string; price: string; sizes: string[]; c1: string; c2?: string };
 const LOAI = ["Quần áo CLB/Đội tuyển", "Quần áo không logo", "Quần áo trẻ em"];
 const TUONG = "#7d0f24";                                  // màu tường: áo gần màu này sẽ chìm nên không chọn
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -32,6 +33,6 @@ export function chonTreo(ps: Product[], n = 9): AoTreo[] {
   ra.forEach((x, i) => (i % 2 ? hang.push(x) : hang.unshift(x)));
   return hang.map(({ p, c, hx, sizes }) => {
     const gia = Math.min(...p.variants.filter((v) => v.color === c && v.stock > 0).map((v) => v.price));
-    return { id: p.id, name: p.name, color: p.colors.length > 1 ? c : "", price: money(gia), sizes, c1: hx[0], c2: hx[1] };
+    return { id: p.id, name: p.name, color: p.colors.length > 1 ? c : "", c, price: money(gia), sizes, c1: hx[0], c2: hx[1] };
   });
 }

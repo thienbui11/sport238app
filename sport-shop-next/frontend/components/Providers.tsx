@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { veCua } from "@/lib/art";
+import { dauLoc, type Pick } from "@/lib/mau";
 import { dropParam, itemLabel, money, OVER, packCart, PAGE, unpackCart, type Site } from "@/lib/shop";
 
 /** Giỏ lưu giống hệt bản HTML thuần: localStorage "cart5" = [{id, lb, qty}]. Tên, mã, giá, tồn lấy từ danh mục (VM). */
@@ -9,15 +10,16 @@ type Saved = { id: string; lb: string; qty: number };
 /** img: ảnh của món (theo màu), dùng để gửi đơn kèm ảnh (N1) · ve: hình minh họa hiện trong giỏ khi chưa có ảnh */
 type Info = { name: string; sku: string; price: number; stock: number; img?: string; ve?: ReturnType<typeof veCua> };
 export type Item = Saved & Info;
-/** Màu, size khách đã chọn cho từng sản phẩm: dùng chung cho thẻ và trang chi tiết */
-export type Pick = { c: string; s: string | null };
 /** Bộ lọc danh sách sản phẩm: giữ lại khi sang trang chi tiết rồi quay về */
 /** size: chỉ SP còn size này · price: mã khoảng giá (PRICE_RANGES) · brand: hãng · fav: chỉ SP yêu thích · mau: nhóm màu (lib/mau.ts) */
 export type ListState = { cat: string; q: string; st: string; sort: string; limit: number; size: string; price: string; brand: string; fav: boolean; mau: string };
 type Ctx = {
   site: Site; items: Item[]; count: number; total: number;
   add: (i: Info & { id: string; label: string }) => void; change: (id: string, d: number) => void; clear: () => void;
+  /** Chưa tải được danh mục nên chưa hiện được giỏ đã lưu: hàm để thử lại */
+  taiLai: (() => void) | null;
   open: boolean; setOpen: (v: boolean) => void; toast: (t: string) => void; orderText: () => string;
+  /** Màu, size đang chọn của từng sản phẩm: dùng chung cho thẻ và trang chi tiết (lib/mau.ts) */
   picks: Record<string, Pick>; setPick: (id: string, p: Pick) => void;
   list: ListState; setList: (f: (s: ListState) => ListState) => void;
   /** C1: sản phẩm yêu thích (lưu trên máy khách, localStorage "yeuthich") */
@@ -58,6 +60,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
   const [cart, setCart] = useState<Saved[]>([]);
   const [vm, setVm] = useState<Record<string, Info> | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [hong, setHong] = useState<(() => void) | null>(null);
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [on, setOn] = useState(false);
@@ -74,13 +77,14 @@ export default function Providers({ site, children }: { site: Site; children: Re
   useEffect(() => {
     let saved: Saved[] = [];
     try { saved = JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch {}
-    if (!Array.isArray(saved)) saved = [];
+    // bỏ mục hỏng (bộ nhớ trình duyệt bị sửa) để trang không trắng
+    saved = Array.isArray(saved) ? saved.filter((i) => i && typeof i.id === "string" && Number(i.qty) > 0).map((i) => ({ id: i.id, lb: String(i.lb ?? ""), qty: Number(i.qty) })) : [];
     const shared = unpackCart(new URLSearchParams(location.search).get("gio") ?? "");
     if (new URLSearchParams(location.search).has("gio")) dropParam("gio");
     setCart(saved);
     setLoaded(true);
     if (!saved.length && !shared.length) { setVm((old) => old ?? {}); return; }
-    fetch("/products.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d: ApiCatalog) => {
+    const tai = () => { setHong(null); fetch("/products.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d: ApiCatalog) => {
       const m = toVM(d);
       setVm((old) => ({ ...m, ...Object.fromEntries(Object.entries(old ?? {}).filter(([k]) => !m[k])) }));
       setCart((c) => c.filter((i) => m[i.id]));
@@ -94,7 +98,8 @@ export default function Providers({ site, children }: { site: Site; children: Re
         } else setIncoming({ items: ok, missing });
         setOpen(true);
       }
-    }).catch(() => setVm((old) => old ?? {}));
+    }).catch(() => { setVm((old) => old ?? {}); setHong(() => tai); }); };
+    tai();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -161,7 +166,8 @@ export default function Providers({ site, children }: { site: Site; children: Re
     });
     toast(mode === "replace" ? "Đã thay bằng giỏ hàng được chia sẻ" : "Đã gộp giỏ hàng được chia sẻ vào giỏ của bạn");
   };
-  const setPick = useCallback((id: string, p: Pick) => setPicks((o) => ({ ...o, [id]: p })), []);
+  // Không ghi "dau" thì hiểu là khách bấm trong cùng lần lọc với lựa chọn trước (ví dụ đổi size ở trang chi tiết)
+  const setPick = useCallback((id: string, p: Pick) => setPicks((o) => ({ ...o, [id]: { ...p, dau: p.dau ?? o[id]?.dau ?? dauLoc("", "") } })), []);
   const setList = useCallback((f: (s: ListState) => ListState) => setListState(f), []);
   const toggleFav = (id: string, name: string) => {
     const has = favs.includes(id), next = has ? favs.filter((x) => x !== id) : [id, ...favs];
@@ -171,7 +177,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
   };
 
   return (
-    <C.Provider value={{ site, items, count: cart.reduce((a, i) => a + i.qty, 0), total, add, change, clear: () => setCart([]), open, setOpen: moGio, toast, orderText, picks, setPick, list, setList, ret, favs, toggleFav, cartLink, incoming, takeIncoming }}>
+    <C.Provider value={{ site, items, count: cart.reduce((a, i) => a + i.qty, 0), total, add, change, clear: () => setCart([]), taiLai: hong, open, setOpen: moGio, toast, orderText, picks, setPick, list, setList, ret, favs, toggleFav, cartLink, incoming, takeIncoming }}>
       {children}
       <div className={"toast" + (on ? " on" : "")} id="toast" role="status">{msg}</div>
     </C.Provider>

@@ -67,11 +67,32 @@ def gia_treo(b):
     giua = pg.evaluate("(()=>{const r=document.querySelector('.gt-ao[data-giua=true]').parentElement.getBoundingClientRect();return r.x+r.width/2})()")
     ok(abs(giua - 683) < 3, f"áo được chọn nằm đúng giữa ({giua:.0f} px)")
     ben = pg.locator(".gt-ao[data-giua=false]").nth(3); ten = ben.get_attribute("aria-label"); ben.click(); pg.wait_for_timeout(700)
-    ok(pg.url == u and ten.startswith(pg.evaluate(MAC)), "bấm áo bên cạnh: đưa ra giữa trước, chưa mở trang")
+    ok(pg.url == u and pg.evaluate(MAC) in ten, "bấm áo bên cạnh: đưa ra giữa trước, chưa mở trang")
     pg.locator(".gt-ao").first.focus(); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(700)
     ok(pg.evaluate("document.activeElement.dataset.giua") == "true", "bàn phím: mũi tên đi từng áo, áo được chọn ra giữa")
     ma = pg.evaluate("document.activeElement.dataset.ao"); pg.keyboard.press("Enter"); pg.wait_for_selector(".det h1"); ok(ma in pg.url, "Enter mở đúng trang sản phẩm")
+    # mở từng áo trên giá: trang chi tiết phải đúng màu, đúng giá ghi trên mác (mẫu nhiều màu, mỗi màu một giá)
+    pg.go_back(); pg.wait_for_selector(".gt-ao"); n, lech = pg.locator(".gt-ao").count(), []
+    for k in range(n):
+        a = pg.locator(".gt-ao").nth(k); a.focus(); pg.wait_for_timeout(60); nhan = a.get_attribute("aria-label")
+        mau, gia = re.search(r", màu (.+?), (?:Từ )?[\d.]+đ", nhan), re.search(r"([\d.]+đ)", nhan)[1]
+        pg.keyboard.press("Enter"); pg.wait_for_selector(".det h1")
+        dung = pg.locator(".opt[data-col][aria-pressed=true]"); dang = dung.get_attribute("data-col") if dung.count() else None
+        gm = pg.evaluate("document.querySelector('.bigp').innerText")
+        if (mau and dang != mau[1]) or gia not in gm: lech.append((nhan, dang, gm))
+        pg.go_back(); pg.wait_for_selector(".gt-ao")
+    ok(not lech, f"mở {n} áo từ giá: đúng màu, đúng giá trên mác (lệch: {lech[:2]})")
     pg.context.close()
+    # điện thoại: vuốt ngay trên mác áo cũng kéo được giá
+    pg = b.new_context(viewport={"width": 390, "height": 844}).new_page(); pg.goto(B + "/"); pg.wait_for_selector(".gt-ao"); pg.wait_for_timeout(1500)
+    m0, u, bx = pg.evaluate(MAC), pg.url, pg.locator("#gt-mac").bounding_box(); x, y = bx["x"] + bx["width"] / 2, bx["y"] + 60
+    pg.mouse.move(x, y); pg.mouse.down(); [(pg.mouse.move(x - i * 14, y), pg.wait_for_timeout(16)) for i in range(1, 13)]; pg.mouse.up(); pg.wait_for_timeout(900)
+    ok(pg.evaluate(MAC) != m0 and pg.url == u, "vuốt trên mác áo: giá trượt sang áo khác, không mở nhầm trang")
+    pg.context.close()
+    for w, h in ((1366, 650), (1366, 768), (844, 390), (390, 844), (360, 640), (320, 568)):
+        pg = b.new_context(viewport={"width": w, "height": h}).new_page(); pg.goto(B + "/"); pg.wait_for_selector(".gt-ao"); pg.wait_for_timeout(300)
+        g, d = pg.evaluate("[document.querySelector('.gt-gia').getBoundingClientRect().bottom, Math.min(innerHeight, ...[...document.querySelectorAll('.bbar')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))]")
+        ok(g <= d, f"màn hình {w}×{h}: thấy được giá áo ngay khi vào trang (giá tới {g:.0f}/{d:.0f} px)"); pg.context.close()
 
 
 def gio(b):
@@ -102,11 +123,21 @@ def cuon(b):
     pg.evaluate("scrollTo({top:0,behavior:'instant'})"); cho_yen(pg); pg.wait_for_timeout(500)
     ok(pg.evaluate(HOAT) == 0, "không còn hiệu ứng nào chạy khi khách không làm gì")
     pg.context.close()
+    pg = trang(b, 390, 844); pg.goto(B + "/"); pg.wait_for_selector(".bang")
+    vt = "(()=>{const t=e=>e.getBoundingClientRect(),n=[...document.querySelectorAll('.step i')].map(t),b=t(document.querySelector('.bong-doc svg'));return [b.top-n[0].bottom,n[2].top-b.bottom].map(Math.round)})()"
+    if pg.evaluate("CSS.supports('animation-timeline: view()')"):
+        dat = lambda y: (pg.evaluate(f"scrollTo({{top:document.querySelector('.bang').getBoundingClientRect().top+scrollY-{y},behavior:'instant'}})"), pg.wait_for_timeout(200), pg.evaluate(vt))[2]
+        a, z = dat(800), dat(120); ok(abs(a[0]) < 8 and abs(z[1]) < 8, f"điện thoại: bóng lăn từ dưới bước 1 tới sát bước 3 theo tay cuộn (hở {a[0]} px, {z[1]} px)")
+    pg.context.close()
 
 
 def loc_mau(b):
     print("\n===== 4. Lọc theo màu =====")
     pg = trang(b); pg.goto(B + "/"); pg.wait_for_selector(".mau")
+    # mẫu mà tên không ghi màu: phải được báo số và xem được, không biến mất lặng lẽ
+    pg.click(".mau[data-mau='do']"); pg.wait_for_timeout(200); n = int(re.match(r"\d+", pg.inner_text("#chuaghi"))[0]); pg.click("#chuaghi button"); pg.wait_for_timeout(250)
+    ok(n > 0 and int(re.search(r"(\d+) sản phẩm", pg.inner_text("#cnt"))[1]) == n and pg.locator("#chuaghi").count() == 0, f"lọc màu báo {n} mẫu chưa ghi màu, bấm vào thì thấy đúng {n} mẫu")
+    pg.click("#fclear"); pg.wait_for_timeout(200)
     ds = [(m.get_attribute("data-mau"), int(re.search(r"(\d+) sản phẩm", m.get_attribute("aria-label"))[1])) for m in pg.locator(".mau").all()]
     ok(len(ds) >= 5, f"có {len(ds)} màu"); sai = []
     for id_, n in ds:

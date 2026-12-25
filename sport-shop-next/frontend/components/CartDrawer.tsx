@@ -4,10 +4,11 @@ import { HOURS, links, money, mText, OVER } from "@/lib/shop";
 import { HinhVe } from "./HinhVe";
 import { Icon } from "./Icons";
 import { shareLink } from "./Extras";
+import { Gia } from "./Gia";
 import { useShop } from "./Providers";
 
 export default function CartDrawer() {
-  const { site, items, total, change, clear, open, setOpen, orderText, toast, cartLink, incoming, takeIncoming } = useShop();
+  const { site, count: daLuu, taiLai, items, total, change, clear, open, setOpen, orderText, toast, cartLink, incoming, takeIncoming } = useShop();
   const l = links(site);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const dr = useRef<HTMLDivElement>(null);
@@ -108,7 +109,14 @@ export default function CartDrawer() {
               </div>
             </div>
           )}
-          {!has && (
+          {taiLai && daLuu > count && (
+            <div className="dempty" id="ghong">
+              <Icon n="warn" />
+              <p className="empty">Chưa tải được giỏ hàng ({daLuu - count} món vẫn được lưu trên máy). Kiểm tra mạng rồi thử lại.</p>
+              <button type="button" className="btn" id="gtai" onClick={taiLai}>Thử lại</button>
+            </div>
+          )}
+          {!has && !(taiLai && daLuu > count) && (
             <div className="dempty">
               <Icon n="cart" />
               <p className="empty">Giỏ hàng đang trống. Chọn size, màu rồi bấm “Thêm vào giỏ” để bắt đầu.</p>
@@ -161,7 +169,7 @@ export default function CartDrawer() {
           <div className="pick" id="dpick"><Icon n="store" /><span>Địa chỉ shop: {site.address}. Mở cửa {HOURS.time} hằng ngày. Shop sẽ nhắn xác nhận đơn cho bạn.</span></div>
         </div>
         <div className="df">
-          <div className="sum" hidden={!has}><span>Tạm tính</span><b id="dt">{money(total)}</b></div>
+          <div className="sum" hidden={!has}><span>Tạm tính</span><b id="dt"><Gia t={money(total)} /></b></div>
           <a className="btn" id="zs" href={l.zalo} target="_blank" rel="noopener" onClick={() => { if (has) void run("Zalo"); }}><Icon n="chat" />{has ? "Sao chép đơn & mở Zalo" : "Nhắn Zalo cho shop"}</a>
           <a className="btn ghost" id="fs" href={has ? mText(l.messenger, text) : l.messenger} target="_blank" rel="noopener" onClick={() => { if (has) void run("Messenger"); }}><Icon n="messenger" />{has ? "Mở Messenger (đơn điền sẵn)" : "Nhắn Messenger"}</a>
           {has && canShare && <button type="button" className="btn ghost" id="shareimg" onClick={() => void shareOrder()}><Icon n="share" />{withImg.length ? `Gửi đơn kèm ảnh (${withImg.length} ảnh)` : "Gửi đơn qua Zalo, Messenger… (điền sẵn)"}</button>}

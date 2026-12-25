@@ -8,14 +8,18 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { giamChuyenDong } from "@/lib/chuyen-dong";
 import { buoc, day, DUNG, dungYen, type Lac } from "@/lib/lac";
+import { tuChon } from "@/lib/mau";
 import type { AoTreo } from "@/lib/treo";
+import { Gia } from "./Gia";
 import { Art, Icon } from "./Icons";
+import { useShop } from "./Providers";
 
 const PHONG = 1.17;                                                    // áo đứng giữa to hơn (khớp .gt-ao[data-giua] trong CSS)
 const heSo = (i: number) => 0.85 + ((i * 7) % 5) * 0.075;              // mỗi áo lắc hơi khác nhau, không đều tăm tắp
 
 export default function GiaTreo({ items }: { items: AoTreo[] }) {
   const giua0 = Math.floor((items.length - 1) / 2);
+  const { picks, setPick } = useShop();
   const [i, setI] = useState(giua0);
   const thanh = useRef<HTMLUListElement>(null);
   const mac = useRef<HTMLDivElement>(null);
@@ -77,7 +81,7 @@ export default function GiaTreo({ items }: { items: AoTreo[] }) {
   }, [items, giua0, chay, ve]);
 
   const xuong = (e: PointerEvent) => {
-    if (e.button || !e.isPrimary) return;
+    if (e.button || !e.isPrimary || (e.target as Element).closest(".gt-nut")) return;
     Object.assign(m.current, { bd: 1, daKeo: false, px: e.clientX, x0: m.current.x, t: e.timeStamp, vt: 0 });
   };
   const keo = (e: PointerEvent) => {
@@ -107,7 +111,9 @@ export default function GiaTreo({ items }: { items: AoTreo[] }) {
     toi(Math.round(giua0 - (s.x + s.v * 0.16) / buocAo()));
   };
   // Áo đang ở bên cạnh: bấm chuột/chạm thì đưa ra giữa trước, bấm lần nữa mới mở trang sản phẩm
-  const bam = (e: MouseEvent, k: number) => { if (m.current.daKeo || (e.detail > 0 && k !== i)) { e.preventDefault(); if (!m.current.daKeo) toi(k); } };
+  // Mở trang chi tiết thì mang theo đúng màu áo đang treo (mẫu nhiều màu)
+  const mo = (x: AoTreo) => setPick(x.id, tuChon({ c: x.c, s: null }, picks[x.id], "gia"));
+  const bam = (e: MouseEvent, k: number) => { if (m.current.daKeo || (e.detail > 0 && k !== i)) { e.preventDefault(); if (!m.current.daKeo) toi(k); } else mo(items[k]); };
   const phim = (e: KeyboardEvent) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
@@ -117,8 +123,8 @@ export default function GiaTreo({ items }: { items: AoTreo[] }) {
   if (!items.length) return null;
   const a = items[i];
   return (
-    <div className="gt" role="group" aria-label="Áo đang treo tại shop, còn hàng">
-      <div className="gt-khung" onPointerDown={xuong} onPointerMove={keo} onPointerUp={tha} onPointerCancel={tha} onKeyDown={phim} onDragStart={(e) => e.preventDefault()}>
+    <div className="gt" role="group" aria-label="Áo đang treo tại shop, còn hàng" onPointerDown={xuong} onPointerMove={keo} onPointerUp={tha} onPointerCancel={tha} onDragStart={(e) => e.preventDefault()}>
+      <div className="gt-khung" onKeyDown={phim}>
         <span className="gt-thanh" aria-hidden="true" />
         <ul ref={thanh}>
           {items.map((x, k) => (
@@ -137,10 +143,10 @@ export default function GiaTreo({ items }: { items: AoTreo[] }) {
       <div className="gt-duoi" aria-hidden="true">
         <button type="button" className="gt-nut" data-gt="-1" tabIndex={-1} disabled={i === 0} onClick={() => toi(m.current.dich - 1)}><Icon n="left" /></button>
         <div className="gt-mac" ref={mac}>
-          <Link href={`/san-pham/${encodeURIComponent(a.id)}`} tabIndex={-1} id="gt-mac">
-            <b>{a.name}</b>
-            <span className="gt-gia">{a.price}</span>
-            <span className="gt-sz">Còn size {a.sizes.join(", ")}</span>
+          <Link href={`/san-pham/${encodeURIComponent(a.id)}`} tabIndex={-1} id="gt-mac" draggable={false} onClick={(e) => { if (m.current.daKeo) e.preventDefault(); else mo(a); }}>
+            <b>{a.name.replace(/^quần áo\s+/i, "")}</b>
+            <span className="gt-gia"><Gia t={a.price} /></span>
+            <span className="gt-sz">{a.color ? `${a.color}, còn` : "Còn"} size {a.sizes.join(", ")}</span>
           </Link>
         </div>
         <button type="button" className="gt-nut" data-gt="1" tabIndex={-1} disabled={i === items.length - 1} onClick={() => toi(m.current.dich + 1)}><Icon n="right" /></button>

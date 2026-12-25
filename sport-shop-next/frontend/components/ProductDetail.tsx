@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { veCua } from "@/lib/art";
 import { bayVaoGio } from "@/lib/chuyen-dong";
-import { scrollMode, colorStock, defaultColor, HOURS, imgsFor, links, money, NEED_SIZE, optLabel, phone, priceText, sizeGroup, type Product } from "@/lib/shop";
+import { scrollMode, colorStock, defaultColor, HOURS, imgsFor, links, money, NEED_SIZE, optLabel, phone, priceOfColor, priceText, sizeGroup, type Product } from "@/lib/shop";
+import { Gia } from "./Gia";
 import { cartLabel } from "./Header";
 import { Icon } from "./Icons";
 import { useShop } from "./Providers";
@@ -107,7 +108,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
             <span className="acts"><FavButton id={p.id} name={p.name} className="ib" /><ShareButton title={`${p.name} | SPORT 238`} text={`${p.name} – ${priceText(p)} tại SPORT 238`} /></span>
           </div>
           <h1>{p.name}</h1>
-          <div className="bigp">{v ? money(v.price) : priceText(p)}</div>
+          <div className="bigp"><Gia t={v ? money(v.price) : priceOfColor(p, color)} /></div>
           {multi ? (
             <div className="grp">
               <div className="lab">{lbl === "Màu" ? "Màu sắc" : "Phân loại"}: <small>{color}</small></div>

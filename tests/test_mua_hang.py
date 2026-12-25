@@ -27,7 +27,6 @@ with sync_playwright() as pw:
         pg = c.new_page(); pg.on("pageerror", lambda e: js.append(str(e)))
         pg.goto(B + "/"); pg.wait_for_selector("#grid .card"); ps = {p["id"]: p for p in pg.evaluate("fetch('/products.json').then(r=>r.json())")["products"]}
         t0 = time.time(); bam = 0
-        if k.get("is_mobile"): pg.click("#flt"); bam += 1
         pg.click("[data-c='Giày bóng đá']"); pg.select_option("#fsz", "42"); bam += 3; pg.wait_for_timeout(120)
         the = pg.locator("#grid .card"); n = the.count()
         mong = [p["id"] for p in ps.values() if p["category"] == "Giày bóng đá" and any(v["option1"] == "42" and v["inventory_quantity"] > 0 for v in p["variants"])]
@@ -62,5 +61,39 @@ with sync_playwright() as pw:
             dem += 1; v = [v for v in ps[pid]["variants"] if v["option1"] == sz and (mau is None or v["option2"] == mau) and v["inventory_quantity"] > 0]
             if sz != s or tat or not v: sai.append((s, pid, sz, mau))
     ok(dem > 100 and not sai, f"{len(sizes)} size, {dem} thẻ (sai: {len(sai)} {sai[:3]})")
+    print("== Đổi ý giữa chừng: bộ lọc sau cùng thắng lựa chọn cũ, khách bấm sau cùng thắng bộ lọc")
+    pg = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True).new_page(); pg.goto(B + "/"); pg.wait_for_selector("#grid .card")
+    chon = lambda pid: pg.evaluate("id=>{const c=document.querySelector(`#grid .card[data-pid='${id}']`);return [c.querySelector('.szb[aria-pressed=true]')?.dataset.sz??null,c.querySelector('.clb[aria-pressed=true]')?.dataset.col??null]}", pid)
+    loc = lambda s: (pg.select_option("#fsz", s), pg.wait_for_timeout(120))
+    hai = next(p["id"] for p in ps.values() if p["category"] == "Giày bóng đá" and all(any(v["option1"] == z and v["inventory_quantity"] > 0 for v in p["variants"]) for z in ("42", "43")))
+    pg.click("[data-c='Giày bóng đá']"); loc("42"); pg.locator(f"[data-pid='{hai}'] a.nm").click(); pg.wait_for_selector(".det h1")
+    ok(pg.locator(".opt[data-sz='42'][aria-pressed=true]").count() == 1, "lọc 42 rồi mở món: trang chi tiết chọn sẵn 42")
+    pg.go_back(); pg.wait_for_selector("#grid .card"); loc("43"); ok(chon(hai)[0] == "43", f"quay lại, đổi sang lọc 43: thẻ theo 43 (đang là {chon(hai)[0]})")
+    pg.locator(f"[data-pid='{hai}'] [data-quick]").click(); pg.wait_for_timeout(150); lb = pg.evaluate("JSON.parse(localStorage.cart5)[0].lb"); ok("43" in lb, f"thêm vào giỏ đúng size 43 ({lb})")
+    loc(""); ok(chon(hai)[0] is None, f"bỏ lọc: size do web chọn sẵn không còn dính lại (đang là {chon(hai)[0]})")
+    pg.evaluate("document.querySelectorAll('#grid .card').forEach(c=>c.querySelector('.szb:not([disabled])')?.click())"); pg.wait_for_timeout(150); loc("42")
+    lech = [x.get_attribute("data-pid") for x in pg.locator("#grid .card").all() if x.locator(".szb[data-sz='42'][aria-pressed=true]").count() == 0]; ok(not lech, f"đã bấm size khác từ trước rồi mới lọc 42: mọi thẻ theo 42 (lệch {lech})")
+    pg.locator(f"[data-pid='{hai}'] .szb[data-sz='43']").click(); pg.wait_for_timeout(80); ok(chon(hai)[0] == "43", "đang lọc 42 mà khách tự bấm 43 trên thẻ: theo khách")
+    loc(""); pg.click("[data-c='Tất cả']"); pg.click(".mau[data-mau='do']"); pg.wait_for_timeout(120)
+    x = pg.locator("#grid .card:has(.clb:not(.x)[aria-pressed=false])").first; pid = x.get_attribute("data-pid"); m = x.locator(".clb:not(.x)[aria-pressed=false]").first.get_attribute("data-col")
+    pg.locator(f"[data-pid='{pid}'] .clb[data-col='{m}']").click(); pg.wait_for_timeout(80); ok(chon(pid)[1] == m, f"đang lọc đỏ mà khách bấm màu {m} trên thẻ: thẻ đổi sang màu đó")
+    pg.goto(B + "/"); pg.fill("#q", "giày 42"); pg.wait_for_timeout(150); n = pg.evaluate("+/(\\d+) sản phẩm/.exec(document.querySelector('#cnt').textContent)[1]")
+    mong = [p["id"] for p in ps.values() if "giày" in (p.get("display_title") or p["title"]).lower() and any(v["option1"] == "42" and v["inventory_quantity"] > 0 for v in p["variants"])]
+    ok(n >= len(mong) > 5 and pg.locator("#grid .szb[data-sz='42'][aria-pressed=true]").count() >= min(20, len(mong)), f"gõ tìm “giày 42”: ra {n} mẫu còn size 42, chọn sẵn 42 (dữ liệu có {len(mong)})")
+    print("== Khi có trục trặc: mạng lỗi, bộ nhớ trình duyệt hỏng")
+    v = next(v for p in ps.values() for v in p["variants"] if v["inventory_quantity"] > 0); cx = b.new_context(viewport={"width": 390, "height": 844}); pg = cx.new_page(); loi = []; pg.on("pageerror", lambda e: loi.append(str(e)))
+    pg.goto(B + "/"); pg.evaluate("i=>localStorage.setItem('cart5',JSON.stringify([{id:i,lb:'Size 42',qty:2}]))", v["id"])
+    pg.route("**/products.json", lambda r: r.abort()); pg.reload(); pg.wait_for_selector("#grid .card"); pg.wait_for_timeout(300); pg.locator(".bbar button").click(); pg.wait_for_timeout(400)
+    ok(pg.locator("#ghong").is_visible() and "đang trống" not in pg.inner_text("#dr"), "mất mạng khi tải giỏ: báo chưa tải được, không nói giỏ trống")
+    pg.unroute("**/products.json"); pg.click("#gtai"); pg.wait_for_selector("#dr .ci"); ok(pg.locator("#ghong").count() == 0 and pg.locator("#dr .ci").count() == 1, "bấm Thử lại: giỏ hiện đủ món đã lưu")
+    pg.evaluate("localStorage.setItem('cart5',JSON.stringify([null,5,{id:7,qty:1},{id:'x'},{lb:'a',qty:'hai'}]))"); pg.reload(); pg.wait_for_selector("#grid .card"); pg.wait_for_timeout(400)
+    ok(not loi and pg.locator("#grid .card").count() == 20, f"giỏ lưu trong máy bị hỏng: trang vẫn chạy ({loi[:1]})")
+    print("== Hình thay ảnh: đúng loại hàng, nói rõ là hình vẽ")
+    pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_selector("#grid .card")
+    while pg.locator("#more button").is_visible(): pg.click("#more button"); pg.wait_for_timeout(60)
+    hinh = {x[0]: x[1:] for x in pg.evaluate("[...document.querySelectorAll('#grid .card')].map(c=>[c.querySelector('.nm').textContent.trim(),c.querySelector('.thumb use')?.getAttribute('href')??'ảnh',!!c.querySelector('.badge.hinh')])")}
+    quan = {n: h for n, h in hinh.items() if n.lower().startswith("quần") and "quần áo" not in n.lower()}
+    ok(quan and all(h[0] in ("#art-shorts", "#art-pants", "#art-brief", "ảnh") for h in quan.values()), f"món là quần thì vẽ quần ({ {n: h[0] for n, h in quan.items()} })")
+    ok(all(h[1] == (h[0] != "ảnh") for h in hinh.values()), f"{sum(h[1] for h in hinh.values())} thẻ dùng hình vẽ đều ghi rõ, thẻ có ảnh thật thì không")
     b.close()
 print(f"KẾT QUẢ: {len(loi)} lỗi"); sys.exit(bool(loi))

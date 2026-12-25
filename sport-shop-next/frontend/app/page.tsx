@@ -87,7 +87,7 @@ export default async function Home() {
           <ol className="steps">
             <li className="step"><i>1</i><div><b>Chọn món</b><p>Chọn size, màu rồi bấm “Thêm vào giỏ”.</p></div></li>
             <li className="step"><i>2</i><div><b>Nhắn shop</b><p>Mở giỏ, bấm gửi đơn qua Zalo hoặc Messenger.</p></div></li>
-            <li className="step"><i>3</i><div><b>Shop xác nhận</b><p>Shop nhắn lại xác nhận đơn. Mở cửa {HOURS.time} hằng ngày.</p></div></li>
+            <li className="step"><span className="bong-doc" aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false"><use href="#art-ball" /></svg></span><i>3</i><div><b>Shop xác nhận</b><p>Shop nhắn lại xác nhận đơn. Mở cửa {HOURS.time} hằng ngày.</p></div></li>
           </ol>
         </div>
         <div className="cta">

@@ -75,10 +75,13 @@ const lum = (hex: string) => {
 /** Màu viền phụ (cổ áo, đế giày) khi sản phẩm chỉ có một màu: nền sáng thì viền tối, nền tối thì viền sáng */
 const pair = (c: string) => (lum(c) > 0.35 ? "#26272b" : "#f2f0ee");
 /** Màu mặc định [chính, phụ] khi không biết màu sản phẩm */
+const NHAT: [string, string] = ["#d3d7dc", "#b4bac2"];
 const DEF: Partial<Record<ArtKind, [string, string]>> = {
-  trophy: ["#d9a72e", "#2b2b30"], medal: ["#d9a72e", "#c4283f"], pennant: ["#a3122a", "#f2c230"], boot: ["#33353a", "#c4283f"], sneaker: ["#ece9e4", "#a3122a"],
+  trophy: ["#d9a72e", "#2b2b30"], medal: ["#d9a72e", "#c4283f"], pennant: ["#a3122a", "#f2c230"],
   bag: ["#33353a", "#c4283f"], sack: ["#33353a", "#c4283f"], sock: ["#f7f6f3", "#a3122a"], shuttle: ["#fbfaf7", "#a3122a"], ball: ["#fbfaf7", "#26272b"],
   glove: ["#c4283f", "#f6f5f2"], sleeve: ["#eceef1", "#8d8d92"], wristband: ["#c4283f", "#f6f5f2"], armband: ["#f6f5f2", "#c4283f"], spray: ["#1e6fc2", "#f6f5f2"],
+  // không rõ màu: áo, quần, giày để một màu xám nhạt, không bịa màu
+  jersey: NHAT, tee: NHAT, kids: NHAT, shorts: NHAT, pants: NHAT, boot: NHAT, sneaker: NHAT, brace: ["#33353a", "#8d8d92"], box: ["#c9a779", "#a98554"],
   laces: ["#fbfaf7", "#c4283f"], insole: ["#33353a", "#c4283f"], tape: ["#f3efe6", "#a3122a"], bib: ["#f07a1c", "#ffffff"], brief: ["#8d8d92", "#26272b"],
 };
 const CHUNG: [string, string] = ["#dcd7d8", "#a3122a"];

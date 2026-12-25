@@ -4,6 +4,7 @@
    Logo đội: shop báo giá. Không thanh toán online. */
 import { useEffect, useMemo, useState } from "react";
 import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
+import { Gia } from "./Gia";
 import JerseyPreview, { bestInk, contrast, FONTS, INK, LOGO, type FontId, type InkId, type LogoId } from "./JerseyPreview";
 import { copyText, shareLink } from "./Extras";
 import { Icon } from "./Icons";
@@ -287,7 +288,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
               <p><span>Tổng số bộ</span><b id="tm-bo">{sets}</b></p>
               <p><span>Tiền áo (tạm tính)</span><b id="tm-ao">{money(shirt)}</b></p>
               {print && <p><span>In tên + số</span><b id="tm-in-tien">{sets === 0 ? "–" : unit ? `${money(unit)} × ${sets} = ${money(printTotal)}` : "Shop báo giá (dưới 5 bộ)"}</b></p>}
-              <p className="tt"><span>Tạm tính</span><b id="tm-tong">{money(shirt + printTotal)}</b></p>
+              <p className="tt"><span>Tạm tính</span><b id="tm-tong"><Gia t={money(shirt + printTotal)} /></b></p>
             </div>
             <textarea className="inp ta" id="tm-msg" readOnly rows={8} value={text} aria-label="Tin nhắn đặt đồng phục gửi shop" />
             {msg && <p className={"cpok " + (msg.ok ? "ok" : "bad")} role="status">{msg.ok ? (msg.where === "Messenger" ? "Messenger đã điền sẵn đơn, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán." : `Đã sao chép. ${msg.where ? `Trong ${msg.where}, dán vào khung chat rồi gửi cho shop.` : "Mở Zalo hoặc Messenger, dán rồi gửi."}`) : "Chưa sao chép được tự động. Hãy chọn hết chữ trong khung trên, sao chép rồi dán vào chat."}</p>}
