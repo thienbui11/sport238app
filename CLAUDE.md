@@ -34,6 +34,9 @@
 - **Chức năng mới, giao diện mới: chỉ làm trên bản Next.js** (`sport-shop-next/frontend`). Nút cập nhật hằng ngày xuất bằng Next.js; build lỗi (ví dụ mất mạng khi tải phông chữ) hoặc chưa `npm install` thì tự dùng bản HTML (`XUAT_WEB=html` trong `.env` để luôn dùng HTML).
 - **Bản HTML** (`sport-shop-app/tools/storefront.template.html` → `public/index.html` bằng `build_storefront.py`, không sửa tay `public/index.html`) giữ nguyên làm dự phòng: chỉ sửa lỗi; vẫn phải đạt 4 bài kiểm thử cơ bản. **Chưa xóa** – xóa hẳn phải hỏi chủ shop.
 - Hai bản giữ chung các mã kiểm thử (`#grid .card`, `.szb`, `.clb`, `[data-quick]`, `#cb`, `#dr`, `#ordtxt`, `#more`, khóa giỏ `cart5`…) để 4 bài kiểm thử cơ bản chạy được trên cả hai.
+- **Giao diện "phòng thay đồ" (bản Next.js, chủ shop yêu cầu làm lại tận gốc 25/12/2026):** quy ước màu, chữ, chuyển động ghi ở đầu `app/globals.css`; tiêu đề và giá dùng phông Phudu (kiểu chữ biển hiệu vẽ tay), thân bài Be Vietnam Pro. Đầu trang chủ là **giá treo áo** (`components/GiaTreo.tsx`; áo chọn từ kho thật bằng `lib/treo.ts`, đung đưa theo `lib/lac.ts`). Lọc theo màu và chọn sẵn size đang lọc: `lib/mau.ts`. Hiệu ứng dùng chung: `lib/chuyen-dong.ts`. Hình vẽ theo màu/loại: `components/HinhVe.tsx`, `lib/art.ts`.
+- **Quy tắc chuyển động:** chỉ chuyển động để trả lời thao tác của khách (kéo, bấm, cuộn), 0,1–0,5 giây (món bay vào giỏ 0,6 giây), không lặp vô hạn, không chặn bấm; máy bật "giảm chuyển động" hoặc trình duyệt cũ thì trang vẫn đủ nội dung. Không thêm thư viện.
+- Nhãn trên thẻ chỉ có "Hết hàng", "Chỉ còn 1", "Nổi bật" (bỏ "Sắp hết" vì hơn nửa số món còn ≤ 5 cái nên nhãn không giúp chọn).
 - CSS: bản Next.js dùng `sport-shop-next/frontend/app/globals.css` (tự do làm lại giao diện). Bản HTML dự phòng dùng CSS riêng đã chốt `sport-shop-app/tools/storefront.css` (24/11/2026); chỉ sửa khi sửa lỗi bản dự phòng.
 - Trang quản trị: `sport-shop-app/public/admin.html`, bản sao `sport-shop-next/frontend/public/admin/index.html` (giữ giống hệt; không có trong web xuất tĩnh).
 - API công khai: `GET /api/products` (`products`, `images`, `updated`), `GET /api/config`. Trường: `id, title, display_title, description, category, vendor, featured, variants[{id,sku,option1(size),option2(màu/loại),price,inventory_quantity}]`.
@@ -69,6 +72,8 @@ Muốn có dữ liệu sạch để thử: xóa `sport-shop-app/data/shop.db*` v
 - Giao diện cửa hàng: chạy **bốn** bài trong `tests/` (`test_all`, `test_feat`, `test_cards`, `test_mobile`; xem `tests/README.md`) trên máy chủ Node (3000), web tĩnh và Next.js (3100); phải ra "KẾT QUẢ: 0 lỗi". `test_mobile` chạy cả chế độ sáng lẫn tối và đo tương phản, cỡ nút ≥ 44 px.
 - Danh sách hiện 20 sản phẩm mỗi lần (nút "Xem thêm" `#more button`): bài kiểm thử nào cần đếm toàn bộ thì gọi `show_all(pg)` trước.
 - Build lại Next.js: **tắt máy chủ `next start` trước**, xóa `.next`, rồi build; máy chủ cũ còn chạy sẽ ghi đè trang cũ vào `.next` (trang chi tiết mất CSS).
+- Bản Next.js: `py tests/chay_tat_ca.py` chạy thêm các bài riêng (có `test_chuyen_dong`: đo chuyển động, lọc màu, giảm chuyển động, không JavaScript).
+- Sửa `lib/lac.ts` hoặc `lib/mau.ts` (và `lib/shop.ts` phần màu/size): chạy `node verify/lac.mjs`, `node verify/mau.mjs` (in "mọi quy tắc đúng"; sổ quy tắc `verify/ledger.tsv`, xem `100x verify status`).
 - Sửa quy tắc đọc Excel: đối chiếu Python và Java như trên.
 - Mở trình duyệt xem thật những chỗ vừa sửa (ảnh chụp, điện thoại 390 px, chế độ tối).
 - Trước khi kiểm thử, xem cổng đã trống chưa (`netstat -ano | findstr :3100`). Trên Windows, tắt cửa sổ lệnh có thể để sót tiến trình `node` vẫn phát bản build cũ, gây lỗi giả ("module factory is not available", bấm nút không ăn). Tắt hẳn bằng số tiến trình (PID).

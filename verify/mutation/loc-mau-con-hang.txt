@@ -1,0 +1,117 @@
+$ node verify/mau.mjs
+mutate loc-mau-con-hang
+files sport-shop-next/frontend/lib/mau.ts
+planted 90 of 163 possible edits (sampled, seed 1, at most 90).
+killed    82. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     82 of 90 caught of the defects that ran, 91.1%.
+
+survivors. Each is a defect the check did not notice.
+  sport-shop-next/frontend/lib/mau.ts:6  word: "do" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:7  word: "cam" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:11  word: "xanh-troi" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:14  word: "tim" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:18  word: "xam" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:20  word: "nau" becomes "Cam"
+  sport-shop-next/frontend/lib/mau.ts:33  condition: !n becomes false
+  sport-shop-next/frontend/lib/mau.ts:62  operand: delete || !goc
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  sport-shop-next/frontend/lib/mau.ts:6  word: "do" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:6  word: "do" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:6  word: "do" becomes "xanh-ngoc". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:7  word: "cam" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "cam" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "cam" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "Cam" becomes "do". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "Cam" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "Cam" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "Cam" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:7  word: "Cam" becomes "xanh-troi". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:8  word: "vang" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:8  word: "vang" becomes "xanh-troi". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:9  word: "xanh-la" becomes "do". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:9  word: "xanh-la" becomes "xanh-troi". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:10  word: "xanh-ngoc" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:10  word: "xanh-ngoc" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:10  word: "xanh-ngoc" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:10  word: "xanh-ngoc" becomes "xanh-troi". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:11  word: "xanh-troi" becomes "cam". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:11  word: "xanh-troi" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:11  word: "xanh-troi" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:11  word: "xanh-troi" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:12  word: "xanh-duong" becomes "do". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:12  word: "xanh-duong" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:12  word: "xanh-duong" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:12  word: "xanh-duong" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:12  word: "xanh-duong" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:13  word: "navy" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:13  word: "navy" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:13  word: "navy" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:13  word: "navy" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:14  word: "tim" becomes "do". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:14  word: "tim" becomes "cam". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:14  word: "tim" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:14  word: "tim" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:15  word: "hong" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:15  word: "hong" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:15  word: "hong" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:16  word: "trang" becomes "cam". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:16  word: "trang" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:17  word: "kem" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:17  word: "kem" becomes "xanh-la". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:17  word: "kem" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:18  word: "xam" becomes "do". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:18  word: "xam" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:18  word: "xam" becomes "vang". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:18  word: "xam" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:19  word: "den" becomes "xanh-ngoc". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:20  word: "nau" becomes "do". exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:20  word: "nau" becomes "cam". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:20  word: "nau" becomes "Cam"
+  killed    sport-shop-next/frontend/lib/mau.ts:20  word: "nau" becomes "vang". exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:33  condition: !n becomes false
+  killed    sport-shop-next/frontend/lib/mau.ts:34  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:34  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:34  compare: > becomes >=. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:34  number: 0 becomes 1. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:34  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:34  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:36  condition: !khop.length becomes false. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:38  number: 0 becomes 1. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:40  number: 0 becomes 1. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:44  condition: !id && !size becomes false. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:44  operand: delete !id &&. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:44  operand: delete && !size. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:45  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:45  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:45  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:48  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:48  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:52  compare: < becomes <=. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:52  compare: > becomes >=. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:54  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:54  number: 0 becomes 1. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:55  number: 1 becomes 0. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:57  compare: > becomes >=. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:62  operand: delete !own ||. exit 1
+  survived  sport-shop-next/frontend/lib/mau.ts:62  operand: delete || !goc
+  killed    sport-shop-next/frontend/lib/mau.ts:63  condition: id && !nhomCua(p, own.c).includes(id) becomes true. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:63  condition: id && !nhomCua(p, own.c).includes(id) becomes false. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:63  operand: delete id &&. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:63  operand: delete && !nhomCua(p, own.c).includes(id). exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:63  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:64  condition: !size || own.s becomes true. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:64  operand: delete !size ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:64  operand: delete || own.s. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:65  compare: === becomes !==. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:65  logic: && becomes ||. exit 1
+  killed    sport-shop-next/frontend/lib/mau.ts:65  compare: > becomes >=. exit 1

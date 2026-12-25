@@ -1,0 +1,13 @@
+ts	id	event	commit	hash	note	result
+2026-12-25T02:22:06Z	lac-dung-han	add	a2c812d	b9c02f67a78a8f1b	Ngừng đẩy thì áo treo về đứng yên trong 4 giây, góc không bao giờ quá 16 độ, số lạ không làm hỏng	unchecked
+2026-12-25T02:22:06Z	loc-mau-con-hang	add	a2c812d	c95f324b39c0196e	Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc, số ghi cạnh màu bằng số món hiện ra	unchecked
+2026-12-25T02:22:06Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.3 s	holds
+2026-12-25T02:22:06Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.8 s	holds
+2026-12-25T02:22:23Z	lac-dung-han	mutate	a2c812d	b9c02f67a78a8f1b	killed 21 (2 by a timeout), survived 16, invalid 0. 37 planted. Report in verify/mutation/lac-dung-han.txt	killed 21 of 37
+2026-12-25T02:22:31Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.2 s	holds
+2026-12-25T02:22:32Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.7 s	holds
+2026-12-25T02:23:03Z	lac-dung-han	mutate	a2c812d	b9c02f67a78a8f1b	killed 24 (2 by a timeout), survived 13, invalid 0. 37 planted. Report in verify/mutation/lac-dung-han.txt	killed 24 of 37
+2026-12-25T02:23:16Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 60, survived 30, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 60 of 90
+2026-12-25T02:23:39Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.2 s	holds
+2026-12-25T02:23:39Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.4 s	holds
+2026-12-25T02:24:24Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 82, survived 8, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 82 of 90

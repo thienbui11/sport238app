@@ -59,6 +59,23 @@ Cài một lần: `cd tests && npm install` (axe-core 4.14.0, lighthouse 13.6.0;
     py tests/test_a11y.py http://localhost:3602     # axe: 5 màn hình × máy tính/điện thoại × sáng/tối; đạt khi 0 lỗi critical/serious
     py tests/lighthouse.py http://localhost:3602    # điện thoại giả lập; trang chủ + 1 trang SP; đạt khi cả 4 mục ≥ 90; báo cáo tests/out/lighthouse/
 
+Trình duyệt không nằm ở chỗ thường (máy chủ Linux): đặt `CHROME_PATH=<đường dẫn Chromium>` trước lệnh `lighthouse.py`.
+
+## Giao diện "phòng thay đồ": chuyển động và lọc màu (chỉ bản Next.js)
+
+    py tests/test_chuyen_dong.py http://localhost:3602
+
+Đo bằng số: giá treo áo lắc trong giới hạn rồi dừng hẳn, kéo/mũi tên/bàn phím/bấm đều dùng được và mác ghi đúng giá, size còn hàng (đối chiếu products.json); món bay vào giỏ;
+ảnh phóng sang trang chi tiết; bảng "Cách mua" chạy theo cuộn; lọc màu đúng từng món và thẻ tự hiện màu đó còn hàng; máy bật "giảm chuyển động" thì đứng yên; tắt JavaScript vẫn đủ nội dung.
+
+Quy tắc tính toán (không cần trình duyệt, Node ≥ 22.18): `node verify/lac.mjs` (con lắc áo treo), `node verify/mau.mjs` (lọc màu/size chỉ chọn thứ còn hàng). Đạt khi in "mọi quy tắc đúng".
+
+## Đường mua hàng chính (chỉ bản Next.js)
+
+    py tests/test_mua_hang.py http://localhost:3602
+
+Đi như khách: lọc giày size 42, thêm hai món liền nhau (món sau bấm khi hình món trước còn đang bay), mở giỏ, đổi số lượng, so tin nhắn với products.json (tên, size, tiền, tổng; không mã SP, không câu bị cấm), mở Zalo, đơn đã sao chép.
+
 ## Tìm theo tên CLB, gửi link giỏ hàng / đơn đội (M7, M8)
 
     py tests/test_tim_clb_link.py http://localhost:3602

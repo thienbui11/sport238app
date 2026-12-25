@@ -115,6 +115,8 @@ export default function Providers({ site, children }: { site: Site; children: Re
     return () => window.removeEventListener("hashchange", go);
   }, [router]);
 
+  // Mở giỏ: cất thông báo "Đã thêm…" đi để không che món đầu tiên
+  const moGio = useCallback((v: boolean) => { if (v) setOn(false); setOpen(v); }, []);
   const toast = useCallback((t: string) => {
     setMsg(t); setOn(true);
     clearTimeout(timer.current);
@@ -169,7 +171,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
   };
 
   return (
-    <C.Provider value={{ site, items, count: cart.reduce((a, i) => a + i.qty, 0), total, add, change, clear: () => setCart([]), open, setOpen, toast, orderText, picks, setPick, list, setList, ret, favs, toggleFav, cartLink, incoming, takeIncoming }}>
+    <C.Provider value={{ site, items, count: cart.reduce((a, i) => a + i.qty, 0), total, add, change, clear: () => setCart([]), open, setOpen: moGio, toast, orderText, picks, setPick, list, setList, ret, favs, toggleFav, cartLink, incoming, takeIncoming }}>
       {children}
       <div className={"toast" + (on ? " on" : "")} id="toast" role="status">{msg}</div>
     </C.Provider>
