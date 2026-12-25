@@ -51,6 +51,7 @@ Cần JDK 21 và Maven (bản zip di động trong thư mục tạm là đủ; �
     py tests/test_seo.py <thư mục tạm> https://vidu.vn     # title/description/og/canonical/JSON-LD từng trang, sitemap, robots, không có admin, không lộ giá nhập
 
 `export_next.py` xóa và build lại `sport-shop-next/frontend/.next`: **tắt máy chủ `next start` trước** (và kiểm tra cổng 3100 đã trống: tắt tác vụ nền chưa chắc tắt tiến trình node con).
+`pytest tests/py` cũng xuất web (`test_xuat_web.py`) nên **đừng chạy cùng lúc với `next start`**: máy chủ đang chạy sẽ mất tệp JavaScript, trang hiện ra nhưng bấm không ăn, bài kiểm thử báo lỗi giả.
 - `tests/py/test_xuat_web.py`: nút cập nhật xuất bằng Next.js; lỗi thì tự dùng bản HTML; `XUAT_WEB=html` luôn dùng HTML.
 
 ## Truy cập (axe) và Lighthouse
@@ -68,13 +69,16 @@ Trình duyệt không nằm ở chỗ thường (máy chủ Linux): đặt `CHRO
 Đo bằng số: giá treo áo lắc trong giới hạn rồi dừng hẳn, kéo/mũi tên/bàn phím/bấm đều dùng được và mác ghi đúng giá, size còn hàng (đối chiếu products.json); món bay vào giỏ;
 ảnh phóng sang trang chi tiết; bảng "Cách mua" chạy theo cuộn; lọc màu đúng từng món và thẻ tự hiện màu đó còn hàng; máy bật "giảm chuyển động" thì đứng yên; tắt JavaScript vẫn đủ nội dung.
 
-Quy tắc tính toán (không cần trình duyệt, Node ≥ 22.18): `node verify/lac.mjs` (con lắc áo treo), `node verify/mau.mjs` (lọc màu/size chỉ chọn thứ còn hàng). Đạt khi in "mọi quy tắc đúng".
+Còn thử: sáu cỡ màn hình đều thấy đủ mác áo (giá, size) ngay khi vào trang; chín áo trên giá mở đúng màu, đúng giá.
+
+Quy tắc tính toán (không cần trình duyệt, Node ≥ 22.18): `node verify/lac.mjs` (con lắc áo treo), `node verify/mau.mjs` (lọc màu/size/giá chỉ chọn thứ còn hàng, hiểu tên màu trong câu tìm). Đạt khi in "mọi quy tắc đúng".
 
 ## Đường mua hàng chính (chỉ bản Next.js)
 
     py tests/test_mua_hang.py http://localhost:3602
 
 Đi như khách: lọc giày size 42, thêm hai món liền nhau (món sau bấm khi hình món trước còn đang bay), mở giỏ, đổi số lượng, so tin nhắn với products.json (tên, size, tiền, tổng; không mã SP, không câu bị cấm), mở Zalo, đơn đã sao chép.
+Sau đó: đổi ý giữa các bộ lọc (ai nói sau cùng thì theo người đó); gõ "áo đỏ", "ao do", "đồ bóng đá"; từng khoảng giá; 3XL = XXXL; mất mạng, giỏ hỏng; hình vẽ đúng loại, ghi rõ "Hình vẽ", tương phản với nền ≥ 3:1 ở chế độ sáng và tối (cần `pip install pillow`).
 
 ## Tìm theo tên CLB, gửi link giỏ hàng / đơn đội (M7, M8)
 
