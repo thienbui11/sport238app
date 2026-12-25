@@ -1,5 +1,5 @@
 """Ảnh dán bằng link trang khác: lúc xuất web phải tải về web của shop (để chép được hình, không hỏng khi trang kia xóa ảnh)."""
-import http.server, io, json, threading, urllib.request
+import http.server, io, json, sys, threading, urllib.request
 
 import pytest
 from PIL import Image
@@ -34,6 +34,16 @@ def test_tai_ve_mot_lan_va_giu_link_khi_loi(trang_khac, tmp_path):
     n = hoi.count("/a.jpg")
     assert export_next.tai_anh_ngoai(links[:1], tmp_path) == {links[0]: kq[links[0]]} and hoi.count("/a.jpg") == n, "đã có rồi thì không tải lại"
     assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_loi_buoc_tai_anh_khong_dung_dua_web_len(trang_khac, tmp_path, monkeypatch, capsys):
+    """Máy thiếu thư viện xử lý ảnh, hoặc không ghi được vào kho ảnh: giữ link cũ và nói rõ lý do, không làm hỏng lần đưa web lên."""
+    goc, _ = trang_khac
+    chan = tmp_path / "tep"; chan.write_text("x")          # kho ảnh nằm dưới một tệp thường → không tạo được thư mục
+    assert export_next.tai_anh_ngoai([goc + "/a.jpg"], chan / "uploads") == {}
+    monkeypatch.setitem(sys.modules, "nap_anh", None)      # như khi thiếu Pillow: import báo ImportError
+    assert export_next.tai_anh_ngoai([goc + "/a.jpg"], tmp_path / "uploads") == {}
+    assert capsys.readouterr().out.count("Không tải được ảnh dán bằng link") == 2
 
 
 def test_nguon_chi_doi_link_anh(server, trang_khac, tmp_path):

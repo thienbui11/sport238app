@@ -55,7 +55,12 @@ def tai_anh_ngoai(links, kho):
     Trả về {link: "/uploads/…"}; link nào không tải được thì không có trong kết quả (web vẫn dùng link cũ)."""
     if not links:
         return {}
-    from nap_anh import to_webp
+    try:
+        from nap_anh import to_webp
+        kho.mkdir(parents=True, exist_ok=True)
+    except (ImportError, OSError) as e:   # thiếu thư viện Pillow, không ghi được thư mục: chỉ bỏ bước này, web vẫn phải lên được
+        print(f"Không tải được ảnh dán bằng link về máy ({e}).")
+        return {}
 
     def mot(u):
         f = kho / ("ngoai-" + hashlib.sha256(u.encode()).hexdigest()[:20] + ".webp")
@@ -68,7 +73,6 @@ def tai_anh_ngoai(links, kho):
             return [(u, "/uploads/" + f.name)]
         except Exception:   # mất mạng, trang chặn, không phải ảnh… → giữ link cũ, không dừng xuất web
             return []
-    kho.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         return dict(x for kq in ex.map(mot, sorted(set(links))) for x in kq)
 
