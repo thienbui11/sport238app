@@ -15,7 +15,7 @@ export default async function Page() {
     .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "vi"));
   return (
     <>
-      <PageHead kick="Đội bóng · công ty · lớp học" title="Đặt đồng phục đội" lead="Chọn mẫu áo, số lượng theo size và danh sách in tên, số áo. Web tạo sẵn tin nhắn đầy đủ để bạn gửi cho shop qua Zalo hoặc Messenger; shop xác nhận và báo thời gian." />
+      <PageHead title="Đặt đồng phục đội" lead="Cho đội bóng, công ty, lớp học. Chọn mẫu áo, số lượng theo size và danh sách in tên, số áo. Web tạo sẵn tin nhắn đầy đủ để bạn gửi cho shop qua Zalo hoặc Messenger; shop xác nhận và báo thời gian." />
       <div className="wrap sizepage">
         <TeamOrder products={kits} />
       </div>

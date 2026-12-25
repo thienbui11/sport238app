@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-    <PageHead kick="Chọn size vừa ý" title="Bảng size áo bóng đá" lead="Số đo do hãng cung cấp, mang tính tham khảo. Nhập chiều cao, cân nặng để xem size gợi ý; phân vân thì nhắn shop để được tư vấn. Giày chưa có bảng size: bạn chọn theo size giày đang mang." />
+    <PageHead title="Bảng size áo bóng đá" lead="Số đo do hãng cung cấp, mang tính tham khảo. Nhập chiều cao, cân nặng để xem size gợi ý; phân vân thì nhắn shop để được tư vấn. Giày chưa có bảng size: bạn chọn theo size giày đang mang." />
     <div className="wrap sizepage">
       <SizeFinder />
       <nav className="chips brandnav" aria-label="Chọn hãng">

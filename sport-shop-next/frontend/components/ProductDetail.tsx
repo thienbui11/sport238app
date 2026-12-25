@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { veCua } from "@/lib/art";
+import { bayVaoGio } from "@/lib/chuyen-dong";
 import { scrollMode, colorStock, defaultColor, HOURS, imgsFor, links, money, NEED_SIZE, optLabel, phone, priceText, sizeGroup, type Product } from "@/lib/shop";
 import { cartLabel } from "./Header";
 import { Icon } from "./Icons";
 import { useShop } from "./Providers";
-import { FavButton, Placeholder, swatch } from "./Shop";
+import { FavButton, Placeholder, swatch, tenHinh } from "./Shop";
 import { SizeHelp } from "./SizeGuide";
 import { AskShop, MapEmbed, MiniRow, RecentlyViewed, ShareButton, useRecordView, type Mini } from "./Extras";
 
@@ -20,12 +22,15 @@ function Gallery({ p, color }: { p: Product; color: string }) {
   const onScroll = () => { const t = track.current; if (t && t.clientWidth) setI(Math.round(t.scrollLeft / t.clientWidth)); };
   return (
     <div className="gal">
+      {/* Cùng tên với ảnh trên thẻ: mở trang thì ảnh thẻ phóng lên thành ảnh lớn (trình duyệt không hỗ trợ thì mở như thường) */}
+      <ViewTransition name={tenHinh(p.id)} share="morph" default="none">
       <div className={"track" + (imgs.length ? "" : " noimg")} ref={track} onScroll={imgs.length > 1 ? onScroll : undefined} tabIndex={imgs.length > 1 ? 0 : undefined}
         role={imgs.length > 1 ? "region" : undefined} aria-label={imgs.length > 1 ? `Ảnh ${p.name}, vuốt để xem thêm` : undefined}>
         {imgs.length
           ? imgs.map((u, k) => <div className="slide" key={u}><img src={u} alt={k ? `${p.name} – ảnh ${k + 1}` : p.name} width={800} height={800} loading={k ? "lazy" : "eager"} decoding="async" /></div>)
           : <div className="slide"><Placeholder p={p} color={color} /></div>}
       </div>
+      </ViewTransition>
       {imgs.length > 1 && (
         <>
           <div className="dots" aria-hidden="true">{imgs.map((u, k) => <span key={u} className={k === i ? "on" : ""} />)}</div>
@@ -51,6 +56,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
   const [size, setSize] = useState<string | null>(() => (needSize ? (init?.s && p.variants.some((x) => x.color === (init?.c ?? defaultColor(p)) && x.size === init.s) ? init.s : null) : ""));
   const [need, setNeed] = useState(false);
   const sizeBox = useRef<HTMLDivElement>(null);
+  const khung = useRef<HTMLDivElement>(null);
 
   const v = p.variants.find((x) => x.color === color && x.size === size);
   const groups: Record<string, string[]> = {};
@@ -73,7 +79,8 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
     }
     if (v.stock <= 0) return;
     const label = [v.size && `Size ${v.size}`, multi && `${lbl} ${v.color}`].filter(Boolean).join(" · ");
-    add({ id: v.id, name: p.name, label, sku: v.sku, price: v.price, stock: v.stock, img: imgsFor(p, v.color)[0] });
+    add({ id: v.id, name: p.name, label, sku: v.sku, price: v.price, stock: v.stock, img: imgsFor(p, v.color)[0], ve: veCua(p.name, p.cat, v.color) });
+    bayVaoGio(khung.current?.querySelector(".gal .track"));
   };
   const status = !v ? (needSize ? `Tồn kho${multi ? ` ${lbl.toLowerCase()} này` : ""}: ${colorStock(p, color)} sản phẩm. Chọn size để xem từng size.` : "Tạm hết hàng")
     : v.stock <= 0 ? "Tạm hết hàng. Nhắn shop để hỏi khi nào có hàng." : `Còn ${v.stock} sản phẩm`;
@@ -92,7 +99,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
     <div className="wrap">
       {/* Đến từ danh sách thì quay lại đúng chỗ đang xem; mở thẳng link thì về danh sách sản phẩm */}
       <Link className="back" id="bk" href="/#san-pham" onClick={(e) => { if (ret.current) { e.preventDefault(); router.back(); } }}><Icon n="left" />Tất cả sản phẩm</Link>
-      <div className="det">
+      <div className="det" ref={khung}>
         <Gallery p={p} color={color} />
         <div className="pinfo">
           <div className="ttl">
@@ -136,7 +143,7 @@ export default function ProductDetail({ p, updated, related = [] }: { p: Product
           {/* Điện thoại: khối này thành thanh cố định ở đáy màn hình (Zalo, giỏ hàng, Thêm vào giỏ) */}
           <div className="buy">
             <a className="ib" data-zl href={l.zalo} target="_blank" rel="noopener" aria-label="Nhắn Zalo cho shop"><Icon n="chat" /></a>
-            <button className="ib" type="button" onClick={() => setOpen(true)} aria-label={cartLabel(count)}><Icon n="cart" /><b className="cnt" hidden={!count}>{count}</b></button>
+            <button className="ib" type="button" data-gio onClick={() => setOpen(true)} aria-label={cartLabel(count)}><Icon n="cart" /><b className="cnt" hidden={!count}>{count}</b></button>
             <button className="btn" id="ad" type="button" onClick={addToCart} disabled={!!v && v.stock <= 0}><Icon n="cart" />{!!v && v.stock <= 0 ? "Tạm hết hàng" : "Thêm vào giỏ"}</button>
           </div>
           <AskShop question={question} />

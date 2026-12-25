@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Barlow_Condensed, Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Phudu } from "next/font/google";
 import ArtSprite from "@/components/ArtSprite";
 import CartDrawer from "@/components/CartDrawer";
 import Header, { BottomBar } from "@/components/Header";
@@ -11,11 +11,11 @@ import "./globals.css";
 
 // 3 độ đậm là đủ cho hệ thống thiết kế (thường, nhãn/nút, tiêu đề/giá): ít tệp phông hơn, trang nhanh hơn
 const font = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "600", "800"], display: "swap", variable: "--font" });
-// Phông tiêu đề kiểu chữ in trên áo đấu (có dấu tiếng Việt): chỉ 1 độ đậm, dùng cho tiêu đề lớn, giá, con số
-const display = Barlow_Condensed({ subsets: ["latin", "vietnamese"], weight: ["700"], display: "swap", variable: "--font-d" });
+// Phông tiêu đề Phudu: dựa trên chữ vẽ tay của bảng hiệu Việt Nam, có đủ dấu. Dùng cho tiêu đề, giá, con số
+const display = Phudu({ subsets: ["latin", "vietnamese"], display: "swap", variable: "--font-d" });
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#1b191b" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#1d1f22" }],
 };
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer>
             <div className="wrap">
               <div className="fcol">
-                <p className="fb"><img src="/logo-96.webp" alt="" width={44} height={44} loading="lazy" /><span>{site.name}<small>KCN An Hiệp · Vĩnh Long</small></span></p>
+                <p className="fb"><img src="/logo-96.webp" alt="" width={44} height={44} loading="lazy" /><span>{site.name}<small>KCN An Hiệp, Vĩnh Long</small></span></p>
                 <p>Đồ bóng đá, giày, quần áo thể thao, phụ kiện. Chọn hàng trên web, nhắn shop qua Zalo hoặc Messenger.</p>
                 <a className="btn sm fzb" href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo {phone(site.zalo)}</a>
               </div>
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ul>
                   <li><Icon n="pin" /><span id="fad">{site.address}</span></li>
                   <li><Icon n="clock" /><span id="fhr">Mở cửa {HOURS.time}, {HOURS.days}</span></li>
-                  <li><Icon n="chat" /><span>Zalo <a id="fz" href={l.zalo} target="_blank" rel="noopener">{phone(site.zalo)}</a> · <a id="ff" href={l.page} target="_blank" rel="noopener">Facebook</a></span></li>
+                  <li><Icon n="chat" /><span>Zalo <a id="fz" href={l.zalo} target="_blank" rel="noopener">{phone(site.zalo)}</a>, <a id="ff" href={l.page} target="_blank" rel="noopener">Facebook</a></span></li>
                   {GOOGLE_REVIEW_URL && <li><Icon n="star" /><span><a id="fgr" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener">Đánh giá shop trên Google</a></span></li>}
                 </ul>
               </div>

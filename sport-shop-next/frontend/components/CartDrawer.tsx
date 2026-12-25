@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { HOURS, links, money, mText, OVER } from "@/lib/shop";
+import { HinhVe } from "./HinhVe";
 import { Icon } from "./Icons";
 import { shareLink } from "./Extras";
 import { useShop } from "./Providers";
@@ -115,7 +116,8 @@ export default function CartDrawer() {
           )}
           {items.map((i, k) => (
             <div className="ci" key={i.id}>
-              <div>
+              <div className="cth" aria-hidden="true">{i.img ? <img src={i.img} alt="" width={64} height={64} loading="lazy" decoding="async" /> : i.ve && <HinhVe {...i.ve} />}</div>
+              <div className="cin">
                 <b>{i.name}</b>
                 {i.lb && <span>{i.lb}</span>}
                 <span className="lp">{money(i.price)}</span>

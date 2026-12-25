@@ -12,6 +12,7 @@ NAMES = {"performance": "Hiệu năng", "accessibility": "Truy cập", "best-pra
 
 
 def chrome():
+    if os.environ.get("CHROME_PATH"): return os.environ["CHROME_PATH"]       # máy cài Chromium ở chỗ khác
     c = sorted(glob.glob(os.path.expanduser("~/AppData/Local/ms-playwright/chromium-*/chrome-win*/chrome.exe")) +
                glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")))
     if not c:

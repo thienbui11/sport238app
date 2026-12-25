@@ -239,7 +239,8 @@ export default function TeamOrder({ products }: { products: Product[] }) {
             {(print || logo) && (
               <div className="jpv" id="tm-xem">
                 <div className="jpa">
-                  <JerseyPreview body={body} trim={trim} name={shown?.name ?? ""} num={shown?.num ?? ""} font={font} ink={inkId} logo={logo ? logoPos : ""} side={side} />
+                  {/* đổi mặt trước/sau: áo xoay một vòng nửa */}
+                  <div className="lat" key={side}><JerseyPreview body={body} trim={trim} name={shown?.name ?? ""} num={shown?.num ?? ""} font={font} ink={inkId} logo={logo ? logoPos : ""} side={side} /></div>
                   <div className="seg" role="group" aria-label="Xem mặt áo">
                     <button type="button" id="tm-sau" aria-pressed={side === "sau"} onClick={() => setSide("sau")}>Mặt sau</button>
                     <button type="button" id="tm-truoc" aria-pressed={side === "truoc"} onClick={() => setSide("truoc")}>Mặt trước</button>

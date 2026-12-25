@@ -4,6 +4,7 @@
    - <CatIcon n="…" />: biểu tượng 9 danh mục.
    - <Art kind="…" c1 c2 />: hình minh họa sản phẩm khi CHƯA có ảnh thật (tô theo màu của sản phẩm nếu biết).
    Không dùng id trong SVG (nhiều thẻ cùng lúc trên trang sẽ trùng id). */
+import type { ArtKind } from "@/lib/art";
 import type { CatIconName } from "@/lib/shop";
 
 const UI = {
@@ -72,17 +73,21 @@ const lum = (hex: string) => {
   return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
 };
 /** Màu viền phụ (cổ áo, đế giày) khi sản phẩm chỉ có một màu: nền sáng thì viền tối, nền tối thì viền sáng */
-const pair = (c: string) => (lum(c) > 0.35 ? "#2b2b30" : "#f2f0ee");
-const DEF: Record<CatIconName, [string, string]> = {
-  trophy: ["#d9a72e", "#2b2b30"], boot: ["#2b2b30", "#a3122a"], sneaker: ["#f2f0ee", "#a3122a"],
-  jersey: ["#dcd7d8", "#a3122a"], tee: ["#dcd7d8", "#a3122a"], kids: ["#dcd7d8", "#a3122a"],
-  bag: ["#2b2b30", "#a3122a"], sock: ["#f2f0ee", "#a3122a"], shuttle: ["#f7f5f0", "#a3122a"],
+const pair = (c: string) => (lum(c) > 0.35 ? "#26272b" : "#f2f0ee");
+/** Màu mặc định [chính, phụ] khi không biết màu sản phẩm */
+const DEF: Partial<Record<ArtKind, [string, string]>> = {
+  trophy: ["#d9a72e", "#2b2b30"], medal: ["#d9a72e", "#c4283f"], pennant: ["#a3122a", "#f2c230"], boot: ["#33353a", "#c4283f"], sneaker: ["#ece9e4", "#a3122a"],
+  bag: ["#33353a", "#c4283f"], sack: ["#33353a", "#c4283f"], sock: ["#f7f6f3", "#a3122a"], shuttle: ["#fbfaf7", "#a3122a"], ball: ["#fbfaf7", "#26272b"],
+  glove: ["#c4283f", "#f6f5f2"], sleeve: ["#eceef1", "#8d8d92"], wristband: ["#c4283f", "#f6f5f2"], armband: ["#f6f5f2", "#c4283f"], spray: ["#1e6fc2", "#f6f5f2"],
+  laces: ["#fbfaf7", "#c4283f"], insole: ["#33353a", "#c4283f"], tape: ["#f3efe6", "#a3122a"], bib: ["#f07a1c", "#ffffff"], brief: ["#8d8d92", "#26272b"],
 };
+const CHUNG: [string, string] = ["#dcd7d8", "#a3122a"];
+/** Màu [chính, phụ] của hình minh họa */
+export const artPair = (kind: ArtKind, c1?: string, c2?: string): [string, string] => { const [d1, d2] = DEF[kind] ?? CHUNG; return [c1 ?? d1, c2 ?? (c1 ? pair(c1) : d2)]; };
 
-/** Hình minh họa theo danh mục, tô theo màu sản phẩm (c1 màu chính, c2 màu phụ). Chỉ là hình thay thế khi chưa có ảnh thật. */
-export function Art({ kind, c1, c2 }: { kind: CatIconName; c1?: string; c2?: string }) {
-  const [d1, d2] = DEF[kind];
-  const a = c1 ?? d1, b = c2 ?? (c1 ? pair(c1) : d2), light = lum(a) > 0.4;
-  const style = { "--a": a, "--b": b, "--n": light ? "#232326" : "#ffffff", "--l": light ? "rgba(0,0,0,.25)" : "rgba(255,255,255,.45)" } as React.CSSProperties;
-  return <svg className="art" viewBox="0 0 200 200" style={style} aria-hidden="true" focusable="false"><use href={`#art-${kind}`} /></svg>;
+/** Hình minh họa theo loại hàng, tô theo màu sản phẩm (c1 màu chính, c2 màu phụ). Chỉ là hình thay thế khi chưa có ảnh thật. */
+export function Art({ kind, c1, c2 }: { kind: ArtKind; c1?: string; c2?: string }) {
+  const [a, b] = artPair(kind, c1, c2);
+  const style = { "--a": a, "--b": b, "--hi": lum(a) > 0.2 ? 1 : 0.5 } as React.CSSProperties;
+  return <svg className="art" viewBox={kind === "treo" ? "0 0 240 300" : "0 0 200 200"} style={style} aria-hidden="true" focusable="false"><use href={`#art-${kind}`} /></svg>;
 }

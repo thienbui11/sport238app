@@ -3,11 +3,14 @@
    Câu trả lời nằm trên địa chỉ trang (?can=…&size=…): gửi link cho người khác, hoặc quay lại từ trang sản phẩm vẫn thấy kết quả. */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { answered, askText, clubsIn, countAt, describe, findItems, fromQuery, needOf, NEEDS, poolOf, sizeKind, sizesIn, stepsFor, toQuery, validBody, type Ans, type StepId } from "@/lib/chon-do";
-import { ICON_OF, PAGE, PRICE_RANGES, unpack, type Packed } from "@/lib/shop";
+import { artKind } from "@/lib/art";
+import { PAGE, PRICE_RANGES, unpack, type Packed } from "@/lib/shop";
 import { AskShop } from "./Extras";
-import { CatIcon, Icon } from "./Icons";
+import { Art, Icon } from "./Icons";
 import { Card } from "./Shop";
 
+/** Màu hình của từng lựa chọn */
+const VE: Record<string, string> = { "Quần áo CLB/Đội tuyển": "#c4283f", "Quần áo không logo": "#1e6fc2", "Quần áo trẻ em": "#f2c230", "Vớ/tất ống đồng": "#2e9d4b" };
 const count = (n: number) => (n ? `${n} mẫu còn hàng` : "Tạm hết hàng");
 
 export default function ChonDo({ data }: { data: Packed }) {
@@ -93,7 +96,7 @@ export default function ChonDo({ data }: { data: Packed }) {
                 const c = poolOf(products, { can: x.id, ai: "lon" }).length;
                 return (
                   <button key={x.id} type="button" className="cd-opt" data-can={x.id} aria-pressed={a.can === x.id} disabled={!c && !x.ao} onClick={() => answer({ can: x.id })}>
-                    <i><CatIcon n={ICON_OF[x.cat]} /></i><b>{x.label}</b><span>{x.sub}</span><em>{x.ao ? `${c} mẫu người lớn, có cả trẻ em` : count(c)}</em>
+                    <i><Art kind={artKind("", x.cat)} c1={VE[x.cat]} /></i><b>{x.label}</b><span>{x.sub}</span><em>{x.ao ? `${c} mẫu người lớn, có cả trẻ em` : count(c)}</em>
                   </button>
                 );
               })}
@@ -106,7 +109,7 @@ export default function ChonDo({ data }: { data: Packed }) {
                 const c = poolOf(products, { can: a.can, ai: v }).length;
                 return (
                   <button key={v} type="button" className="cd-opt" data-ai={v} aria-pressed={a.ai === v} disabled={!c} onClick={() => answer({ ai: v })}>
-                    <i><CatIcon n={v === "lon" ? "tee" : "kids"} /></i><b>{v === "lon" ? "Người lớn" : "Trẻ em"}</b><span>{count(c)}</span>
+                    <i><Art kind={v === "lon" ? "tee" : "kids"} c1={v === "lon" ? "#1e6fc2" : "#f2c230"} /></i><b>{v === "lon" ? "Người lớn" : "Trẻ em"}</b><span>{count(c)}</span>
                   </button>
                 );
               })}

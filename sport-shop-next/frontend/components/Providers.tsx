@@ -1,18 +1,19 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { veCua } from "@/lib/art";
 import { dropParam, itemLabel, money, OVER, packCart, PAGE, unpackCart, type Site } from "@/lib/shop";
 
 /** Giỏ lưu giống hệt bản HTML thuần: localStorage "cart5" = [{id, lb, qty}]. Tên, mã, giá, tồn lấy từ danh mục (VM). */
 type Saved = { id: string; lb: string; qty: number };
-/** img: ảnh của món (theo màu), dùng để gửi đơn kèm ảnh (N1) */
-type Info = { name: string; sku: string; price: number; stock: number; img?: string };
+/** img: ảnh của món (theo màu), dùng để gửi đơn kèm ảnh (N1) · ve: hình minh họa hiện trong giỏ khi chưa có ảnh */
+type Info = { name: string; sku: string; price: number; stock: number; img?: string; ve?: ReturnType<typeof veCua> };
 export type Item = Saved & Info;
 /** Màu, size khách đã chọn cho từng sản phẩm: dùng chung cho thẻ và trang chi tiết */
 export type Pick = { c: string; s: string | null };
 /** Bộ lọc danh sách sản phẩm: giữ lại khi sang trang chi tiết rồi quay về */
-/** size: chỉ SP còn size này · price: mã khoảng giá (PRICE_RANGES) · brand: hãng · fav: chỉ SP yêu thích */
-export type ListState = { cat: string; q: string; st: string; sort: string; limit: number; size: string; price: string; brand: string; fav: boolean };
+/** size: chỉ SP còn size này · price: mã khoảng giá (PRICE_RANGES) · brand: hãng · fav: chỉ SP yêu thích · mau: nhóm màu (lib/mau.ts) */
+export type ListState = { cat: string; q: string; st: string; sort: string; limit: number; size: string; price: string; brand: string; fav: boolean; mau: string };
 type Ctx = {
   site: Site; items: Item[]; count: number; total: number;
   add: (i: Info & { id: string; label: string }) => void; change: (id: string, d: number) => void; clear: () => void;
@@ -36,7 +37,7 @@ export const useShop = () => {
 };
 const KEY = "cart5", FAV = "yeuthich";
 
-type ApiCatalog = { products: { id: string; title: string; display_title?: string; variants: { id: string; sku?: string; option1?: string; option2?: string; price: number; inventory_quantity: number }[] }[]; images?: Record<string, string[]> };
+type ApiCatalog = { products: { id: string; title: string; display_title?: string; category?: string; variants: { id: string; sku?: string; option1?: string; option2?: string; price: number; inventory_quantity: number }[] }[]; images?: Record<string, string[]> };
 /** lb: nhãn size/màu (dùng khi nhận giỏ từ link) */
 const toVM = (d: ApiCatalog) => {
   const vm: Record<string, Info & { lb: string }> = {}, im = d.images ?? {};
@@ -44,7 +45,7 @@ const toVM = (d: ApiCatalog) => {
     const colors = [...new Set(p.variants.map((v) => v.option2 ?? ""))];
     for (const v of p.variants) {
       const img = (im[`${p.id}:${v.option2}`] ?? im[p.id] ?? [])[0];
-      vm[v.id] = { name: p.display_title || p.title, sku: v.sku || v.id, price: v.price, stock: Math.max(0, v.inventory_quantity), lb: itemLabel(v.option1 ?? "", v.option2 ?? "", colors), ...(img ? { img } : {}) };
+      vm[v.id] = { name: p.display_title || p.title, sku: v.sku || v.id, price: v.price, stock: Math.max(0, v.inventory_quantity), lb: itemLabel(v.option1 ?? "", v.option2 ?? "", colors), ...(img ? { img } : {}), ve: veCua(p.display_title || p.title, p.category ?? "", v.option2 ?? "") };
     }
   }
   return vm;
@@ -61,7 +62,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
   const [msg, setMsg] = useState("");
   const [on, setOn] = useState(false);
   const [picks, setPicks] = useState<Record<string, Pick>>({});
-  const [list, setListState] = useState<ListState>({ cat: "Tất cả", q: "", st: "", sort: "", limit: PAGE, size: "", price: "", brand: "", fav: false });
+  const [list, setListState] = useState<ListState>({ cat: "Tất cả", q: "", st: "", sort: "", limit: PAGE, size: "", price: "", brand: "", fav: false, mau: "" });
   const [favs, setFavs] = useState<string[]>([]);
   const [incoming, setIncoming] = useState<{ items: (Saved & { name: string })[]; missing: number } | null>(null);
   const ret = useRef<{ y: number; url: string } | null>(null);
@@ -126,7 +127,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
 
   // Không chặn khi vượt tồn kho: vẫn thêm, cảnh báo rõ. Chỉ chặn hàng đã hết hẳn (tồn 0).
   const add = (i: Info & { id: string; label: string }) => {
-    setVm((old) => ({ ...(old ?? {}), [i.id]: { ...(old?.[i.id] ?? {}), name: i.name, sku: i.sku, price: i.price, stock: i.stock, ...(i.img ? { img: i.img } : {}) } }));
+    setVm((old) => ({ ...(old ?? {}), [i.id]: { ...(old?.[i.id] ?? {}), name: i.name, sku: i.sku, price: i.price, stock: i.stock, ...(i.img ? { img: i.img } : {}), ...(i.ve ? { ve: i.ve } : {}) } }));
     if (i.stock <= 0) { toast("Sản phẩm này tạm hết hàng"); return; }
     const qty = (cart.find((x) => x.id === i.id)?.qty ?? 0) + 1;
     setCart((list) => (list.some((x) => x.id === i.id) ? list.map((x) => (x.id === i.id ? { ...x, qty: x.qty + 1 } : x)) : [...list, { id: i.id, lb: i.label, qty: 1 }]));

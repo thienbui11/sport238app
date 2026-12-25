@@ -3,8 +3,10 @@
    A4 hỏi shop (sao chép sẵn câu hỏi), B5 chia sẻ, A5 bản đồ tải khi bấm, B4 sản phẩm cùng loại + đã xem gần đây. */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { hexesIn, ICON_OF, mText } from "@/lib/shop";
-import { Art, Icon } from "./Icons";
+import { veCua } from "@/lib/art";
+import { mText } from "@/lib/shop";
+import { Icon } from "./Icons";
+import { HinhVe } from "./HinhVe";
 import { useShop } from "./Providers";
 
 /** Sao chép chữ: Clipboard API, không được thì dùng ô chữ tạm + lệnh copy cũ */
@@ -72,10 +74,9 @@ export function MapEmbed({ address }: { address: string }) {
 /** Thẻ nhỏ (sản phẩm cùng loại, đã xem gần đây) */
 export type Mini = { id: string; name: string; cat: string; price: string; color: string; img?: string };
 export function MiniCard({ m }: { m: Mini }) {
-  const hx = hexesIn(m.color).length ? hexesIn(m.color) : hexesIn(m.name);
   return (
     <Link className="mini" href={`/san-pham/${encodeURIComponent(m.id)}`} data-mini={m.id}>
-      <span className="mt">{m.img ? <img src={m.img} alt="" width={160} height={160} loading="lazy" decoding="async" /> : <span className="ph"><Art kind={ICON_OF[m.cat] ?? "bag"} c1={hx[0]} c2={hx[1]} /></span>}</span>
+      <span className="mt">{m.img ? <img src={m.img} alt="" width={160} height={160} loading="lazy" decoding="async" /> : <HinhVe {...veCua(m.name, m.cat, m.color)} />}</span>
       <span className="mn">{m.name}</span>
       <span className="mp">{m.price}</span>
     </Link>

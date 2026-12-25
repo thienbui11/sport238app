@@ -39,7 +39,9 @@ export const CLUBS: Club[] = [
 const norm = (s: string) => (s ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Có cụm w đứng riêng (không dính chữ/số khác) trong t */
-const hasWord = (t: string, w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(w)}(?![\\p{L}\\p{N}])`, "u").test(t);
+const nhoRe = new Map<string, RegExp>();
+const reCua = (w: string) => nhoRe.get(w) ?? nhoRe.set(w, new RegExp(`(?<![\\p{L}\\p{N}])${esc(w)}(?![\\p{L}\\p{N}])`, "u")).get(w)!;
+const hasWord = (t: string, w: string) => reCua(w).test(t);
 
 /** Các đội của một sản phẩm (theo tên) */
 export const clubsOf = (title: string, name: string) => {
@@ -50,14 +52,14 @@ export const clubsOf = (title: string, name: string) => {
 /** Tách tên đội trong câu tìm: trả về các đội nhắc tới và phần chữ còn lại (để tìm bình thường).
  *  Cụm dài xét trước ("inter milan" trước "milan"). */
 export function parseClubQuery(q: string): { clubs: Club[]; rest: string } {
+  if (!q.trim()) return { clubs: [], rest: "" };                 // chưa gõ gì: khỏi dò cả bảng tên đội (đỡ chậm lúc mở trang)
   let raw = norm(q), folded = fold(raw);
   const found = new Set<Club>();
   const all = CLUBS.flatMap((c) => c.alias.map((a) => ({ c, exact: a.startsWith("="), a: norm(a.replace(/^=/, "")) })))
     .sort((x, y) => y.a.length - x.a.length);
   for (const { c, exact, a } of all) {
     const target = exact ? raw : folded, key = exact ? a : fold(a);
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${esc(key)}(?![\\p{L}\\p{N}])`, "u");
-    const m = target.match(re);
+    const m = target.match(reCua(key));
     if (!m || m.index === undefined) continue;
     // cùng cụm có thể thuộc nhiều đội (vd "milan", "manchester"): ghi nhận mọi đội có cụm này rồi mới xóa khỏi câu
     for (const o of all) if ((o.exact ? o.a === key && exact : fold(o.a) === key && !o.exact)) found.add(o.c);

@@ -113,7 +113,8 @@ export async function getSite(): Promise<Site> {
 
 const uniq = <T,>(a: T[]) => a.filter((x, i) => a.indexOf(x) === i);
 const ADULT = ["S", "M", "L", "XL", "XXL", "XXXL", "XXXXL"];
-export const sizeKey = (s: string) => (isNaN(+s) ? 100 + ADULT.indexOf(s) : +s);
+/** Thứ tự size: số (trẻ em, giày) → S, M, L, XL (2XL = XXL, 3XL = XXXL…) */
+export const sizeKey = (s: string) => { const n = /^(\d)XL$/i.exec(s); return !isNaN(+s) ? +s : n ? 102 + +n[1] : 100 + ADULT.indexOf(s); };
 
 /** Dữ liệu công khai đúng như GET /api/products. Chỉ giữ các trường được phép (không bao giờ có giá nhập, giá vốn, giá buôn). */
 export async function getPublicCatalog(): Promise<ApiCatalog & { images: Record<string, string[]>; updated: string }> {
@@ -234,9 +235,13 @@ const HEX: Record<string, string> = {
 };
 const HEX_RE = new RegExp(String.raw`(?<![\p{L}\p{N}])(` + Object.keys(HEX).sort((a, b) => b.length - a.length).join("|") + String.raw`)(?![\p{L}\p{N}])`, "gu");
 /** Các mã màu nhận ra trong một chuỗi ("Trắng-Navy Sen" → trắng, navy, sen), theo thứ tự xuất hiện, không trùng */
+const nhoHex = new Map<string, string[]>();                      // cùng một tên màu được hỏi rất nhiều lần khi lọc: nhớ lại kết quả
 export function hexesIn(s: string): string[] {
+  const cu = nhoHex.get(s);
+  if (cu) return cu;
   const out: string[] = [];
   for (const m of (s ?? "").normalize("NFC").toLowerCase().matchAll(HEX_RE)) { const h = HEX[m[1]]; if (!out.includes(h)) out.push(h); }
+  nhoHex.set(s, out);
   return out;
 }
 /** Màu để tô hình minh họa: theo tên màu/loại đang chọn, nếu không có thì theo tên sản phẩm */

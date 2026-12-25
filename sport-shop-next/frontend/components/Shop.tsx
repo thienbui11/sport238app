@@ -1,17 +1,22 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type CSSProperties } from "react";
+import { artKind, veCua } from "@/lib/art";
+import { bayVaoGio, ghiCho, luotToi, nay } from "@/lib/chuyen-dong";
 import { clubsOf, parseClubQuery, suggestClubs } from "@/lib/clubs";
-import { artColors, CATEGORIES, scrollMode, PRICE_RANGES, sizeKey, colorStock, defaultColor, hexesIn, ICON_OF, imgsFor, links, money, optLabel, PAGE, stockStatus, unpack, type Packed, type Product } from "@/lib/shop";
+import { chonTren, demMau, mauKhop, NHOM_MAU } from "@/lib/mau";
+import { CATEGORIES, scrollMode, PRICE_RANGES, sizeKey, colorStock, defaultColor, hexesIn, imgsFor, links, money, optLabel, PAGE, unpack, type Packed, type Product } from "@/lib/shop";
 import { focusSearch, searchIntent } from "./Header";
-import { Art, CatIcon, Icon } from "./Icons";
+import { HinhVe } from "./HinhVe";
+import { Art, Icon } from "./Icons";
 import { useShop, type Pick } from "./Providers";
 
-/** Ô giữ chỗ khi CHƯA có ảnh thật: hình minh họa theo danh mục, tô theo màu đang chọn (nếu biết) */
+/** Ô giữ chỗ khi CHƯA có ảnh thật: hình minh họa theo loại hàng, tô theo màu đang chọn (nếu biết) */
 export function Placeholder({ p, color }: { p: Product; color: string }) {
-  const [c1, c2] = artColors(p, color);
-  return <div className="ph"><Art kind={ICON_OF[p.cat] ?? "bag"} c1={c1} c2={c2} /></div>;
+  return <HinhVe {...veCua(p.name, p.cat, color)} />;
 }
+/** Tên chung của ảnh trên thẻ và ảnh ở trang chi tiết, để ảnh phóng từ thẻ sang trang */
+export const tenHinh = (id: string) => `sp-${id.replace(/[^\w-]/g, "_")}`;
 /** Chấm màu cạnh tên màu (chỉ khi tên màu nhận ra được) */
 export const swatch = (c: string): CSSProperties | undefined => { const h = hexesIn(c)[0]; return h ? ({ "--sw": h } as CSSProperties) : undefined; };
 
@@ -26,28 +31,40 @@ export function FavButton({ id, name, className = "" }: { id: string; name: stri
   const { favs, toggleFav } = useShop();
   const on = favs.includes(id);
   return (
-    <button type="button" className={"fav " + className} data-fav={id} aria-pressed={on} aria-label={on ? `Bỏ ${name} khỏi Yêu thích` : `Lưu ${name} vào Yêu thích`} onClick={() => toggleFav(id, name)}>
+    <button type="button" className={"fav " + className} data-fav={id} aria-pressed={on} aria-label={on ? `Bỏ ${name} khỏi Yêu thích` : `Lưu ${name} vào Yêu thích`} onClick={(e) => { if (!on) nay(e.currentTarget.firstElementChild, 1.4); toggleFav(id, name); }}>
       <Icon n={on ? "heart-on" : "heart"} />
     </button>
   );
 }
 
-/** preset: size/màu chọn sẵn (trợ lý chọn đồ); khách bấm size khác thì theo lựa chọn của khách · note: một dòng ghi chú dưới tồn kho */
-export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: string }) {
+/** preset: size/màu chọn sẵn (trợ lý chọn đồ); khách bấm size khác thì theo lựa chọn của khách · note: một dòng ghi chú dưới tồn kho
+ *  loc: đang lọc theo màu/size ở trang chủ → thẻ tự hiện đúng màu, chọn sẵn đúng size (lib/mau.ts) */
+export function Card({ p, preset, note, loc }: { p: Product; preset?: Pick; note?: string; loc?: { mau: string; size: string } }) {
   const { add, toast, picks, setPick } = useShop();
   const remember = useRemember();
-  const pk = picks[p.id] ?? preset;
+  const own = picks[p.id], pk = loc ? chonTren(p, own, loc.mau, loc.size) : own ?? preset;
   const color = pk?.c ?? defaultColor(p), size = pk?.s ?? null;
   const [need, setNeed] = useState(false);
-  const [st, cls] = stockStatus(p);
+  const khung = useRef<HTMLElement>(null);
+  // Lọc màu: hàng màu của thẻ tự cuộn tới đúng màu đang chọn (chỉ cuộn trong thẻ, không cuộn trang)
+  useEffect(() => {
+    const b = loc && khung.current?.querySelector<HTMLElement>(".clb[aria-pressed=true]"), h = b?.parentElement;
+    if (b && h) h.scrollLeft = Math.max(0, b.offsetLeft - 2);
+  }, [loc, color]);
+  // Nhãn chỉ dành cho tin đáng chú ý: hai phần ba mẫu còn ≤ 5 cái nên "Sắp hết" ở mọi thẻ không nói lên điều gì (số tồn ghi ngay dưới)
+  const nhan = p.stock <= 0 ? ["Hết hàng", "out"] : p.stock === 1 ? ["Chỉ còn 1", "warn"] : null;
   const sizes = p.sizes.filter(Boolean);
   const hasSize = sizes.length > 0, multi = p.colors.length > 1, lbl = optLabel(p);
   const href = `/san-pham/${encodeURIComponent(p.id)}`;
   const ofColor = p.variants.filter((v) => v.color === color);
+  const con = (s: string) => ofColor.some((x) => x.size === s && x.stock > 0);
+  const het = sizes.filter((s) => !con(s));
   const chosen = hasSize ? (size ? ofColor.find((v) => v.size === size) : undefined) : ofColor[0];
   const tot = colorStock(p, color), out = chosen ? chosen.stock <= 0 : tot <= 0;
   const prices = (chosen ? [chosen] : ofColor).map((v) => v.price), lo = Math.min(...prices), hi = Math.max(...prices);
   const first = imgsFor(p, color)[0];
+  // Mở trang chi tiết: mang theo màu, size đang hiện trên thẻ (kể cả thứ được chọn sẵn) và nhớ chỗ đang xem
+  const mo = () => { if (pk && pk !== own) setPick(p.id, pk); remember(); };
   const pickColor = (c: string) => {
     setNeed(false);
     setPick(p.id, { c, s: size && p.variants.some((v) => v.color === c && v.size === size && v.stock > 0) ? size : null });
@@ -56,27 +73,30 @@ export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: st
     if (hasSize && !size) { setNeed(true); toast("Bạn chưa chọn size. Bấm vào một size ở trên thẻ."); return; }
     if (!chosen || chosen.stock <= 0) { toast(multi ? `${lbl} này tạm hết hàng, hãy chọn ${lbl.toLowerCase()} khác` : "Sản phẩm tạm hết hàng"); return; }
     const label = [chosen.size && `Size ${chosen.size}`, multi && `${lbl} ${chosen.color}`].filter(Boolean).join(" · ");
-    add({ id: chosen.id, name: p.name, label, sku: chosen.sku, price: chosen.price, stock: chosen.stock, img: imgsFor(p, chosen.color)[0] });
+    add({ id: chosen.id, name: p.name, label, sku: chosen.sku, price: chosen.price, stock: chosen.stock, img: imgsFor(p, chosen.color)[0], ve: veCua(p.name, p.cat, chosen.color) });
+    bayVaoGio(khung.current?.querySelector(".thumb"));
   };
   return (
-    <article className={"card" + (need ? " need" : "")} data-pid={p.id}>
+    <article className={"card" + (need ? " need" : "")} data-pid={p.id} ref={khung}>
       {/* ảnh là link trùng với tên SP: ẩn với trình đọc màn hình, không dừng phím Tab */}
-      <Link className="thumb" href={href} aria-hidden="true" tabIndex={-1} onClick={remember}>
-        {(cls || p.feat) && (
+      <Link className="thumb" href={href} aria-hidden="true" tabIndex={-1} onClick={mo}>
+        {(nhan || p.feat) && (
           <span className="badges">
-            {cls && <span className={`badge ${cls}`}>{st}</span>}
+            {nhan && <span className={`badge ${nhan[1]}`}>{nhan[0]}</span>}
             {p.feat && <span className="badge r">Nổi bật</span>}
           </span>
         )}
-        {first ? <img src={first} alt={p.name} loading="lazy" decoding="async" width={400} height={400} /> : <Placeholder p={p} color={color} />}
+        <ViewTransition name={tenHinh(p.id)} share="morph" default="none">
+          {first ? <img src={first} alt={p.name} loading="lazy" decoding="async" width={400} height={400} /> : <Placeholder p={p} color={color} />}
+        </ViewTransition>
+        {p.colors.length > 2 && <span className="badge nm-mau">{p.colors.length} {lbl.toLowerCase()}</span>}
       </Link>
       <FavButton id={p.id} name={p.name} />
       <div className="cinfo">
-        <small className={p.brand ? "hb" : undefined}><span className="mc">{p.cat}</span>{p.brand && <span className="mbr"><span className="sep"> · </span>{p.brand}</span>}</small>
-        <h3><Link href={href} className="nm" onClick={remember}>{p.name}</Link></h3>
+        <h3><Link href={href} className="nm" onClick={mo}>{p.name}</Link></h3>
+        <small className={p.brand ? "hb" : undefined}><span className="mc">{p.cat}</span>{p.brand && <span className="mbr"><span className="sep">, </span>{p.brand}</span>}</small>
         <div className="price">{(lo !== hi ? "Từ " : "") + money(lo)}</div>
-        {/* nhiều màu/loại: một hàng vuốt ngang, ghi số lượng để khách biết còn nữa */}
-        {p.colors.length > 2 && <small className="cln" aria-hidden="true">{p.colors.length} {lbl.toLowerCase()}, kéo ngang để xem</small>}
+        {/* nhiều màu/loại: một hàng vuốt ngang */}
         {multi && (
           <div className="cl" role="group" aria-label={`Chọn ${lbl.toLowerCase()}: ${p.name}`}>
             {p.colors.map((c) => (
@@ -87,12 +107,14 @@ export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: st
         {hasSize && (
           <div className="sz" role="group" aria-label={`Chọn size: ${p.name}`}>
             {sizes.map((s) => {
-              const v = ofColor.find((x) => x.size === s), ok = !!v && v.stock > 0;
+              const ok = con(s);
               return (
                 <button key={s} type="button" className={"szb" + (ok ? "" : " x")} data-sz={s} aria-pressed={size === s} disabled={!ok} title={ok ? undefined : "Hết hàng"}
                   aria-label={ok ? `Size ${s}` : `Size ${s}, hết hàng`} onClick={() => { setPick(p.id, { c: color, s }); setNeed(false); }}>{s}</button>
               );
             })}
+            {/* size hết hàng gom lại một dòng chữ, thẻ chỉ còn các size bấm được */}
+            {het.length > 0 && het.length < sizes.length && <span className="hetsz">Hết {het.join(", ")}</span>}
           </div>
         )}
         <div className={"stk" + (out ? " out" : "")}>
@@ -101,14 +123,19 @@ export function Card({ p, preset, note }: { p: Product; preset?: Pick; note?: st
             : tot > 0 ? <>Tồn kho{multi && ` ${lbl.toLowerCase()} này`}: <b>{tot}</b> sản phẩm</> : "Tạm hết hàng"}
         </div>
         {note && <p className="cnote">{note}</p>}
-        {p.stock <= 0 ? <Link className="btn ghost" href={href} onClick={remember} aria-label={`Xem chi tiết: ${p.name}`}>Xem chi tiết</Link>
-          : <button type="button" className="btn" data-quick="1" aria-label={`Thêm vào giỏ: ${p.name}`} onClick={addQuick}><Icon n="cart" />Thêm vào giỏ</button>}
+        {p.stock <= 0 ? <Link className="btn ghost" href={href} onClick={mo} aria-label={`Xem chi tiết: ${p.name}`}>Xem chi tiết</Link>
+          : <button type="button" className={"btn" + (hasSize && chosen && !out ? " du" : " cho")} data-quick="1" aria-label={`Thêm vào giỏ: ${p.name}`} onClick={addQuick}><Icon n="cart" />Thêm vào giỏ</button>}
       </div>
     </article>
   );
 }
 
 /** Danh mục + toàn bộ sản phẩm (lọc, tìm không cần dấu, xem thêm) + khối đồng phục đội */
+/** Màu hình trên kệ danh mục */
+const KE: Record<string, { c1?: string; c2?: string }> = {
+  "Quần áo CLB/Đội tuyển": { c1: "#c4283f", c2: "#f2c230" }, "Quần áo không logo": { c1: "#1e6fc2", c2: "#f5f5f3" }, "Quần áo trẻ em": { c1: "#f2c230", c2: "#1f2a5c" },
+  "Giày bóng đá": { c1: "#26272b", c2: "#e8455c" }, "Giày thể thao": { c1: "#ece9e4", c2: "#a3122a" }, "Vớ/tất ống đồng": { c1: "#2e9d4b", c2: "#f5f5f3" },
+};
 /** So tên theo bảng chữ cái tiếng Việt, số theo giá trị ("CV" cạnh "CV Glac") */
 const byName = new Intl.Collator("vi", { sensitivity: "base", numeric: true }).compare;
 
@@ -119,39 +146,45 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
   const l = links(site);
   const grid = useRef<HTMLDivElement>(null);
   const focusFrom = useRef(-1);
+  const cu = useRef<Map<string, DOMRect> | null>(null);
 
   const range = PRICE_RANGES.find((r) => r.id === S.price);
   // A6: lựa chọn lọc theo danh mục đang xem: size đang còn hàng, hãng (kèm số SP)
   const inCat = useMemo(() => products.filter((p) => S.cat === "Tất cả" || p.cat === S.cat), [products, S.cat]);
   const sizeOpts = useMemo(() => [...new Set(inCat.flatMap((p) => p.variants.filter((v) => v.size && v.stock > 0).map((v) => v.size)))].sort((a, b) => sizeKey(a) - sizeKey(b) || a.localeCompare(b)), [inCat]);
   const brandOpts = useMemo(() => Object.entries(inCat.reduce<Record<string, number>>((a, p) => { if (p.brand) a[p.brand] = (a[p.brand] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]), [inCat]);
-  const nFilter = [S.size, S.brand, S.fav].filter(Boolean).length;   // giá nằm ngoài "Lọc thêm" nên không đếm
+  const mauOpts = useMemo(() => demMau(inCat), [inCat]);
+  const nFilter = [S.size, S.brand, S.fav, S.st].filter(Boolean).length;   // giá, màu nằm ngoài "Lọc thêm" nên không đếm
   // M7: tên CLB/đội tuyển quen gọi ("mu", "man u", "barcelona"…) → đúng áo của đội đó; phần chữ còn lại tìm như thường
-  const clubIx = useMemo(() => new Map(products.map((p) => [p.id, clubsOf(p.title, p.name)])), [products]);
+  // (chỉ dò tên đội của từng món khi khách gõ tìm, để mở trang nhanh)
+  const doiCua = useMemo(() => { let m: Map<string, ReturnType<typeof clubsOf>> | null = null; return (id: string) => (m ??= new Map(products.map((p) => [p.id, clubsOf(p.title, p.name)]))).get(id)!; }, [products]);
   const found = useMemo(() => {
     const { clubs, rest } = parseClubQuery(S.q);
     const words = rest.split(/\s+/).filter(Boolean);
     return products
       .filter((p) => (S.cat === "Tất cả" || p.cat === S.cat) && (!S.st || (S.st === "in") === p.stock > 0) && words.every((w) => p.key.includes(w))
-        && (!clubs.length || clubIx.get(p.id)!.some((c) => clubs.includes(c)))
+        && (!clubs.length || doiCua(p.id).some((c) => clubs.includes(c)))
         && (!S.size || p.variants.some((v) => v.size === S.size && v.stock > 0))
         && (!range || p.variants.some((v) => v.price >= range.lo && v.price <= range.hi))
+        && (!S.mau || mauKhop(p, S.mau, S.size) !== null)
         && (!S.brand || p.brand === S.brand) && (!S.fav || favs.includes(p.id)))
       .sort((a, b) => (S.sort === "asc" ? a.min - b.min : S.sort === "desc" ? b.min - a.min : Number(b.feat) - Number(a.feat) || byName(a.name, b.name)))
       // hàng hết luôn xếp sau hàng còn (chủ shop yêu cầu 25/11); trong mỗi nhóm: theo giá nếu khách chọn, mặc định nổi bật trước rồi tên A–Z
       .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-  }, [products, clubIx, S.cat, S.q, S.st, S.sort, S.size, S.brand, S.fav, range, favs]);
+  }, [products, doiCua, S.cat, S.q, S.st, S.sort, S.size, S.brand, S.fav, S.mau, range, favs]);
+  // Lọc, sắp xếp: thẻ trượt từ chỗ cũ sang chỗ mới (gõ tìm thì không, để chữ hiện kịp tay gõ)
+  useLayoutEffect(() => { luotToi(grid.current, cu.current); cu.current = null; }, [found]);
   // Gợi ý đội khi đang gõ (chỉ đội đang có hàng trên web); câu tìm đã là tên đội thì thôi gợi ý
   const sugg = useMemo(() => {
     const q = S.q.trim(), pq = parseClubQuery(q);
     if (q.length < 2 || (pq.clubs.length && !pq.rest)) return [];
-    return suggestClubs(q).map((c) => [c, products.filter((p) => clubIx.get(p.id)!.includes(c)).length] as const).filter(([, n]) => n > 0).slice(0, 6);
-  }, [S.q, products, clubIx]);
+    return suggestClubs(q).map((c) => [c, products.filter((p) => doiCua(p.id).includes(c)).length] as const).filter(([, n]) => n > 0).slice(0, 6);
+  }, [S.q, products, doiCua]);
   const shown = found.slice(0, S.limit), rest = found.length - shown.length, q = S.q.trim();
   const perCat = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.name, products.filter((p) => p.cat === c.name).length])), [products]);
 
-  // Quay lại từ trang chi tiết: về đúng chỗ đang xem
-  useEffect(() => {
+  // Quay lại từ trang chi tiết: về đúng chỗ đang xem (trước khi vẽ nên không thấy trang nháy)
+  useLayoutEffect(() => {
     const r = ret.current;
     ret.current = null;
     if (!r || r.url !== location.pathname + location.hash) return;
@@ -174,25 +207,42 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
     focusFrom.current = -1;
   }, [S.limit]);
 
-  const set = (patch: Partial<typeof S>) => setList((s) => ({ ...s, ...patch, limit: PAGE }));
-  const goCat = (c: string) => { set({ cat: c }); document.getElementById("san-pham")?.scrollIntoView({ behavior: scrollMode() }); };
+  const set = (patch: Partial<typeof S>) => { if (!("q" in patch)) cu.current = ghiCho(grid.current); setList((s) => ({ ...s, ...patch, limit: PAGE })); };
+  // Đổi danh mục: bỏ các bộ lọc không còn món nào ở danh mục mới (đỡ rơi vào danh sách trống)
+  const doiDM = (c: string) => {
+    const ps = products.filter((p) => c === "Tất cả" || p.cat === c);
+    set({
+      cat: c, ...(S.mau && !ps.some((p) => mauKhop(p, S.mau) !== null) ? { mau: "" } : {}), ...(S.brand && !ps.some((p) => p.brand === S.brand) ? { brand: "" } : {}),
+      ...(S.size && !ps.some((p) => p.variants.some((v) => v.size === S.size && v.stock > 0)) ? { size: "" } : {}),
+    });
+  };
+  const goCat = (c: string) => { doiDM(c); document.getElementById("san-pham")?.scrollIntoView({ behavior: scrollMode() }); };
+  // Các mục đang lọc, bấm để bỏ từng mục
+  const dang: [string, string, Partial<typeof S>][] = [];
+  if (q) dang.push(["q", `“${q}”`, { q: "" }]);
+  if (S.mau) dang.push(["mau", `Màu ${NHOM_MAU.find((x) => x.id === S.mau)?.label.toLowerCase()}`, { mau: "" }]);
+  if (S.size) dang.push(["size", `Size ${S.size}`, { size: "" }]);
+  if (range) dang.push(["price", range.label, { price: "" }]);
+  if (S.brand) dang.push(["brand", S.brand, { brand: "" }]);
+  if (S.st) dang.push(["st", S.st === "in" ? "Còn hàng" : "Hết hàng", { st: "" }]);
+  if (S.fav) dang.push(["fav", "Yêu thích", { fav: false }]);
+  const boLoc = (patch: Partial<typeof S>) => { set(patch); document.getElementById("cnt")?.focus({ preventScroll: true }); };
+  const loc = useMemo(() => (S.mau || S.size ? { mau: S.mau, size: S.size } : undefined), [S.mau, S.size]);
 
   return (
     <>
       <section id="danh-muc" className="sec wrap" aria-labelledby="dm-h">
-        <div className="sh"><div><h2 id="dm-h">Danh mục</h2><p className="sub">Chọn nhanh loại hàng bạn cần.</p></div></div>
+        <div className="sh"><div><h2 id="dm-h">Danh mục</h2></div></div>
         <div className="cats">
           {CATEGORIES.map((c) => (
             <button key={c.name} type="button" className="cat" data-go={c.name} onClick={() => goCat(c.name)}>
-              <i><CatIcon n={c.icon} /></i><b>{c.name}</b><span>{perCat[c.name] ? `${perCat[c.name]} sản phẩm` : "Đang cập nhật"}</span>
+              <i><Art kind={artKind("", c.name)} {...KE[c.name]} /></i><b>{c.name}</b><span>{perCat[c.name] ? `${perCat[c.name]} sản phẩm` : "Đang cập nhật"}</span>
             </button>
           ))}
         </div>
         {/* C3: trợ lý chọn đồ */}
         <Link className="cd-cta" href="/chon-do/" id="go-chon-do">
-          <span className="pi"><Icon n="help" /></span>
-          <span className="tx"><b>Chưa biết chọn gì?</b><small>Trả lời vài câu, web gợi ý mẫu còn hàng đúng size, đúng tầm giá.</small></span>
-          <span className="go">Nhờ trợ lý chọn<Icon n="arrow" /></span>
+          <b>Chưa biết chọn gì?</b><span className="go">Trả lời vài câu, web tìm mẫu đúng size<Icon n="arrow" /></span>
         </Link>
       </section>
 
@@ -203,9 +253,6 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
           {/* Lọc giá luôn hiện (chủ shop yêu cầu 24/11): không cần mở "Lọc thêm" */}
           <select className="sel gia" id="fgia" aria-label="Lọc theo giá" value={S.price} onChange={(e) => set({ price: e.target.value })}>
             <option value="">Mọi mức giá</option>{PRICE_RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
-          </select>
-          <select className="sel" id="st" aria-label="Tình trạng" value={S.st} onChange={(e) => set({ st: e.target.value })}>
-            <option value="">Mọi tình trạng</option><option value="in">Còn hàng</option><option value="out">Hết hàng</option>
           </select>
           <select className="sel" id="so" aria-label="Sắp xếp" value={S.sort} onChange={(e) => set({ sort: e.target.value })}>
             <option value="">Sắp xếp</option><option value="asc">Giá thấp → cao</option><option value="desc">Giá cao → thấp</option>
@@ -221,7 +268,19 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
           <button type="button" className="fbtn" id="flt" aria-expanded={fopen} aria-controls="fpanel" onClick={() => setFopen(!fopen)}>
             <Icon n="filter" />Lọc thêm{nFilter > 0 && <b className="cnt">{nFilter}</b>}
           </button>
+          {/* Lọc theo màu: chấm màu có trong danh mục đang xem, chỉ tính màu còn hàng */}
+          {mauOpts.length > 1 && (
+            <div className="maus" id="maus" role="group" aria-label="Lọc theo màu còn hàng">
+              {mauOpts.map((x) => (
+                <button key={x.id} type="button" className="mau" data-mau={x.id} style={{ "--sw": x.hex } as CSSProperties} aria-pressed={S.mau === x.id} title={x.label}
+                  aria-label={`Màu ${x.label.toLowerCase()}, ${x.n} sản phẩm`} onClick={() => set({ mau: S.mau === x.id ? "" : x.id })} />
+              ))}
+            </div>
+          )}
           <div className="fpanel" id="fpanel" data-open={fopen}>
+            <select className="sel" id="st" aria-label="Tình trạng" value={S.st} onChange={(e) => set({ st: e.target.value })}>
+              <option value="">Mọi tình trạng</option><option value="in">Còn hàng</option><option value="out">Hết hàng</option>
+            </select>
             <select className="sel" id="fsz" aria-label="Lọc theo size còn hàng" value={S.size} onChange={(e) => set({ size: e.target.value })}>
               <option value="">Mọi size</option>{sizeOpts.map((s) => <option key={s} value={s}>Size {s} còn hàng</option>)}
             </select>
@@ -229,17 +288,22 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
               <option value="">Mọi hãng</option>{brandOpts.map(([b, n]) => <option key={b} value={b}>{b} ({n})</option>)}
             </select>
             <button type="button" className="chip" id="ffav" aria-pressed={S.fav} onClick={() => set({ fav: !S.fav })}><Icon n={S.fav ? "heart-on" : "heart"} />Yêu thích ({favs.length})</button>
-            {(nFilter > 0 || S.price) && <button type="button" className="clr" id="fclear" onClick={() => set({ size: "", price: "", brand: "", fav: false })}>Xóa lọc</button>}
           </div>
         </div>
         <div className="chips" role="group" aria-label="Lọc theo danh mục">
           {["Tất cả", ...CATEGORIES.map((c) => c.name)].map((c) => (
-            <button key={c} type="button" className="chip" data-c={c} aria-pressed={c === S.cat} onClick={() => set({ cat: c })}>{c}</button>
+            <button key={c} type="button" className="chip" data-c={c} aria-pressed={c === S.cat} onClick={() => doiDM(c)}>{c}</button>
           ))}
         </div>
-        <p className="count" id="cnt" aria-live="polite">{rest > 0 && `Đang xem ${shown.length}/`}{found.length} sản phẩm{S.cat !== "Tất cả" && ` trong “${S.cat}”`}{q && ` cho “${q}”`}{S.size && `, còn size ${S.size}`}{range && `, giá ${range.label.toLowerCase()}`}{S.brand && `, hãng ${S.brand}`}{S.fav && ", trong Yêu thích"}</p>
+        {dang.length > 0 && (
+          <div className="dang" id="dang" role="group" aria-label="Đang lọc, bấm để bỏ từng mục">
+            {dang.map(([k, t, bo]) => <button key={k} type="button" className="chip bo" data-bo={k} aria-label={`Bỏ lọc: ${t}`} onClick={() => boLoc(bo)}>{t}<Icon n="close" /></button>)}
+            {(nFilter > 0 || S.price || S.mau) && <button type="button" className="clr" id="fclear" onClick={() => boLoc({ size: "", price: "", brand: "", fav: false, st: "", mau: "" })}>Xóa lọc</button>}
+          </div>
+        )}
+        <p className="count" id="cnt" aria-live="polite" tabIndex={-1}>{rest > 0 && `Đang xem ${shown.length}/`}{found.length} sản phẩm{S.cat !== "Tất cả" && ` trong “${S.cat}”`}{q && ` cho “${q}”`}{S.mau && `, màu ${NHOM_MAU.find((x) => x.id === S.mau)?.label.toLowerCase()}`}{S.size && `, còn size ${S.size}`}{range && `, giá ${range.label.toLowerCase()}`}{S.brand && `, hãng ${S.brand}`}{S.fav && ", trong Yêu thích"}</p>
         <div className="grid" id="grid" ref={grid}>
-          {shown.length ? shown.map((p) => <Card key={p.id} p={p} />) : <p className="empty">{S.fav && !favs.length ? "Bạn chưa lưu sản phẩm nào vào Yêu thích. Bấm hình trái tim trên sản phẩm để lưu." : sugg.length ? <>Chưa thấy sản phẩm cho “{q}”. Bấm một gợi ý đội bóng ở trên nhé.</> : <>Không tìm thấy sản phẩm phù hợp{q && ` với “${q}”`}. Thử bỏ bớt bộ lọc, hoặc nhắn shop để hỏi nhé.</>}</p>}
+          {shown.length ? shown.map((p) => <Card key={p.id} p={p} loc={loc} />) : <p className="empty">{S.fav && !favs.length ? "Bạn chưa lưu sản phẩm nào vào Yêu thích. Bấm hình trái tim trên sản phẩm để lưu." : sugg.length ? <>Chưa thấy sản phẩm cho “{q}”. Bấm một gợi ý đội bóng ở trên nhé.</> : <>Không tìm thấy sản phẩm phù hợp{q && ` với “${q}”`}. Thử bỏ bớt bộ lọc, hoặc nhắn shop để hỏi nhé.</>}</p>}
         </div>
         <div className="more" id="more" hidden={rest <= 0}>
           <button type="button" className="btn ghost" id="moreb" onClick={() => { focusFrom.current = shown.length; setList((s) => ({ ...s, limit: s.limit + PAGE })); }}>
@@ -258,7 +322,8 @@ export default function Storefront({ data, updated }: { data: Packed; updated: s
               <a className="btn ghost light" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo tư vấn</a>
             </div>
           </div>
-          <div className="kit" aria-hidden="true"><Art kind="tee" c1="#c4283f" c2="#f2f0ee" /><Art kind="tee" c1="#f5f5f3" c2="#a3122a" /></div>
+          {/* Đội hình: áo tản ra thành hàng khi cuộn tới */}
+          <div className="kit" aria-hidden="true">{["#f2c230", "#f5f5f3", "#f5f5f3", "#f5f5f3", "#f5f5f3"].map((c, k) => <Art key={k} kind="jersey" c1={c} c2={k ? "#1f2a5c" : "#26272b"} />)}</div>
         </div>
       </section>
     </>
