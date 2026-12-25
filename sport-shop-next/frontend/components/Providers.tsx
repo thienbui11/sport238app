@@ -167,7 +167,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
     toast(mode === "replace" ? "Đã thay bằng giỏ hàng được chia sẻ" : "Đã gộp giỏ hàng được chia sẻ vào giỏ của bạn");
   };
   // Không ghi "dau" thì hiểu là khách bấm trong cùng lần lọc với lựa chọn trước (ví dụ đổi size ở trang chi tiết)
-  const setPick = useCallback((id: string, p: Pick) => setPicks((o) => ({ ...o, [id]: { ...p, dau: p.dau ?? o[id]?.dau ?? dauLoc("", "") } })), []);
+  const setPick = useCallback((id: string, p: Pick) => setPicks((o) => ({ ...o, [id]: { ...p, dau: p.dau ?? o[id]?.dau ?? dauLoc() } })), []);
   const setList = useCallback((f: (s: ListState) => ListState) => setListState(f), []);
   const toggleFav = (id: string, name: string) => {
     const has = favs.includes(id), next = has ? favs.filter((x) => x !== id) : [id, ...favs];

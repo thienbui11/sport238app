@@ -3,7 +3,7 @@
    Giá in tên + số do chủ shop xác nhận (24/11/2026): từ 5 bộ 15.000đ/bộ, từ 10 bộ 10.000đ/bộ; dưới 5 bộ shop báo giá.
    Logo đội: shop báo giá. Không thanh toán online. */
 import { useEffect, useMemo, useState } from "react";
-import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, toLink, type Product } from "@/lib/shop";
+import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, sameSize, sizeChung, sizeKey, toLink, type Product } from "@/lib/shop";
 import { Gia } from "./Gia";
 import JerseyPreview, { bestInk, contrast, FONTS, INK, LOGO, type FontId, type InkId, type LogoId } from "./JerseyPreview";
 import { copyText, shareLink } from "./Extras";
@@ -18,8 +18,6 @@ const cleanName = (s: unknown) => String(s ?? "").toUpperCase().slice(0, MAX_NAM
 const cleanNum = (s: unknown) => String(s ?? "").replace(/\D/g, "").slice(0, 2);
 const cleanText = (s: unknown) => String(s ?? "").slice(0, 200);
 const SIZE_THAT = /^(\d{1,2}|XS|S|M|L|XL|XXL|XXXL|[2-6]XL)$/;
-const THU_TU = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL", "5XL", "6XL"];
-const hang = (z: string) => (/^\d+$/.test(z) ? +z : 100 + (z === "XXXL" ? THU_TU.indexOf("3XL") : THU_TU.indexOf(z)));
 
 /** Giá in tên + số mỗi bộ theo tổng số bộ; null = shop báo giá */
 export function printPrice(sets: number): number | null {
@@ -99,12 +97,12 @@ export default function TeamOrder({ products }: { products: Product[] }) {
   // T3: mỗi mẫu + màu trong nhóm: còn đủ hàng cho số lượng đội cần không, thiếu size nào
   const pool = products.filter((x) => (nhom === "nho") === (x.cat === "Quần áo trẻ em"));
   // chỉ size thật (Sapo có vài "size" nhập lộn như "S-Hồng"), xếp S → M → L → XL → XXL → 3XL…; trẻ em: số tăng dần
-  const canSizes = [...new Set(pool.flatMap((x) => x.sizes.filter((z) => SIZE_THAT.test(z))))].sort((a, b) => hang(a) - hang(b));
+  const canSizes = [...new Set(pool.flatMap((x) => x.sizes.filter((z) => SIZE_THAT.test(z)).map(sizeChung)))].sort((a, b) => sizeKey(a) - sizeKey(b));
   const canTong = canSizes.reduce((a, z) => a + (can[z] || 0), 0);
   const ketQua = useMemo(() => {
     if (!canTong) return [];
     return pool.flatMap((x) => x.colors.map((c) => {
-      const thieu = canSizes.filter((z) => can[z]).map((z) => [z, Math.max(0, (can[z] || 0) - (x.variants.find((v) => v.color === c && v.size === z)?.stock ?? 0))] as const).filter(([, k]) => k > 0);
+      const thieu = canSizes.filter((z) => can[z]).map((z) => [z, Math.max(0, (can[z] || 0) - x.variants.filter((v) => v.color === c && sameSize(v.size, z)).reduce((a, v) => a + v.stock, 0))] as const).filter(([, k]) => k > 0);
       const gia = Math.min(...x.variants.filter((v) => v.color === c).map((v) => v.price));
       return { x, c, thieu, tong: thieu.reduce((a, [, k]) => a + k, 0), gia };
     })).filter((r) => r.tong < canTong).sort((a, b) => a.tong - b.tong || a.gia - b.gia || a.x.name.localeCompare(b.x.name, "vi")).slice(0, 12);
@@ -112,7 +110,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
   }, [can, nhom, products]);
   const chonMau = (x: Product, c: string) => {
     setPid(x.id); setColor(c); setMsg(null);
-    setQty(Object.fromEntries(Object.entries(can).filter(([z, k]) => k > 0 && x.sizes.includes(z))));
+    setQty(Object.fromEntries(Object.entries(can).flatMap(([z, k]) => { const s = x.sizes.find((y) => sameSize(y, z)); return k > 0 && s ? [[s, k]] : []; })));
     setTimeout(() => document.getElementById("tm-b2")?.scrollIntoView({ block: "start" }), 50);
   };
 

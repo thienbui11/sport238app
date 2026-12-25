@@ -2,7 +2,7 @@
    Chỉ tra dữ liệu có sẵn (danh mục, tồn kho, bảng size của hãng); không đoán, không dùng AI.
    Không hỏi "đá sân gì": tên giày trong Sapo không ghi loại sân. */
 import { clubsOf, CLUBS, type Club } from "./clubs";
-import { fold, PRICE_RANGES, sizeKey, type Product } from "./shop";
+import { fold, PRICE_RANGES, sameSize, sizeKey, trongGia, type Product } from "./shop";
 import { advise, brandFor } from "./sizes";
 
 export type NeedId = "ao-clb" | "ao-tron" | "giay-da" | "giay-tt" | "vo" | "phu-kien" | "cau-long" | "cup";
@@ -65,12 +65,6 @@ export function sizesIn(ps: Product[], a: Ans): [string, number][] {
   for (const p of poolOf(ps, a)) for (const s of new Set(p.variants.filter((v) => v.stock > 0 && SIZE_RE[k].test(v.size)).map((v) => v.size))) n.set(s, (n.get(s) ?? 0) + 1);
   return [...n].sort((x, y) => rank(x[0]) - rank(y[0]));
 }
-/** "XXL" = "2XL", "XXXL" = "3XL" (bảng size hãng và Sapo ghi khác nhau) */
-const canon = (s: string) => { const t = s.trim().toUpperCase(); return t === "2XL" ? "XXL" : t === "3XL" ? "XXXL" : t; };
-export const sameSize = (x: string, y: string) => canon(x) === canon(y);
-
-const inRange = (gia: string | undefined, price: number) => { const r = PRICE_RANGES.find((x) => x.id === gia); return !r || (price >= r.lo && price <= r.hi); };
-
 export type Hit = { p: Product; size?: string; color?: string; note?: string };
 /** Size gợi ý cho một sản phẩm theo bảng size của hãng; undefined = hãng chưa có bảng / số đo ngoài bảng */
 function advisedSizes(p: Product, a: Ans): string[] | undefined {
@@ -87,7 +81,7 @@ export function findItems(ps: Product[], a: Ans): { hits: Hit[]; noChart: Produc
   const byChart = !a.size && !!(a.cao && a.nang);
   const hits: Hit[] = [], noChart: Product[] = [];
   for (const p of poolOf(ps, a)) {
-    const ok = (size?: string) => p.variants.filter((v) => v.stock > 0 && inRange(a.gia, v.price) && (!size || sameSize(v.size, size)));
+    const ok = (size?: string) => p.variants.filter((v) => v.stock > 0 && trongGia(a.gia, v.price) && (!size || sameSize(v.size, size)));
     if (!ok().length) continue;
     let want: string[] | undefined = a.size ? [a.size] : undefined;
     if (byChart) { want = advisedSizes(p, a); if (!want) { noChart.push(p); continue; } }

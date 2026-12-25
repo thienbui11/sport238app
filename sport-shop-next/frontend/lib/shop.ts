@@ -114,6 +114,11 @@ export async function getSite(): Promise<Site> {
 const uniq = <T,>(a: T[]) => a.filter((x, i) => a.indexOf(x) === i);
 const ADULT = ["S", "M", "L", "XL", "XXL", "XXXL", "XXXXL"];
 /** Thứ tự size: số (trẻ em, giày) → S, M, L, XL (2XL = XXL, 3XL = XXXL…) */
+/** Cùng một size mà Sapo ghi hai kiểu: "2XL" = "XXL", "XXXL" = "3XL", "XXXXL" = "4XL" */
+export const sizeChung = (s: string) => { const t = s.trim().toUpperCase(); return ({ "2XL": "XXL", XXXL: "3XL", XXXXL: "4XL" } as Record<string, string>)[t] ?? (/^[\dXSML]+$/.test(t) ? t : s.trim()); };
+export const sameSize = (x: string, y: string) => sizeChung(x) === sizeChung(y);
+/** Giá có nằm trong khoảng đang lọc không (không lọc thì luôn đúng) */
+export const trongGia = (gia: string | undefined, price: number) => { const r = PRICE_RANGES.find((x) => x.id === gia); return !r || (price >= r.lo && price <= r.hi); };
 export const sizeKey = (s: string) => { const n = /^(\d)XL$/i.exec(s); return !isNaN(+s) ? +s : n ? 102 + +n[1] : 100 + ADULT.indexOf(s); };
 
 /** Dữ liệu công khai đúng như GET /api/products. Chỉ giữ các trường được phép (không bao giờ có giá nhập, giá vốn, giá buôn). */
@@ -130,11 +135,15 @@ export async function getPublicCatalog(): Promise<ApiCatalog & { images: Record<
 }
 
 type Base = Pick<Product, "id" | "name" | "title" | "cat" | "brand" | "desc" | "feat" | "variants" | "images">;
+/** Chuỗi để tìm: không dấu, chỉ còn chữ và số, cách nhau một dấu cách */
+export const chuTim = (s: string) => fold(s).replace(/[^a-z0-9]+/g, " ").trim();
+/** Cách gọi khác của khách ("đồ đá banh", "áo bóng đá"), để tìm ra đúng danh mục */
+const GOI_KHAC: Record<string, string> = { "Quần áo CLB/Đội tuyển": "đồ bóng đá đá banh", "Quần áo không logo": "đồ bóng đá đá banh", "Quần áo trẻ em": "đồ bóng đá đá banh", "Giày bóng đá": "đồ đá banh" };
 /** Tính các trường suy ra (màu, size, giá thấp/cao, tồn, chuỗi tìm kiếm) – dùng chung cho máy chủ và trình duyệt */
 function build(b: Base): Product {
   const prices = b.variants.map((v) => v.price), colors = uniq(b.variants.map((v) => v.color));
   return {
-    ...b, key: fold([b.name, b.title, b.brand, b.cat, b.id, ...b.variants.map((v) => v.sku), ...colors].join(" ")),
+    ...b, key: chuTim([b.name, b.title, b.brand, b.cat, GOI_KHAC[b.cat] ?? "", b.id, ...b.variants.map((v) => v.sku), ...colors].join(" ")),
     colors, sizes: uniq(b.variants.map((v) => v.size)).sort((a, c) => sizeKey(a) - sizeKey(c)),
     min: Math.min(...prices), max: Math.max(...prices), stock: b.variants.reduce((a, v) => a + v.stock, 0),
   };
@@ -178,12 +187,16 @@ export const phone = (z: string) => z.replace(/^(\d{4})(\d{3})(\d{3,4})$/, "$1 $
 export const scrollMode = (): ScrollBehavior => (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 export const imgsFor = (p: Product, color: string) => p.images[`${p.id}:${color}`] ?? p.images[p.id] ?? [];
 export const priceText = (p: Product) => (p.min !== p.max ? "Từ " : "") + money(p.min);
-/** Giá của một màu/loại khi chưa chọn size (mẫu mỗi màu một giá thì không ghi "Từ" theo màu khác); ưu tiên size còn hàng */
-export const priceOfColor = (p: Product, color: string) => {
-  const all = p.variants.filter((v) => v.color === color), con = all.filter((v) => v.stock > 0), g = (con.length ? con : all).map((v) => v.price);
-  if (!g.length) return priceText(p);
-  const lo = Math.min(...g);
-  return (lo !== Math.max(...g) ? "Từ " : "") + money(lo);
+/** Giá của một màu/loại khi chưa chọn size (mẫu mỗi màu một giá thì không ghi "Từ" theo màu khác); ưu tiên size còn hàng.
+ *  gia: đang lọc theo khoảng giá thì chỉ nói giá của các size nằm trong khoảng đó */
+export const giaMau = (p: Product, color: string, gia = "") => {
+  const all = p.variants.filter((v) => v.color === color), con = all.filter((v) => v.stock > 0), co = con.length ? con : all, hop = co.filter((v) => trongGia(gia, v.price));
+  const g = (hop.length ? hop : co).map((v) => v.price);
+  return g.length ? { lo: Math.min(...g), hi: Math.max(...g) } : { lo: p.min, hi: p.max };
+};
+export const priceOfColor = (p: Product, color: string, gia = "") => {
+  const { lo, hi } = giaMau(p, color, gia);
+  return (lo !== hi ? "Từ " : "") + money(lo);
 };
 export const stockStatus = (p: Product): [string, string] => (p.stock <= 0 ? ["Hết hàng", "out"] : p.stock <= 5 ? ["Sắp hết", "warn"] : ["Còn hàng", ""]);
 export function sizeGroup(cat: string, s: string): string {
@@ -251,6 +264,8 @@ export function hexesIn(s: string): string[] {
   nhoHex.set(s, out);
   return out;
 }
+/** Tên màu khách hay gõ (dùng để hiểu câu tìm "áo đỏ"): chính là các tên màu ở bảng trên, dài trước */
+export const TEN_MAU = Object.entries(HEX).sort((a, b) => b[0].length - a[0].length);
 /** Màu để tô hình minh họa: theo tên màu/loại đang chọn, nếu không có thì theo tên sản phẩm */
 export const artColors = (p: Product, color: string): string[] => {
   const a = hexesIn(color);

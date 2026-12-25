@@ -91,8 +91,8 @@ def gia_treo(b):
     pg.context.close()
     for w, h in ((1366, 650), (1366, 768), (844, 390), (390, 844), (360, 640), (320, 568)):
         pg = b.new_context(viewport={"width": w, "height": h}).new_page(); pg.goto(B + "/"); pg.wait_for_selector(".gt-ao"); pg.wait_for_timeout(300)
-        g, d = pg.evaluate("[document.querySelector('.gt-gia').getBoundingClientRect().bottom, Math.min(innerHeight, ...[...document.querySelectorAll('.bbar')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))]")
-        ok(g <= d, f"màn hình {w}×{h}: thấy được giá áo ngay khi vào trang (giá tới {g:.0f}/{d:.0f} px)"); pg.context.close()
+        g, d = pg.evaluate("[document.querySelector('.gt-sz').getBoundingClientRect().bottom, Math.min(innerHeight, ...[...document.querySelectorAll('.bbar')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))]")
+        ok(g <= d, f"màn hình {w}×{h}: thấy đủ mác áo (giá và size còn) ngay khi vào trang (mác tới {g:.0f}/{d:.0f} px)"); pg.context.close()
 
 
 def gio(b):

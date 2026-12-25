@@ -1,6 +1,6 @@
 /* Chọn hình minh họa cho sản phẩm CHƯA có ảnh thật: theo danh mục, riêng phụ kiện, cờ cúp và cầu lông theo tên
    (bóng ra quả bóng, băng đội trưởng ra băng tay…). Không nhận ra thì vẽ hộp trơn. */
-import { hexesIn, type CatIconName } from "./shop";
+import { hexesIn, NEED_SIZE, type CatIconName } from "./shop";
 
 export type ArtKind = CatIconName | "bib" | "brief" | "medal" | "pennant" | "ball" | "glove" | "sleeve" | "wristband" | "armband" | "spray" | "cards" | "bands" | "laces" | "sack" | "insole" | "tape" | "shorts" | "pants" | "brace" | "box" | "treo";
 
@@ -29,6 +29,10 @@ export function artKind(name: string, cat: string): ArtKind {
   }
   return BY_CAT[cat] ?? "box";
 }
+/** Danh mục mà màu là thứ khách cần biết (bóng, cúp, bình xịt… thì không) */
+const CO_MAU = [...NEED_SIZE, "Vớ/tất ống đồng"];
+/** Chữ ghi trên hình thay ảnh: nói rõ đây không phải ảnh chụp; tên không cho biết màu thì nói luôn để khách khỏi tưởng món màu xám */
+export const nhanHinh = (name: string, cat: string, color: string) => (CO_MAU.includes(cat) && !veCua(name, cat, color).c1 ? "Chưa rõ màu" : "Hình vẽ");
 /** Hình minh họa của một sản phẩm theo màu đang chọn: loại hình + màu chính, màu phụ (nếu tên màu nhận ra được) */
 export function veCua(name: string, cat: string, color: string): { k: ArtKind; c1?: string; c2?: string } {
   const a = hexesIn(color), hx = a.length ? a : hexesIn(name);

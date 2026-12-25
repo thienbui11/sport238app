@@ -1,27 +1,34 @@
 # made by 100x verify mutate
 # command: node verify/mau.mjs
-# defect: sport-shop-next/frontend/lib/mau.ts:6 word: "do" becomes "cam"
+# defect: sport-shop-next/frontend/lib/mau.ts:6 word: "do" becomes "Cam"
 # exit: 1
-# digest: c3ac6c1d8e5cbd83
-FAIL  loc-mau-con-hang. a planted defect made the check fail at sport-shop-next/frontend/lib/mau.ts:6: word: "do" becomes "cam" (exit 1)
-ok   mọi mã màu của web đều thuộc một nhóm: 2775 lần thử
+# digest: 367e0006e661adec
+FAIL  loc-mau-con-hang. a planted defect made the check fail at sport-shop-next/frontend/lib/mau.ts:6: word: "do" becomes "Cam" (exit 1)
+ok   mọi mã màu của web đều thuộc một nhóm: 2974 lần thử
 ok   không mã màu nào thuộc hai nhóm: 1 lần thử
-FAIL mã nhóm và tên nhóm không trùng nhau: 1 lần thử – ví dụ sai: ["cam","cam","vang","xanh-la","xanh-ngoc","xanh-troi","xanh-duong","navy","tim","hong","trang","kem","xam","den","nau"]
-FAIL tên màu của Sapo vào đúng nhóm khách hay gọi: 20 lần thử – ví dụ sai: {"ten":"Đỏ","nhan":"Đỏ","d":[{"id":"cam","label":"Đỏ","hex":"#d0202e","n":1},{"id":"cam","label":"Cam","hex":"#f07a1c","n":1}]}
+ok   mã nhóm và tên nhóm không trùng nhau: 1 lần thử
+ok   tên màu của Sapo vào đúng nhóm khách hay gọi: 20 lần thử
+ok   món đúng bộ lọc: có phiên bản đúng màu, size, giá: 151962 lần thử
+ok   món còn hàng thì phiên bản được tính phải còn hàng: 151962 lần thử
+ok   bấm chấm màu, chọn size: chỉ ra món còn hàng: 151962 lần thử
 ok   không lọc: không chọn sẵn gì: 775 lần thử
-ok   khách chưa bấm gì: dùng lựa chọn sẵn: 67031 lần thử
+ok   khách chưa bấm gì: dùng lựa chọn sẵn: 151962 lần thử
 ok   không lọc: giữ đúng thứ khách đã bấm: 775 lần thử
-ok   khách bấm SAU khi lọc: theo khách, kể cả màu, size ngoài bộ lọc: 67031 lần thử
-ok   thứ web tự chọn không dính sang lần lọc sau: 67031 lần thử
-ok   chọn sẵn: đúng màu, đúng size, còn hàng; không có thì thôi: 66256 lần thử
-ok   không có gì hợp bộ lọc: giữ thứ khách đã bấm: 60659 lần thử
-ok   lọc size sau: đổi sang size đang lọc, giữ màu khách đã bấm: 1350 lần thử
-ok   món hiện ra khi và chỉ khi có màu đó còn hàng đúng size: 63088 lần thử
-ok   màu tự hiện trên thẻ: còn hàng, đúng màu lọc: 4162 lần thử
-ok   ưu tiên màu chính, rồi màu mặc định của món: 4162 lần thử
-ok   lọc màu sau, màu khách bấm vẫn hợp: giữ nguyên màu, size của khách: 688 lần thử
-ok   khách bấm màu không hợp bộ lọc: chuyển sang thứ chọn sẵn, còn hàng: 3559 lần thử
-FAIL chữ trên nút đang lọc màu: 1 lần thử – ví dụ sai: "Chưa ghi màu"
+ok   khách bấm SAU khi lọc: theo khách, kể cả màu, size ngoài bộ lọc: 151962 lần thử
+ok   thứ web tự chọn không dính sang lần lọc sau: 151962 lần thử
+ok   chọn sẵn: đúng màu, đúng size, đúng giá, còn hàng; không có thì thôi: 151187 lần thử
+ok   không có gì hợp bộ lọc: giữ thứ khách đã bấm: 142508 lần thử
+ok   ưu tiên màu chính, rồi màu mặc định của món: 8679 lần thử
+ok   giá ghi trên thẻ nằm trong khoảng giá đang lọc: 8679 lần thử
+ok   lọc size sau: đổi sang size đang lọc, giữ màu khách đã bấm: 1747 lần thử
+ok   lọc sau mà thứ khách bấm vẫn hợp: giữ nguyên màu, size của khách: 1514 lần thử
+ok   khách bấm màu không hợp bộ lọc: chuyển sang thứ chọn sẵn, còn hàng: 5349 lần thử
+ok   lọc giá sau, size khách bấm không nằm trong khoảng giá: giữ màu, bỏ size: 69 lần thử
+ok   mỗi bộ lọc một dấu riêng: 1 lần thử
+FAIL câu khách gõ: nhận đúng tên màu, giữ đúng phần còn lại: 23 lần thử – ví dụ sai: {"c":"áo đỏ","x":{"mau":"Cam","con":"áo","chu":["đỏ"]}}
+ok   mọi tên màu của Sapo đều gõ tìm được: 40 lần thử
+ok   chữ trên nút đang lọc màu: 1 lần thử
 ok   số ghi cạnh màu = số món hiện ra; màu không có món thì ẩn: 900 lần thử
 ok   thứ tự size: 1 lần thử
-lọc màu: SAMPLED, 3 quy tắc SAI
+ok   size ghi hai kiểu là một: 1 lần thử
+lọc màu: SAMPLED, 1 quy tắc SAI

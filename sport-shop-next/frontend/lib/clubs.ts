@@ -50,9 +50,9 @@ export const clubsOf = (title: string, name: string) => {
 };
 
 /** Tách tên đội trong câu tìm: trả về các đội nhắc tới và phần chữ còn lại (để tìm bình thường).
- *  Cụm dài xét trước ("inter milan" trước "milan"). */
-export function parseClubQuery(q: string): { clubs: Club[]; rest: string } {
-  if (!q.trim()) return { clubs: [], rest: "" };                 // chưa gõ gì: khỏi dò cả bảng tên đội (đỡ chậm lúc mở trang)
+ *  tho: phần còn lại nhưng giữ dấu (để phân biệt "đỏ" với "đồ"). Cụm dài xét trước ("inter milan" trước "milan"). */
+export function parseClubQuery(q: string): { clubs: Club[]; rest: string; tho: string } {
+  if (!q.trim()) return { clubs: [], rest: "", tho: "" };                 // chưa gõ gì: khỏi dò cả bảng tên đội (đỡ chậm lúc mở trang)
   let raw = norm(q), folded = fold(raw);
   const found = new Set<Club>();
   const all = CLUBS.flatMap((c) => c.alias.map((a) => ({ c, exact: a.startsWith("="), a: norm(a.replace(/^=/, "")) })))
@@ -67,7 +67,7 @@ export function parseClubQuery(q: string): { clubs: Club[]; rest: string } {
     const cut = (s: string) => (s.slice(0, m.index) + " " + s.slice(m.index! + m[0].length)).replace(/\s+/g, " ").trim();
     raw = cut(raw); folded = cut(folded);
   }
-  return { clubs: [...found], rest: folded };
+  return { clubs: [...found], rest: folded, tho: raw };
 }
 
 /** Gợi ý khi đang gõ: đội có tên/cách gọi bắt đầu bằng chữ đang gõ (≥ 2 ký tự) */

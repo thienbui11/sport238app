@@ -20,3 +20,8 @@ ts	id	event	commit	hash	note	result
 2026-12-25T02:57:08Z	lac-dung-han	run	d877dea	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
 2026-12-25T02:57:08Z	loc-mau-con-hang	run	d877dea	c7d36dd09d3b99d8	exit 0, 0.7 s	holds
 2026-12-25T02:57:58Z	loc-mau-con-hang	mutate	d877dea	c7d36dd09d3b99d8	killed 156, survived 23, invalid 0. 179 planted. Report in verify/mutation/loc-mau-con-hang.txt	killed 156 of 179
+2026-12-25T03:25:21Z	loc-mau-con-hang	amend	48636ce	feccf9d0802b0455	was {"property":"Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc; bộ lọc đặt sau thắng lựa chọn cũ, khách bấm sau thắng bộ lọc; số ghi cạnh màu bằng số món hiện ra","covers":"sport-shop-next/frontend/lib/mau.ts","command":"node verify/mau.mjs","level":"sampled"} evidence: judge round 2 F1, F3, F4: price filter, typed color words and 3XL=XXXL now go through the same rules; owner feature rules unchanged	unchecked
+2026-12-25T03:25:21Z	loc-mau-con-hang	run	48636ce	feccf9d0802b0455	exit 0, 1.5 s	holds
+2026-12-25T03:26:21Z	loc-mau-con-hang	mutate	48636ce	feccf9d0802b0455	killed 140, survived 10, invalid 0. 150 planted of 279 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 140 of 150
+2026-12-25T03:27:44Z	lac-dung-han	run	48636ce	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T03:27:45Z	loc-mau-con-hang	run	48636ce	feccf9d0802b0455	exit 0, 1.5 s	holds

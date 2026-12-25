@@ -75,7 +75,8 @@ const lum = (hex: string) => {
 /** Màu viền phụ (cổ áo, đế giày) khi sản phẩm chỉ có một màu: nền sáng thì viền tối, nền tối thì viền sáng */
 const pair = (c: string) => (lum(c) > 0.35 ? "#26272b" : "#f2f0ee");
 /** Màu mặc định [chính, phụ] khi không biết màu sản phẩm */
-const NHAT: [string, string] = ["#d3d7dc", "#b4bac2"];
+/** Hai màu thật nằm ở globals.css (--nhat-a, --nhat-b): xám đậm trên nền sáng, xám nhạt trên nền tối, để hình luôn nổi rõ (≥ 3:1) */
+const NHAT: [string, string] = ["var(--nhat-a)", "var(--nhat-b)"];
 const DEF: Partial<Record<ArtKind, [string, string]>> = {
   trophy: ["#d9a72e", "#2b2b30"], medal: ["#d9a72e", "#c4283f"], pennant: ["#a3122a", "#f2c230"],
   bag: ["#33353a", "#c4283f"], sack: ["#33353a", "#c4283f"], sock: ["#f7f6f3", "#a3122a"], shuttle: ["#fbfaf7", "#a3122a"], ball: ["#fbfaf7", "#26272b"],
@@ -91,6 +92,6 @@ export const artPair = (kind: ArtKind, c1?: string, c2?: string): [string, strin
 /** Hình minh họa theo loại hàng, tô theo màu sản phẩm (c1 màu chính, c2 màu phụ). Chỉ là hình thay thế khi chưa có ảnh thật. */
 export function Art({ kind, c1, c2 }: { kind: ArtKind; c1?: string; c2?: string }) {
   const [a, b] = artPair(kind, c1, c2);
-  const style = { "--a": a, "--b": b, "--hi": lum(a) > 0.2 ? 1 : 0.5 } as React.CSSProperties;
+  const style = { "--a": a, "--b": b, "--hi": a.startsWith("#") && lum(a) > 0.2 ? 1 : 0.5 } as React.CSSProperties;
   return <svg className="art" viewBox={kind === "treo" ? "0 0 240 300" : "0 0 200 200"} style={style} aria-hidden="true" focusable="false"><use href={`#art-${kind}`} /></svg>;
 }

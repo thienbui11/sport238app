@@ -3,8 +3,9 @@
    A4 hỏi shop (sao chép sẵn câu hỏi), B5 chia sẻ, A5 bản đồ tải khi bấm, B4 sản phẩm cùng loại + đã xem gần đây. */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { veCua } from "@/lib/art";
+import { nhanHinh, veCua } from "@/lib/art";
 import { mText } from "@/lib/shop";
+import { Gia } from "./Gia";
 import { Icon } from "./Icons";
 import { HinhVe } from "./HinhVe";
 import { useShop } from "./Providers";
@@ -76,9 +77,9 @@ export type Mini = { id: string; name: string; cat: string; price: string; color
 export function MiniCard({ m }: { m: Mini }) {
   return (
     <Link className="mini" href={`/san-pham/${encodeURIComponent(m.id)}`} data-mini={m.id}>
-      <span className="mt">{m.img ? <img src={m.img} alt="" width={160} height={160} loading="lazy" decoding="async" /> : <HinhVe {...veCua(m.name, m.cat, m.color)} />}</span>
+      <span className="mt">{m.img ? <img src={m.img} alt="" width={160} height={160} loading="lazy" decoding="async" /> : <><HinhVe {...veCua(m.name, m.cat, m.color)} /><span className="badge hinh">{nhanHinh(m.name, m.cat, m.color)}</span></>}</span>
       <span className="mn">{m.name}</span>
-      <span className="mp">{m.price}</span>
+      <span className="mp"><Gia t={m.price} /></span>
     </Link>
   );
 }

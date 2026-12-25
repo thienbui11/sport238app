@@ -27,12 +27,15 @@ def ids(pg):
     show_all(pg); return set(pg.eval_on_selector_all("#grid .card", "e=>e.map(x=>x.dataset.pid)"))
 
 
+def het(p): return all(v["inventory_quantity"] <= 0 for v in p["variants"])      # món hết sạch vẫn nằm trong lọc giá, ghi "Hết hàng"
+
+
 def want(size="", price="", brand="", cat=None):
     lo, hi = RANGES.get(price, (None, None))
     return {p["id"] for p in prods
             if (not cat or p["category"] == cat)
             and (not size or any(v["option1"] == size and v["inventory_quantity"] > 0 for v in p["variants"]))
-            and (not price or any(lo <= v["price"] <= hi for v in p["variants"]))
+            and (not price or any(lo <= v["price"] <= hi and (v["inventory_quantity"] > 0 or het(p)) for v in p["variants"]))
             and (not brand or (p.get("vendor") or "") == brand)}
 
 
