@@ -814,6 +814,8 @@ footer .fnote{grid-column:1/-1;padding-top:var(--sp-4);border-top:1px solid rgba
   .gt-mac a{width:196px;padding-left:10px;padding-right:10px}
 }
 @media(max-width:400px){.strip #sfb{display:none}}
+/* máy gập khi đóng (280 px): dòng giờ mở cửa và Zalo vừa một hàng */
+@media(max-width:319px){.strip .wrap{gap:8px;font-size:var(--fs-xs)}.strip .hrs .i{display:none}}
 @media(max-width:350px){.logo span{display:none}}
 
 /* ===== Giảm chuyển động: tắt hết hiệu ứng, cuộn tức thì, bóng và áo đứng sẵn ở vị trí cuối ===== */

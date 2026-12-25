@@ -89,10 +89,10 @@ def gia_treo(b):
     pg.mouse.move(x, y); pg.mouse.down(); [(pg.mouse.move(x - i * 14, y), pg.wait_for_timeout(16)) for i in range(1, 13)]; pg.mouse.up(); pg.wait_for_timeout(900)
     ok(pg.evaluate(MAC) != m0 and pg.url == u, "vuốt trên mác áo: giá trượt sang áo khác, không mở nhầm trang")
     pg.context.close()
-    for w, h in ((1366, 650), (1366, 768), (844, 390), (390, 844), (360, 640), (320, 568)):
+    for w, h in ((1366, 650), (1366, 768), (844, 390), (390, 844), (360, 640), (320, 568), (280, 653)):
         pg = b.new_context(viewport={"width": w, "height": h}).new_page(); pg.goto(B + "/"); pg.wait_for_selector(".gt-ao"); pg.wait_for_timeout(300)
         g, d = pg.evaluate("[document.querySelector('.gt-sz').getBoundingClientRect().bottom, Math.min(innerHeight, ...[...document.querySelectorAll('.bbar')].filter(e=>e.offsetHeight).map(e=>e.getBoundingClientRect().top))]")
-        ok(g <= d, f"màn hình {w}×{h}: thấy đủ mác áo (giá và size còn) ngay khi vào trang (mác tới {g:.0f}/{d:.0f} px)"); pg.context.close()
+        ok(g <= d, f"màn hình {w}×{h}: thấy đủ mác áo (giá và size còn) ngay khi vào trang (mác tới {g:.0f}/{d:.0f} px)"); r = pg.evaluate("document.querySelector('#szl').getBoundingClientRect().right"); ok(r <= w and pg.evaluate("document.documentElement.scrollWidth") <= w, f"màn hình {w}×{h}: không tràn ngang, thấy đủ số Zalo ({r:.0f}/{w} px)"); pg.context.close()
 
 
 def gio(b):
