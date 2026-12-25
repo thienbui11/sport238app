@@ -45,12 +45,22 @@ with sync_playwright() as pw:
         pg.locator(".ci").first.get_by_role("button", name=re.compile("Tăng|Thêm")).first.click(); pg.wait_for_timeout(120)
         tong = ds[0][1]["price"] * 2 + ds[1][1]["price"]; ok(so(pg.inner_text("#dt")) == tong, f"tăng món đầu lên 2: tạm tính {tien(tong)}")
         txt = pg.input_value("#ordtxt"); dong = [d for d in txt.split("\n") if re.match(r"\d+\. ", d)]
-        ok(len(dong) == 2 and all((p["display_title"] or p["title"]) in d and "42" in d and tien(v["price"] * sl) in d for (p, v), d, sl in zip(ds, dong, (2, 1))), "tin nhắn: đủ tên, size, tiền từng món"); ok(tien(tong) in txt, "tin nhắn: đúng tổng tiền")
+        ok(len(dong) == 2 and all((p.get("display_title") or p["title"]) in d and "42" in d and tien(v["price"] * sl) in d for (p, v), d, sl in zip(ds, dong, (2, 1))), "tin nhắn: đủ tên, size, tiền từng món"); ok(tien(tong) in txt, "tin nhắn: đúng tổng tiền")
         ma = [m for p, v in ds for m in (p["id"], v["sku"]) if m in re.sub(r"https?://\S+", "", txt)]; ok(not ma, f"tin nhắn không ghi mã sản phẩm {ma}")
         cam = re.findall(r"giao hàng|\bship\b|phí giao|gửi hàng|ghé lấy|ghé shop nhận|giữ hàng cho", (txt + pg.inner_text("body")).lower()); ok(not cam, f"không có câu chủ shop cấm {cam}")
         with c.expect_page() as moi: pg.click("#zs")
         ok("zalo.me/0962374770" in moi.value.url, "mở đúng Zalo của shop"); pg.bring_to_front(); ok(pg.evaluate("navigator.clipboard.readText()").replace("\r", "") == txt, "đơn đã sao chép sẵn, dán là có")
         pg.reload(); pg.wait_for_selector("#grid .card"); pg.wait_for_timeout(300); ok(pg.inner_text("#cn") == "3", "tải lại trang: giỏ còn nguyên")
         ok(not js, f"không lỗi JavaScript {js[:2]}"); c.close()
+    print("== Lọc từng size: mọi thẻ hiện ra đều chọn sẵn đúng size đó và còn hàng")
+    pg = b.new_page(viewport={"width": 1366, "height": 860}); pg.goto(B + "/"); pg.wait_for_selector("#grid .card")
+    sizes = pg.evaluate("[...document.querySelectorAll('#fsz option')].map(o=>o.value).filter(Boolean)"); dem, sai = 0, []
+    for s in sizes:
+        pg.select_option("#fsz", s); pg.wait_for_timeout(60)
+        while pg.locator("#more button").is_visible(): pg.click("#more button"); pg.wait_for_timeout(40)
+        for pid, sz, mau, tat in pg.evaluate("[...document.querySelectorAll('#grid .card')].map(c=>[c.dataset.pid,c.querySelector('.szb[aria-pressed=true]')?.dataset.sz??null,c.querySelector('.clb[aria-pressed=true]')?.dataset.col??null,c.querySelector('[data-quick]').disabled])"):
+            dem += 1; v = [v for v in ps[pid]["variants"] if v["option1"] == sz and (mau is None or v["option2"] == mau) and v["inventory_quantity"] > 0]
+            if sz != s or tat or not v: sai.append((s, pid, sz, mau))
+    ok(dem > 100 and not sai, f"{len(sizes)} size, {dem} thẻ (sai: {len(sai)} {sai[:3]})")
     b.close()
 print(f"KẾT QUẢ: {len(loi)} lỗi"); sys.exit(bool(loi))

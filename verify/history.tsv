@@ -11,3 +11,5 @@ ts	id	event	commit	hash	note	result
 2026-12-25T02:23:39Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.2 s	holds
 2026-12-25T02:23:39Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.4 s	holds
 2026-12-25T02:24:24Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 82, survived 8, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 82 of 90
+2026-12-25T02:36:02Z	lac-dung-han	run	36351b2	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:36:02Z	loc-mau-con-hang	run	36351b2	c95f324b39c0196e	exit 0, 0.4 s	holds

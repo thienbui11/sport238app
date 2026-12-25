@@ -53,7 +53,7 @@ def gia_treo(b):
         if mau: con = [v for v in con if v["option2"] == mau[1]]
         size = nhan.split("còn size ")[1].split(", ")
         gia = int(re.search(r"([\d.]+)đ", nhan)[1].replace(".", ""))
-        if not nhan.startswith(p["display_title"] or p["title"]) or set(size) != {v["option1"] for v in con if v["option1"]} or gia != min(v["price"] for v in con): sai.append(nhan)
+        if not nhan.startswith(p.get("display_title") or p["title"]) or set(size) != {v["option1"] for v in con if v["option1"]} or gia != min(v["price"] for v in con): sai.append(nhan)
     ok(not sai, f"tên, giá, size trên mác khớp dữ liệu và đều còn hàng (sai: {sai[:2]})")
     m0, u = pg.evaluate(MAC), pg.url
     pg.click(".gt-nut[data-gt='1']"); pg.wait_for_timeout(700); m1 = pg.evaluate(MAC); ok(m1 != m0, f"bấm mũi tên: đổi sang áo kế ({m0} → {m1})")
