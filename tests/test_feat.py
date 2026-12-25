@@ -26,7 +26,7 @@ def run(label,viewport,touch=False):
     with sync_playwright() as p:
         b=p.chromium.launch()
         ctx=b.new_context(viewport=viewport,has_touch=touch,permissions=["clipboard-read","clipboard-write"])
-        ctx.route("https://zalo.me/**",lambda r:r.fulfill(body="zalo"));ctx.route("https://m.me/**",lambda r:r.fulfill(body="messenger"))
+        ctx.route("https://zalo.me/**",lambda r:r.fulfill(body="zalo"));ctx.route(re.compile(r"^https://(m\.me|www\.facebook\.com)/"),lambda r:r.fulfill(body="messenger"))
         pg=ctx.new_page();pg.on("pageerror",lambda e:errs.append(str(e)))
         pg.goto(B+"/");pg.wait_for_selector("#grid .card")
         # --- 1. chọn size ngay trên thẻ ---
@@ -87,7 +87,7 @@ def run(label,viewport,touch=False):
         pg.evaluate("navigator.clipboard.writeText('x')")
         with ctx.expect_page() as pi: pg.click("#fs")
         m=pi.value;m.wait_for_load_state("commit");pg.wait_for_timeout(300)
-        ok(m.url.startswith("https://m.me/Sport238"),"mở Messenger: "+m.url)
+        ok(m.url.startswith("https://m.me/Sport238") if touch else m.url=="https://www.facebook.com/messages/t/448647705159619","mở Messenger (máy tính: khung chat trên Facebook; điện thoại: m.me): "+m.url[:70])
         ok(clipboard(pg)==txt,"bấm 'Sao chép đơn & mở Messenger' → đã sao chép đơn")
         ok("Messenger" in pg.inner_text("#cpok"),"thông báo hướng dẫn dán vào Messenger")
         m.close()

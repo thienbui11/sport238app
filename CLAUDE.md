@@ -16,7 +16,7 @@
 - **Hàng hết:** áo CLB/Đội tuyển hết hàng **tạm ẩn** khỏi danh sách, tìm kiếm, sitemap (`listed` trong `lib/shop.ts`, `listed()` bản HTML; trang riêng vẫn mở được); danh mục khác hàng hết **xếp sau** hàng còn (chủ shop yêu cầu 25/11/2026).
 - **Thứ tự sản phẩm mặc định: theo tên A–Z** (bảng chữ cái tiếng Việt, "CV" cạnh "CV Glac"; sản phẩm "nổi bật" vẫn lên đầu) ở cả hai bản giao diện và trang quản trị (chủ shop yêu cầu 25/11/2026).
 - Khẩu hiệu (chủ shop đặt 24/11/2026): **"Áo bóng đá đẹp, chọn size vừa ý, đặt ngay tại Sport 238!"** (`SLOGAN` trong `lib/shop.ts`, tiêu đề lớn trang chủ cả hai bản).
-- Gửi đơn: web **không thể tự dán** vào khung chat Zalo (Zalo không có link điền sẵn). Messenger điền sẵn chữ bằng `m.me/<trang>?text=` (`mText`); điện thoại dùng nút Chia sẻ của máy (chữ + ảnh điền sẵn). Luôn sao chép đơn làm dự phòng. Người dùng có thể chọn tay danh mục trong trang quản trị (không bị ghi đè khi nhập lại Excel).
+- Gửi đơn: web **không thể tự dán** vào khung chat Zalo (Zalo không có link điền sẵn). **Messenger (25/12/2026):** điện thoại dùng `m.me/<trang>?text=` (`mText`, ứng dụng điền sẵn chữ); **máy tính mở `facebook.com/messages/t/<số trang>`** và khách dán (Ctrl+V), vì m.me chuyển sang messenger.com và bắt đăng nhập lại. Mọi nút Messenger đi qua `useMess` (`components/Mess.tsx`; bản HTML: `messUrl`), đừng viết thẳng link `m.me`; trên máy tính không ghi "điền sẵn"; điện thoại dùng nút Chia sẻ của máy (chữ + ảnh điền sẵn). Luôn sao chép đơn làm dự phòng. Người dùng có thể chọn tay danh mục trong trang quản trị (không bị ghi đè khi nhập lại Excel).
 - Giao diện: tiếng Việt, màu theo logo (đỏ đô + xám đen), dùng được trên điện thoại, có chế độ tối, bàn phím và trình đọc màn hình dùng được.
 
 ## Cấu trúc

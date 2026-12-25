@@ -184,7 +184,9 @@ function detail(id){var p=P.find(function(x){return x.id===id});if(!p){location.
   all("[data-col]").forEach(function(b){b.onclick=function(){sel.c=b.dataset.col;sel.i=0;if(ns&&!p.vs.some(function(x){return x.color===sel.c&&x.size===sel.s&&x.stock>0}))sel.s=null;keep();draw();var f=document.querySelector('.opt[data-col="'+b.dataset.col.replace(/"/g,'\\"')+'"]');if(f)f.focus()}});
   $("#ad").onclick=function(){var x=find();if(!x){toast(ns?"Bạn chưa chọn size":"Sản phẩm tạm hết hàng");return}if(x.stock<=0)return;var lb=[];if(x.size)lb.push("Size "+x.size);if(p.colors.length>1)lb.push(optLbl(p)+" "+x.color);add(x.id,lb.join(" · "))}}
  draw()}
-function links(){var z="https://zalo.me/"+CFG.zalo,m="https://m.me/"+CFG.fb,f="https://www.facebook.com/"+CFG.fb,mp="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);
+/* Máy tính: m.me chuyển sang messenger.com, bắt đăng nhập lại dù đã đăng nhập Facebook → mở khung chat trên facebook.com. Điện thoại: m.me mở ứng dụng. */
+function messUrl(){return window.matchMedia&&!matchMedia("(pointer: coarse)").matches?"https://www.facebook.com/messages/t/"+(CFG.fb.toLowerCase()==="sport238"?"448647705159619":CFG.fb):"https://m.me/"+CFG.fb}
+function links(){var z="https://zalo.me/"+CFG.zalo,m=messUrl(),f="https://www.facebook.com/"+CFG.fb,mp="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);
  all("[data-zl]").forEach(function(a){a.href=z});all("[data-fb]").forEach(function(a){a.href=m});all("[data-fp]").forEach(function(a){a.href=f});all("[data-map]").forEach(function(a){a.href=mp})}
 var io;function spy(){if(io)io.disconnect();if(!("IntersectionObserver" in window))return;io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)all(".menu a").forEach(function(a){a.classList.toggle("on",a.dataset.s===e.target.id)})})},{rootMargin:"-45% 0px -50% 0px"});["top","danh-muc","san-pham","ve-shop","cach-mua"].forEach(function(i){var el=document.getElementById(i);if(el)io.observe(el)})}
 
@@ -212,7 +214,7 @@ $("#cc").onclick=function(){var n=cart.reduce(function(a,i){return a+i.qty},0);$
 $("#ccn").onclick=function(){$("#ccq").hidden=true;$("#cc").hidden=false;$("#cc").focus()};
 $("#ccy").onclick=function(){cart=[];saveCart();toast("Đã xóa giỏ hàng");$("#dx").focus()};
 $("#cp").onclick=function(){copyText(orderText()).then(function(ok){afterCopy(ok,"")})};$("#zs").onclick=function(){if(hasItems())copyText(orderText()).then(function(ok){afterCopy(ok,"Zalo")})};$("#fs").onclick=function(){if(hasItems())copyText(orderText()).then(function(ok){afterCopy(ok,"Messenger")})};
-function applyCfg(){CFG.zshow=zshow(CFG.zalo);var z="https://zalo.me/"+CFG.zalo,m="https://m.me/"+CFG.fb;$("#zs").href=z;$("#fs").href=m;$("#fab").href=z;$("#szl").href=z;$("#szl").textContent="Zalo "+CFG.zshow;$("#sfb").href="https://www.facebook.com/"+CFG.fb;$("#ff").href="https://www.facebook.com/"+CFG.fb;$("#fz").href=z;$("#fz").textContent=CFG.zshow;
+function applyCfg(){CFG.zshow=zshow(CFG.zalo);var z="https://zalo.me/"+CFG.zalo,m=messUrl();$("#zs").href=z;$("#fs").href=m;$("#fab").href=z;$("#szl").href=z;$("#szl").textContent="Zalo "+CFG.zshow;$("#sfb").href="https://www.facebook.com/"+CFG.fb;$("#ff").href="https://www.facebook.com/"+CFG.fb;$("#fz").href=z;$("#fz").textContent=CFG.zshow;
  all(".zph").forEach(function(e){e.textContent=CFG.zshow});
  $("#sad").textContent="📍 "+CFG.addr;$("#fad").textContent="📍 "+CFG.addr;$("#shr").textContent="🕗 "+CFG.hours+" hằng ngày";$("#fhr").textContent="🕗 Mở cửa "+CFG.hours+", "+CFG.days;$("#mhr").textContent="📍 "+CFG.addr+" · 🕗 Mở cửa "+CFG.hours+" hằng ngày";
  $("#dpick").textContent="📍 Địa chỉ shop: "+CFG.addr+". Mở cửa "+CFG.hours+" hằng ngày. Shop sẽ nhắn xác nhận đơn cho bạn.";links()}

@@ -4,10 +4,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { nhanHinh, veCua } from "@/lib/art";
-import { mText } from "@/lib/shop";
 import { Gia } from "./Gia";
 import { Icon } from "./Icons";
 import { HinhVe } from "./HinhVe";
+import { useMess } from "./Mess";
 import { useShop } from "./Providers";
 
 /** Sao chép chữ: Clipboard API, không được thì dùng ô chữ tạm + lệnh copy cũ */
@@ -28,17 +28,17 @@ export async function copyText(t: string): Promise<boolean> {
 export function AskShop({ question }: { question: () => string }) {
   const { site, toast } = useShop();
   // Link Messenger điền sẵn câu hỏi: chỉ tính trên máy khách (câu hỏi có địa chỉ trang, lúc dựng sẵn chưa có)
-  const base = `https://m.me/${site.messenger}`;
-  const [mHref, setMHref] = useState(base);
-  useEffect(() => { const h = mText(base, question()); if (h !== mHref) setMHref(h); });
+  const [cau, setCau] = useState("");
+  useEffect(() => { const c = question(); if (c !== cau) setCau(c); });
+  const mess = useMess(cau);
   const go = async (where: string) => {
     const ok = await copyText(question());
-    toast(where === "Messenger" ? "Messenger sẽ điền sẵn câu hỏi, bạn chỉ cần bấm Gửi." : ok ? `Đã sao chép câu hỏi. Trong ${where}, dán vào khung chat rồi gửi.` : `Chưa sao chép được, hãy gõ câu hỏi trong ${where}.`);
+    toast(where === "Messenger" && !mess.may ? "Messenger sẽ điền sẵn câu hỏi, bạn chỉ cần bấm Gửi." : ok ? `Đã sao chép câu hỏi. Trong ${where}, dán vào khung chat rồi gửi.` : `Chưa sao chép được, hãy gõ câu hỏi trong ${where}.`);
   };
   return (
     <div className="ask" role="group" aria-label="Hỏi shop về sản phẩm này">
       <a className="btn ghost" id="askz" href={`https://zalo.me/${site.zalo}`} target="_blank" rel="noopener" onClick={() => void go("Zalo")}><Icon n="chat" />Hỏi qua Zalo</a>
-      <a className="btn ghost" id="askm" data-fb href={mHref} target="_blank" rel="noopener" onClick={() => void go("Messenger")}><Icon n="messenger" />Hỏi qua Messenger</a>
+      <a className="btn ghost" id="askm" data-fb href={mess.href} target="_blank" rel="noopener" onClick={() => void go("Messenger")}><Icon n="messenger" />Hỏi qua Messenger</a>
     </div>
   );
 }

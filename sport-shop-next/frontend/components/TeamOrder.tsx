@@ -3,11 +3,12 @@
    Giá in tên + số do chủ shop xác nhận (24/11/2026): từ 5 bộ 15.000đ/bộ, từ 10 bộ 10.000đ/bộ; dưới 5 bộ shop báo giá.
    Logo đội: shop báo giá. Không thanh toán online. */
 import { useEffect, useMemo, useState } from "react";
-import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, mText, PRINT_PRICES, sameSize, sizeChung, sizeKey, toLink, type Product } from "@/lib/shop";
+import { artColors, colorStock, defaultColor, dropParam, fromLink, links, money, PRINT_PRICES, sameSize, sizeChung, sizeKey, toLink, type Product } from "@/lib/shop";
 import { Gia } from "./Gia";
 import JerseyPreview, { bestInk, contrast, FONTS, INK, LOGO, type FontId, type InkId, type LogoId } from "./JerseyPreview";
 import { copyText, shareLink } from "./Extras";
 import { Icon } from "./Icons";
+import { DAN_MESS, useMess } from "./Mess";
 import { useShop } from "./Providers";
 
 type Player = { name: string; num: string; size: string };
@@ -135,6 +136,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
     ];
     return lines.join(String.fromCharCode(10));
   }, [p, color, qty, sets, shirt, print, unit, printTotal, named, logo, team, who, note, over, sizes, fontLb, inkLb, logoLb]);
+  const mess = useMess(sets ? text : "");
 
   const send = async (where: string) => {
     const ok = await copyText(text);
@@ -289,10 +291,10 @@ export default function TeamOrder({ products }: { products: Product[] }) {
               <p className="tt"><span>Tạm tính</span><b id="tm-tong"><Gia t={money(shirt + printTotal)} /></b></p>
             </div>
             <textarea className="inp ta" id="tm-msg" readOnly rows={8} value={text} aria-label="Tin nhắn đặt đồng phục gửi shop" />
-            {msg && <p className={"cpok " + (msg.ok ? "ok" : "bad")} role="status">{msg.ok ? (msg.where === "Messenger" ? "Messenger đã điền sẵn đơn, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán." : `Đã sao chép. ${msg.where ? `Trong ${msg.where}, dán vào khung chat rồi gửi cho shop.` : "Mở Zalo hoặc Messenger, dán rồi gửi."}`) : "Chưa sao chép được tự động. Hãy chọn hết chữ trong khung trên, sao chép rồi dán vào chat."}</p>}
+            {msg && <p className={"cpok " + (msg.ok ? "ok" : "bad")} role="status">{msg.ok ? (msg.where === "Messenger" ? mess.may ? `Đã sao chép. ${DAN_MESS}` : "Messenger đã điền sẵn đơn, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán." : `Đã sao chép. ${msg.where ? `Trong ${msg.where}, dán vào khung chat rồi gửi cho shop.` : "Mở Zalo hoặc Messenger, dán rồi gửi."}`) : "Chưa sao chép được tự động. Hãy chọn hết chữ trong khung trên, sao chép rồi dán vào chat."}</p>}
             <div className="tact">
               <a className="btn" id="tm-zalo" data-zl href={l.zalo} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Zalo"); }}><Icon n="chat" />Sao chép đơn & mở Zalo</a>
-              <a className="btn ghost" id="tm-mess" href={sets ? mText(l.messenger, text) : l.messenger} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Messenger"); }}><Icon n="messenger" />Mở Messenger (đơn điền sẵn)</a>
+              <a className="btn ghost" id="tm-mess" href={mess.href} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Messenger"); }}><Icon n="messenger" />{mess.may ? "Sao chép đơn & mở Messenger" : "Mở Messenger (đơn điền sẵn)"}</a>
               <button type="button" className="btn ghost" id="tm-link" onClick={shareOrder}><Icon n="share" />Gửi link đơn cho đồng đội</button>
             </div>
             <p className="muted small">Link đơn giữ đủ mẫu áo, số lượng, danh sách in tên số: đồng đội mở ra kiểm tra, sửa rồi gửi shop.</p>

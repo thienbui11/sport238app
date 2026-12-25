@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { HOURS, links, money, mText, OVER } from "@/lib/shop";
+import { HOURS, links, money, OVER } from "@/lib/shop";
 import { HinhVe } from "./HinhVe";
 import { Icon } from "./Icons";
 import { shareLink } from "./Extras";
 import { Gia } from "./Gia";
+import { DAN_MESS, useMess } from "./Mess";
 import { useShop } from "./Providers";
 
 export default function CartDrawer() {
@@ -17,6 +18,7 @@ export default function CartDrawer() {
   const [ask, setAsk] = useState(false);
   const has = items.length > 0;
   const text = has ? orderText() : "";
+  const mess = useMess(text);
   const count = items.reduce((a, i) => a + i.qty, 0);
 
   useEffect(() => {
@@ -161,7 +163,7 @@ export default function CartDrawer() {
                 ? "Đơn đã được điền sẵn trong ứng dụng bạn chọn. Chọn Sport 238 rồi bấm Gửi."
                 : msg.ok
                 ? msg.where === "Messenger"
-                  ? "Messenger đã điền sẵn đơn vào khung chat, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán (đơn đã được sao chép)."
+                  ? mess.may ? `Đã sao chép đơn hàng. ${DAN_MESS}` : "Messenger đã điền sẵn đơn vào khung chat, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán (đơn đã được sao chép)."
                   : `Đã sao chép đơn hàng. ${msg.where ? `Trong ${msg.where}, bấm vào khung chat, dán (Ctrl+V hoặc bấm giữ rồi chọn Dán) và gửi cho shop.` : "Mở Zalo hoặc Messenger, dán vào khung chat rồi gửi cho shop."}`
                 : "Chưa sao chép được tự động. Hãy bấm vào khung tin nhắn ở trên, chọn hết (Ctrl+A), sao chép (Ctrl+C) rồi dán vào chat.")}</span>
             </div>
@@ -171,7 +173,7 @@ export default function CartDrawer() {
         <div className="df">
           <div className="sum" hidden={!has}><span>Tạm tính</span><b id="dt"><Gia t={money(total)} /></b></div>
           <a className="btn" id="zs" href={l.zalo} target="_blank" rel="noopener" onClick={() => { if (has) void run("Zalo"); }}><Icon n="chat" />{has ? "Sao chép đơn & mở Zalo" : "Nhắn Zalo cho shop"}</a>
-          <a className="btn ghost" id="fs" href={has ? mText(l.messenger, text) : l.messenger} target="_blank" rel="noopener" onClick={() => { if (has) void run("Messenger"); }}><Icon n="messenger" />{has ? "Mở Messenger (đơn điền sẵn)" : "Nhắn Messenger"}</a>
+          <a className="btn ghost" id="fs" href={mess.href} target="_blank" rel="noopener" onClick={() => { if (has) void run("Messenger"); }}><Icon n="messenger" />{!has ? "Nhắn Messenger" : mess.may ? "Sao chép đơn & mở Messenger" : "Mở Messenger (đơn điền sẵn)"}</a>
           {has && canShare && <button type="button" className="btn ghost" id="shareimg" onClick={() => void shareOrder()}><Icon n="share" />{withImg.length ? `Gửi đơn kèm ảnh (${withImg.length} ảnh)` : "Gửi đơn qua Zalo, Messenger… (điền sẵn)"}</button>}
         </div>
       </div>

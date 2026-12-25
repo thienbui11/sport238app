@@ -2,6 +2,7 @@ import GiaTreo from "@/components/GiaTreo";
 import { Icon } from "@/components/Icons";
 import Storefront from "@/components/Shop";
 import { MapEmbed, RecentlyViewed } from "@/components/Extras";
+import { NutMess } from "@/components/Mess";
 import { chonTreo } from "@/lib/treo";
 import { abs, getCatalog, listed, getSite, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, HOURS, links, pack, phone, SITE_URL, SLOGAN } from "@/lib/shop";
 
@@ -92,7 +93,7 @@ export default async function Home() {
         </div>
         <div className="cta">
           <a className="btn" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo {phone(site.zalo)}</a>
-          <a className="btn ghost" data-fb href={l.messenger} target="_blank" rel="noopener"><Icon n="messenger" />Nhắn Messenger</a>
+          <NutMess className="btn ghost"><Icon n="messenger" />Nhắn Messenger</NutMess>
         </div>
       </section>
     </>

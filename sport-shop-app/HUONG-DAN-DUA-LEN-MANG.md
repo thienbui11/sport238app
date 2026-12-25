@@ -85,7 +85,7 @@ Bật: Workers & Pages → dự án → **Metrics** → Web Analytics → **Enab
 
 - [ ] `.env` có `ADMIN_PASSWORD` mạnh; trang quản trị **không** mở ra mạng (chỉ dùng ở máy shop).
 - [ ] Điện thoại thật: chọn size, thêm giỏ, sao chép đơn, mở Zalo, mở Messenger, "Gửi đơn kèm ảnh" (khi đã có ảnh).
-- [ ] Bấm thử link Messenger `m.me/Sport238`: trang Facebook đã bật nhận tin nhắn.
+- [ ] Bấm thử nút Messenger trên cả điện thoại và máy tính (máy tính mở khung chat trên facebook.com, không vào messenger.com): trang Facebook đã bật nhận tin nhắn.
 - [ ] Thêm ảnh cho các sản phẩm chính (`nap-anh.bat`; trang quản trị lọc "Chưa có ảnh" + "Tồn nhiều trước").
 - [ ] Soát danh mục; sản phẩm xếp sai thì chọn lại trong trang quản trị (sửa hàng loạt được).
 - [ ] Tạo hồ sơ **Google Maps** cho shop: xem `HUONG-DAN-GOOGLE-MAPS.md`.

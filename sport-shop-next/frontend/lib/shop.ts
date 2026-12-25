@@ -57,7 +57,7 @@ export const OVER = "Số lượng vượt tồn kho trên web, shop sẽ kiểm
 export const fold = (s: string) => (s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 /** Câu khẩu hiệu của shop (chủ shop đặt 24/11/2026) */
 export const SLOGAN = "Áo bóng đá đẹp, chọn size vừa ý, đặt ngay tại Sport 238!";
-/** Link Messenger điền sẵn tin nhắn (tham số text của m.me – tài liệu Meta). Zalo không có cách điền sẵn từ web.
+/** Link Messenger điền sẵn tin nhắn (tham số text của m.me – tài liệu Meta), chỉ dùng trên điện thoại. Zalo không có cách điền sẵn từ web.
  *  Link quá dài thì bỏ phần điền sẵn (khách dán đơn đã sao chép). */
 export const mText = (url: string, t: string) => {
   if (!t) return url;
@@ -68,9 +68,14 @@ export const mText = (url: string, t: string) => {
 const httpsOnly = (u?: string) => { const t = (u ?? "").trim(); return /^https:\/\/[^\s"'<>]+$/.test(t) ? t : ""; };
 export const GOOGLE_MAPS_URL = httpsOnly(process.env.GOOGLE_MAPS_URL);
 export const GOOGLE_REVIEW_URL = httpsOnly(process.env.GOOGLE_REVIEW_URL);
+/** Số của trang shop trên Facebook (m.me/Sport238 chuyển tới …/t/<số này>); trang khác thì dùng tên trang */
+const MA_TRANG: Record<string, string> = { sport238: "448647705159619" };
 export const links = (s: Site) => ({
   zalo: `https://zalo.me/${s.zalo}`,
+  /** Điện thoại: mở ứng dụng Messenger */
   messenger: `https://m.me/${s.messenger}`,
+  /** Máy tính: m.me chuyển sang messenger.com, nơi bắt đăng nhập riêng dù đã đăng nhập Facebook → mở thẳng khung chat trên facebook.com */
+  chatMay: `https://www.facebook.com/messages/t/${MA_TRANG[s.messenger.toLowerCase()] ?? s.messenger}`,
   page: `https://www.facebook.com/${s.messenger}`,
   map: GOOGLE_MAPS_URL || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`,
 });

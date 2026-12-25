@@ -76,7 +76,7 @@ with sync_playwright() as p:
     bad2=re.findall(r"(?i)giữ hàng|nhận hàng|ghé shop|ghé lấy",pg.inner_text("body")+" "+drt+" "+(pg.get_attribute("meta[property='og:description']","content") or ""))
     if bad2:fail(f"còn câu giữ hàng/ghé shop nhận hàng: {bad2}")
     # 3. link Facebook
-    for sel,want in [("#sfb","https://www.facebook.com/Sport238"),("#ff","https://www.facebook.com/Sport238"),("#fs","https://m.me/Sport238"),("[data-fp]","https://www.facebook.com/Sport238"),("[data-fb]","https://m.me/Sport238"),("#fab","https://zalo.me/0962374770")]:
+    for sel,want in [("#sfb","https://www.facebook.com/Sport238"),("#ff","https://www.facebook.com/Sport238"),("#fs","https://www.facebook.com/messages/t/448647705159619"),("[data-fp]","https://www.facebook.com/Sport238"),("[data-fb]","https://www.facebook.com/messages/t/448647705159619"),("#fab","https://zalo.me/0962374770")]:
         got=pg.get_attribute(sel,"href")
         print(" ",sel,"→",got)
         if got!=want:fail(f"{sel}: {got} != {want}")
