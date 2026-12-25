@@ -36,6 +36,7 @@ Mỗi bài tự bật máy chủ quản trị Node riêng với dữ liệu mẫ
 - `tests/py/test_in_qr.py`: in mã QR (tem đúng SP còn hàng và đúng đường dẫn, 21 tem/trang, tấm lớn có QR web + Zalo, không in giá; chưa có SITE_URL thì dừng). Đã quét thử bằng zxing-cpp: 133/133 mã đúng.
 - `tests/py/test_tu_dong.py`: Q1–Q3, Q5, Q7 trên máy chủ Node (thư mục tạm, không đưa lên mạng): nút cập nhật, file thiếu → dừng → nhập dù, tự cập nhật khi có file Sapo mới, sửa xong tự đưa lên, quay lại bản sao lưu khi đang chạy, ảnh trùng dùng lại tệp cũ, địa chỉ điện thoại, chưa đăng nhập → 401. `tests/test_admin.py` thêm phần giao diện Q1, Q4, Q5, Q7.
 - `tests/py/test_dua_len.py`: báo thành công thì web chính phải đổi thật (lệnh thiếu nhánh, lên nhầm nhánh, mất mạng lúc kiểm tra); "Cloudflare" giả trên máy.
+- `tests/py/test_anh_ngoai.py`: ảnh dán bằng link trang khác được tải về web của shop lúc xuất; tải không được thì giữ link cũ, không dừng xuất web, không sửa dữ liệu trong trang quản trị.
 - `tests/py/test_server.py`: máy chủ Node (đường dẫn lỗi mã hóa → 400; chọn file Excel ở trang quản trị → báo rõ cách nhập).
 
 ## Đối chiếu bộ đọc Python với Java (khi sửa quy tắc phân loại)
@@ -112,5 +113,5 @@ tương phản chữ các thành phần mới ở sáng/tối; khung ảnh vuôn
     py tests/test_trang_sp.py http://localhost:3602    # hỏi shop (sao chép câu hỏi), chia sẻ, bản đồ tải khi bấm, SP cùng loại, đã xem gần đây
     py tests/test_loc.py http://localhost:3602         # lọc size còn hàng, giá, hãng (so với products.json), Yêu thích (lưu trên máy)
     py tests/test_dat_doi.py http://localhost:3602     # đặt đồng phục đội: tiền áo, giá in (dưới 5 bộ báo giá, từ 5 bộ 15k, từ 10 bộ 10k), danh sách in, tin nhắn Zalo
-    py tests/test_pwa_anh.py http://localhost:3602     # cài như ứng dụng (manifest, biểu tượng, favicon) + gửi đơn kèm ảnh (chia sẻ của điện thoại)
+    py tests/test_pwa_anh.py http://localhost:3602     # cài như ứng dụng (manifest, biểu tượng, favicon) + gửi đơn kèm ảnh (chia sẻ của điện thoại), sao chép hình để dán (máy tính)
     py tests/test_chon_do.py http://localhost:3602     # C3 trợ lý chọn đồ: kết quả đối chiếu products.json, size chọn sẵn, chiều cao/cân nặng, sửa câu, link, hỏi shop, điện thoại sáng/tối, axe

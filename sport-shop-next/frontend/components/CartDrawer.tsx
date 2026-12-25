@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { hinhDon } from "@/lib/hinh-don";
 import { HOURS, links, money, OVER } from "@/lib/shop";
 import { HinhVe } from "./HinhVe";
 import { Icon } from "./Icons";
@@ -14,7 +15,7 @@ export default function CartDrawer() {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const dr = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const [msg, setMsg] = useState<{ ok: boolean; where: string; shared?: boolean } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; where: string; shared?: boolean; hinh?: string } | null>(null);
   const [ask, setAsk] = useState(false);
   const has = items.length > 0;
   const text = has ? orderText() : "";
@@ -36,6 +37,8 @@ export default function CartDrawer() {
     return () => document.removeEventListener("keydown", k);
   }, [setOpen, open]);
   useEffect(() => setMsg(null), [items.length, total]);
+  // Giỏ nhiều món: dòng báo kết quả nằm dưới phần cuộn → đưa vào tầm mắt
+  useEffect(() => { if (msg) document.getElementById("cpok")?.scrollIntoView({ block: "nearest" }); }, [msg]);
   useEffect(() => { if (!has) setAsk(false); }, [has]);
 
   // Khi giỏ mở: phần còn lại của trang không bấm/Tab được; con trỏ vào giỏ; đóng thì trả con trỏ về chỗ cũ
@@ -61,6 +64,7 @@ export default function CartDrawer() {
     return legacy();
   };
   const run = async (where: string) => {
+    if (where) daMo.current = true;
     const ok = await copyText(text);
     setMsg({ ok, where });
     toast(ok ? "Đã sao chép đơn hàng" : "Chưa sao chép được, hãy sao chép thủ công");
@@ -70,7 +74,9 @@ export default function CartDrawer() {
   // Chép chữ trước: một số ứng dụng bỏ chữ khi nhận ảnh.
   const [canShare, setCanShare] = useState(false);
   const [canFiles, setCanFiles] = useState(false);
+  const [canHinh, setCanHinh] = useState(false);
   useEffect(() => {
+    setCanHinh(typeof ClipboardItem === "function" && !!navigator.clipboard?.write);
     setCanShare(typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches);
     try { setCanFiles(!!navigator.canShare?.({ files: [new File([new Blob(["x"])], "a.jpg", { type: "image/jpeg" })] })); } catch { setCanFiles(false); }
   }, []);
@@ -78,15 +84,45 @@ export default function CartDrawer() {
   const shareOrder = async () => {
     const ok = await copyText(text);
     try {
-      const files = await Promise.all([...new Map(withImg.map((i) => [i.img!, i])).values()].map(async (i) => {
-        const b = await (await fetch(i.img!)).blob();
-        return new File([b], `${i.sku}.${(b.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`, { type: b.type || "image/jpeg" });
-      }));
+      // Ảnh nào không đọc được thì bỏ qua, vẫn gửi các ảnh còn lại và chữ đơn
+      const files = (await Promise.all([...new Map(withImg.map((i) => [i.img!, i])).values()].map(async (i) => {
+        try {
+          const r = await fetch(i.img!), b = await r.blob();
+          return r.ok ? [new File([b], `${i.sku}.${(b.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`, { type: b.type || "image/jpeg" })] : [];
+        } catch { return []; }
+      }))).flat();
       await navigator.share(files.length ? { files, text } : { text });
-      setMsg({ ok, where: "", shared: true });
+      const du = new Set(withImg.map((i) => i.img)).size;
+      setMsg({ ok, where: "", shared: true, ...(files.length < du ? { hinh: `Đơn đã được điền sẵn trong ứng dụng bạn chọn, kèm ${files.length}/${du} ảnh (ảnh còn lại chưa tải được). Chọn Sport 238 rồi bấm Gửi.` } : {}) });
     } catch (e) {
       if ((e as Error)?.name !== "AbortError") toast("Máy chưa chia sẻ được. Hãy dùng nút Sao chép đơn & mở Zalo.");
     }
+  };
+  // Máy không gửi được ảnh qua bảng Chia sẻ (máy tính, một số trình duyệt trên điện thoại): chép hình thật (ảnh các món + tên, size,
+  // số lượng) để khách dán vào khung chat. Cùng ảnh thì vẽ một lần.
+  const monHinh = [...items.reduce((m, i) => {
+    if (i.img) { const phu = `${i.lb ? i.lb + " " : ""}x${i.qty}`, cu = m.get(i.img); if (cu) cu.phu.push(phu); else m.set(i.img, { src: i.img, ten: i.name, phu: [phu] }); }
+    return m;
+  }, new Map<string, { src: string; ten: string; phu: string[] }>()).values()];
+  const coHinh = canHinh && !(canShare && canFiles) && monHinh.length > 0;
+  const [dangChep, setDangChep] = useState(false);
+  const daMo = useRef(false);   // đã mở khung chat chưa: mở sau khi chép hình thì chữ đơn sẽ thay hình trong bộ nhớ sao chép
+  const chepHinh = async () => {
+    if (dangChep) return;
+    setDangChep(true);
+    try {
+      const h = hinhDon(monHinh);
+      // Đưa lời hứa (Promise) vào ngay trong lúc bấm: Safari không cho chép nếu chờ xong mới gọi
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": h.then((x) => x.blob) })]);
+      const { so } = await h, dan = mess.may ? "dán (Ctrl+V)" : "bấm giữ rồi chọn Dán";
+      setMsg({ ok: true, where: "", hinh: `Đã sao chép hình${so < items.length ? ` ${so}/${items.length} món (món còn lại không có ảnh chép được)` : ""}. ${daMo.current
+        ? `Quay lại khung chat với shop, ${dan} rồi gửi.`
+        : "Nên gửi chữ trước: bấm nút mở Zalo hoặc Messenger bên dưới, dán đơn, rồi quay lại đây sao chép hình."}` });
+      toast("Đã sao chép hình");
+    } catch {
+      setMsg({ ok: false, where: "", hinh: `Chưa sao chép được hình. Bạn có thể ${mess.may ? "bấm chuột phải" : "bấm giữ"} vào ảnh sản phẩm, chọn sao chép hình ảnh, rồi dán vào khung chat.` });
+      toast("Chưa sao chép được hình");
+    } finally { setDangChep(false); }
   };
 
   return (
@@ -157,15 +193,16 @@ export default function CartDrawer() {
           <div className="ordbox" id="ordbox" hidden={!has}>
             <div className="ordh"><b>Tin nhắn gửi shop</b><button type="button" className="cpb" id="cp" onClick={() => run("")} aria-label="Sao chép đơn hàng"><Icon n="copy" />Sao chép</button></div>
             <textarea ref={taRef} id="ordtxt" readOnly rows={5} value={text} aria-label="Nội dung đơn hàng" />
+            {coHinh && <button type="button" className="cpb hinh" id="cphinh" aria-busy={dangChep} onClick={() => void chepHinh()}><Icon n="image" />{dangChep ? "Đang chép hình…" : "Sao chép hình để dán vào khung chat"}</button>}
             <div className={"cpok " + (msg ? (msg.ok ? "ok" : "bad") : "")} id="cpok" role="status" hidden={!msg}>
               {msg && <Icon n={msg.ok ? "check" : "warn"} />}
-              <span>{msg && (msg.shared
+              <span>{msg && (msg.hinh ?? (msg.shared
                 ? "Đơn đã được điền sẵn trong ứng dụng bạn chọn. Chọn Sport 238 rồi bấm Gửi."
                 : msg.ok
                 ? msg.where === "Messenger"
                   ? mess.may ? `Đã sao chép đơn hàng. ${DAN_MESS}` : "Messenger đã điền sẵn đơn vào khung chat, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán (đơn đã được sao chép)."
                   : `Đã sao chép đơn hàng. ${msg.where ? `Trong ${msg.where}, bấm vào khung chat, dán (Ctrl+V hoặc bấm giữ rồi chọn Dán) và gửi cho shop.` : "Mở Zalo hoặc Messenger, dán vào khung chat rồi gửi cho shop."}`
-                : "Chưa sao chép được tự động. Hãy bấm vào khung tin nhắn ở trên, chọn hết (Ctrl+A), sao chép (Ctrl+C) rồi dán vào chat.")}</span>
+                : "Chưa sao chép được tự động. Hãy bấm vào khung tin nhắn ở trên, chọn hết (Ctrl+A), sao chép (Ctrl+C) rồi dán vào chat."))}{msg?.ok && msg.where && coHinh && " Muốn gửi thêm hình: quay lại đây, bấm “Sao chép hình” rồi dán tiếp."}</span>
             </div>
           </div>
           <div className="pick" id="dpick"><Icon n="store" /><span>Địa chỉ shop: {site.address}. Mở cửa {HOURS.time} hằng ngày. Shop sẽ nhắn xác nhận đơn cho bạn.</span></div>

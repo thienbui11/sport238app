@@ -35,7 +35,7 @@ Mỗi mục ghi: **lợi ích** (cho khách hay chủ shop), **độ khó** (S: 
 | D1–D7, E2 | ✅ Xong | Ảnh trước–sau: `screenshots/so-sanh.html` |
 
 **Tự dán đơn và ảnh vào khung chat (yêu cầu 24/11):** trình duyệt **không cho** trang web tự dán vào ứng dụng khác, và Zalo **không có** link điền sẵn tin nhắn. Đã làm cách gần nhất:
-- **Messenger (điện thoại; từ 25/12/2026 máy tính mở khung chat trên facebook.com, khách dán đơn):** nút "Mở Messenger (đơn điền sẵn)" mở khung chat có sẵn đơn (link `m.me/Sport238?text=…`, theo tài liệu của Meta), khách chỉ bấm Gửi. Messenger không nhận ảnh qua link. Nguồn: [Meta – m.me Links](https://developers.facebook.com/docs/messenger-platform/discovery/m-me-links).
+- **Messenger (điện thoại; từ 25/12/2026 máy tính mở khung chat trên facebook.com, khách dán đơn):** nút "Mở Messenger (đơn điền sẵn)" mở khung chat có sẵn đơn (link `m.me/Sport238?text=…`, theo tài liệu của Meta), khách chỉ bấm Gửi. Messenger không nhận ảnh qua link; từ 25/12/2026 khách dán được hình thật bằng nút "Sao chép hình" trong giỏ (điện thoại: nút Chia sẻ). Nguồn: [Meta – m.me Links](https://developers.facebook.com/docs/messenger-platform/discovery/m-me-links).
 - **Điện thoại (Zalo, Messenger…):** nút "Gửi đơn qua Zalo, Messenger… (điền sẵn)" mở bảng Chia sẻ của máy; chọn Zalo → chọn Sport 238 → Gửi. Chữ đơn **và ảnh từng món** (khi đã nạp ảnh) được đưa vào sẵn, không cần dán.
 - **Zalo trên máy tính:** vẫn phải dán (Ctrl+V); đơn được sao chép sẵn khi bấm nút.
 

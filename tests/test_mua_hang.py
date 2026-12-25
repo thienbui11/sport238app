@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         pg.locator(".ci").first.get_by_role("button", name=re.compile("Tăng|Thêm")).first.click(); pg.wait_for_timeout(120)
         tong = ds[0][1]["price"] * 2 + ds[1][1]["price"]; ok(so(pg.inner_text("#dt")) == tong, f"tăng món đầu lên 2: tạm tính {tien(tong)}")
         txt = pg.input_value("#ordtxt"); dong = [d for d in txt.split("\n") if re.match(r"\d+\. ", d)]
-        ok(len(dong) == 2 and all((p.get("display_title") or p["title"]) in d and "42" in d and tien(v["price"] * sl) in d for (p, v), d, sl in zip(ds, dong, (2, 1))), "tin nhắn: đủ tên, size, tiền từng món"); ok(tien(tong) in txt, "tin nhắn: đúng tổng tiền")
+        ok(len(dong) == 2 and all((p.get("display_title") or p["title"]) in d and "42" in d and tien(v["price"] * sl) in d for (p, v), d, sl in zip(ds, dong, (2, 1))), "tin nhắn: đủ tên, size, tiền từng món"); ok("Tổng" not in txt and "http" not in txt, "tin nhắn không có dòng Tổng, không link (chủ shop yêu cầu 25/12)")
         ma = [m for p, v in ds for m in (p["id"], v["sku"]) if m in re.sub(r"https?://\S+", "", txt)]; ok(not ma, f"tin nhắn không ghi mã sản phẩm {ma}")
         cam = re.findall(r"giao hàng|\bship\b|phí giao|gửi hàng|ghé lấy|ghé shop nhận|giữ hàng cho", (txt + pg.inner_text("body")).lower()); ok(not cam, f"không có câu chủ shop cấm {cam}")
         with c.expect_page() as moi: pg.click("#zs")

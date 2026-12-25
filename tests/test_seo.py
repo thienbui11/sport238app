@@ -58,7 +58,9 @@ for p in prods:
         can = re.search(r'<link rel="canonical" href="([^"]*)"', h)
         if not can or can.group(1) != f"{SITE}/san-pham/{p['id']}/": bad.append(f"{p['id']}: canonical")
         img = meta(h, "property", "og:image") or ""
-        if not img.startswith(SITE + "/"): bad.append(f"{p['id']}: og:image '{img}'")
+        # ảnh dán bằng link trang khác mà lúc xuất web chưa tải về được thì web giữ đúng link đó (export_next.py)
+        con_ngoai = {u for k, v in data.get("images", {}).items() if k.split(":")[0] == p["id"] for u in v if u.startswith("https://")}
+        if not img.startswith(SITE + "/") and img not in con_ngoai: bad.append(f"{p['id']}: og:image '{img}'")
 ok(not bad, f"{len(prods)} trang sản phẩm: title, description, og, JSON-LD, nội dung có sẵn trong HTML (lỗi: {bad[:4]})")
 ok(len(titles) == len(prods) and len(descs) == len(prods), "mỗi trang sản phẩm có title và description riêng")
 

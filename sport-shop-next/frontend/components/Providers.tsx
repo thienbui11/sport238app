@@ -52,8 +52,6 @@ const toVM = (d: ApiCatalog) => {
   }
   return vm;
 };
-/** Đường dẫn ảnh đầy đủ (để shop bấm mở được từ tin nhắn) */
-export const absUrl = (u: string) => (/^https?:/.test(u) || typeof window === "undefined" ? u : location.origin + u);
 
 export default function Providers({ site, children }: { site: Site; children: ReactNode }) {
   const router = useRouter();
@@ -146,11 +144,12 @@ export default function Providers({ site, children }: { site: Site; children: Re
     setCart((list) => list.map((x) => (x.id === id ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0));
   };
   const total = items.reduce((a, i) => a + i.price * i.qty, 0);
+  /** Tin nhắn chỉ có lời chào và các món: không link ảnh, không dòng Tổng, không câu nhờ xác nhận (chủ shop yêu cầu 25/12/2026); hình thì khách dán bằng nút "Sao chép hình" */
   const orderText = () => {
     if (items.length === 0) return "Chào shop, mình muốn hỏi về sản phẩm ạ.";
     const over = items.some((i) => i.qty > i.stock);
-    const lines = items.map((i, n) => `${n + 1}. ${i.name}${i.lb ? " – " + i.lb : ""} x${i.qty} = ${money(i.price * i.qty)}${i.qty > i.stock ? ` (vượt tồn kho trên web, web ghi còn ${i.stock})` : ""}${i.img ? `\n   Ảnh: ${absUrl(i.img)}` : ""}`);
-    return `Chào shop, mình muốn đặt:\n${lines.join("\n")}${over ? "\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn." : ""}\nTổng: ${money(total)}\nShop xác nhận giúp mình nhé!`;
+    const lines = items.map((i, n) => `${n + 1}. ${i.name}${i.lb ? " – " + i.lb : ""} x${i.qty} = ${money(i.price * i.qty)}${i.qty > i.stock ? ` (vượt tồn kho trên web, web ghi còn ${i.stock})` : ""}`);
+    return `Chào shop, mình muốn đặt:\n${lines.join("\n")}${over ? "\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn." : ""}`;
   };
   const cartLink = () => `${location.origin}/?gio=${packCart(cart)}`;
   const takeIncoming = (mode: "replace" | "merge" | "skip") => {

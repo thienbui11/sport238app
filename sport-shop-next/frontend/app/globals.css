@@ -391,6 +391,7 @@ footer .fnote{grid-column:1/-1;padding-top:var(--sp-4);border-top:1px solid rgba
 .ordh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2);font-size:var(--fs-md)}
 .cpb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--surface);font-weight:600;font-size:var(--fs-md)}
 .cpb:hover{border-color:var(--brand-ink);color:var(--brand-ink)}
+.cpb.hinh{width:100%;justify-content:center;margin-top:var(--sp-2)}
 #ordtxt{display:block;width:100%;padding:var(--sp-2) 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:12.5px/1.5 var(--chu);resize:vertical}
 .cpok{display:flex;gap:6px;margin-top:var(--sp-2);padding:var(--sp-2) 10px;border-radius:var(--r-sm);font-size:var(--fs-sm);line-height:1.45}
 .cpok .i{margin-top:2px}

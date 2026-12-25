@@ -6,7 +6,7 @@ Dữ liệu lấy lúc build từ trang quản trị đang chạy (giống expor
 Cách dùng:  python tools/export_next.py [--server http://localhost:3000] [--out dist] [--site-url https://ten-mien.vn] [--updated 24/11/2026]
 Cần: Node.js và thư mục sport-shop-next/frontend/node_modules (chạy "npm install" một lần trong thư mục đó).
 Lần build cần mạng để tải phông chữ Be Vietnam Pro; mất mạng thì công cụ báo lỗi (cập nhật hằng ngày sẽ tự dùng bản HTML dự phòng)."""
-import argparse, datetime, json, os, pathlib, shutil, subprocess, sys, urllib.request
+import argparse, concurrent.futures, contextlib, datetime, hashlib, http.server, io, json, os, pathlib, shutil, subprocess, sys, threading, urllib.parse, urllib.request
 
 APP = pathlib.Path(__file__).resolve().parent.parent
 FRONT = APP.parent / "sport-shop-next" / "frontend"
@@ -49,20 +49,78 @@ def phang_rsc(out):
     return n
 
 
+def tai_anh_ngoai(links, kho):
+    """Ảnh dán bằng link trang khác (trang quản trị cho phép): tải một bản vào kho ảnh của shop, đổi sang WebP như ảnh nạp thường.
+    Nhờ vậy khách chép/gửi được hình thật (trình duyệt cấm đọc ảnh của trang khác) và ảnh không mất khi trang kia xóa.
+    Trả về {link: "/uploads/…"}; link nào không tải được thì không có trong kết quả (web vẫn dùng link cũ)."""
+    if not links:
+        return {}
+    from nap_anh import to_webp
+
+    def mot(u):
+        f = kho / ("ngoai-" + hashlib.sha256(u.encode()).hexdigest()[:20] + ".webp")
+        try:
+            if not f.is_file():
+                q = urllib.request.Request(urllib.parse.quote(u, safe=":/?#[]@!$&'()*+,;=%~"), headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(q, timeout=10) as r:
+                    data, _ = to_webp(io.BytesIO(r.read(20_000_000)))
+                tam = f.with_suffix(".tmp"); tam.write_bytes(data); tam.replace(f)
+            return [(u, "/uploads/" + f.name)]
+        except Exception:   # mất mạng, trang chặn, không phải ảnh… → giữ link cũ, không dừng xuất web
+            return []
+    kho.mkdir(parents=True, exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        return dict(x for kq in ex.map(mot, sorted(set(links))) for x in kq)
+
+
+@contextlib.contextmanager
+def nguon(server, sp, thay):
+    """Địa chỉ dữ liệu cho Next.js lúc build: y như trang quản trị, riêng link ảnh ngoài đổi thành ảnh trên web của shop.
+    Chỉ mở trên máy này trong lúc build; không sửa dữ liệu trong trang quản trị."""
+    if not thay:
+        yield server
+        return
+    moi = dict(sp, images={k: [thay.get(u, u) for u in v] for k, v in sp.get("images", {}).items()})
+    than = json.dumps(moi, ensure_ascii=False).encode()
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+
+        def do_GET(self):
+            try:
+                if self.path.split("?")[0] == "/api/products": ma, b = 200, than
+                else:
+                    with urllib.request.urlopen(server + self.path, timeout=30) as r: ma, b = r.status, r.read()
+            except OSError: ma, b = 502, b"{}"
+            self.send_response(ma); self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try: yield f"http://127.0.0.1:{s.server_port}"
+    finally: s.shutdown(); s.server_close()
+
+
 def export(server="http://localhost:3000", out="dist", site_url="", updated=None, quiet=False):
     server = server.rstrip("/")
     out = pathlib.Path(out) if pathlib.Path(out).is_absolute() else APP / out
     if not available():
         raise SystemExit("Chưa cài thư viện cho bản Next.js: mở sport-shop-next/frontend và chạy 'npm install'.")
     with urllib.request.urlopen(server + "/api/products", timeout=30) as r:
-        if not json.load(r).get("products"):
-            raise SystemExit("Không có sản phẩm nào để xuất. Hãy nhập dữ liệu từ Sapo vào trang quản trị trước.")
-    env = dict(os.environ, XUAT_TINH="1", API_URL=server, SITE_URL=(site_url or "").rstrip("/"),
+        sp = json.load(r)
+    if not sp.get("products"):
+        raise SystemExit("Không có sản phẩm nào để xuất. Hãy nhập dữ liệu từ Sapo vào trang quản trị trước.")
+    up_src = pathlib.Path(os.environ.get("DATA_DIR") or APP / "data") / "uploads"
+    ngoai = {u for v in sp.get("images", {}).values() for u in v if u.startswith(("http://", "https://"))}
+    thay = tai_anh_ngoai(ngoai, up_src)
+    if len(thay) < len(ngoai):
+        print(f"{len(ngoai) - len(thay)} ảnh dán bằng link trang khác chưa tải về được, web vẫn dùng link cũ.")
+    env = dict(os.environ, XUAT_TINH="1", SITE_URL=(site_url or "").rstrip("/"),
                CAP_NHAT_NGAY=updated or datetime.date.today().strftime("%d/%m/%Y"), NEXT_TELEMETRY_DISABLED="1")
     shutil.rmtree(FRONT / ".next", ignore_errors=True)   # tránh lẫn bản build cũ
     shutil.rmtree(FRONT / "out", ignore_errors=True)
     t = datetime.datetime.now()
-    r = subprocess.run("npm run build", cwd=FRONT, env=env, shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with nguon(server, sp, thay) as api:
+        r = subprocess.run("npm run build", cwd=FRONT, env=dict(env, API_URL=api), shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise SystemExit("Build Next.js thất bại:\n" + (r.stdout + r.stderr)[-3000:])
     src = FRONT / "out"
@@ -74,7 +132,6 @@ def export(server="http://localhost:3000", out="dist", site_url="", updated=None
     data = check_public(out / "products.json")
     (out / "_headers").write_text(HEADERS + "/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n", encoding="utf-8")
     # chép ảnh sản phẩm đang dùng
-    up_src = pathlib.Path(os.environ.get("DATA_DIR") or APP / "data") / "uploads"
     (out / "uploads").mkdir(exist_ok=True)
     n_img = 0
     for urls in data.get("images", {}).values():

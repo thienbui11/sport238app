@@ -66,7 +66,7 @@ def run(label,viewport,touch=False):
         txt=pg.input_value("#ordtxt")
         print("\n----- TIN NHẮN -----\n"+txt+"\n--------------------")
         ok("Chào shop, mình muốn đặt" in txt and "Size "+size_ok["option1"] in txt and size_ok["sku"] not in txt,"tin nhắn có tên, size; không ghi mã sản phẩm (chủ shop yêu cầu 25/11)")
-        ok("Tổng:" in txt and "Shop xác nhận giúp mình" in txt and not re.search(r"(?i)giữ hàng|nhận hàng|ghé shop",txt),"tin nhắn có tổng tiền, không còn câu giữ hàng/ghé shop nhận hàng")
+        ok(not re.search(r"(?i)Ảnh:|http|Tổng:|Shop xác nhận giúp|giữ hàng|nhận hàng|ghé shop",txt),"tin nhắn chỉ có lời chào và các món: không link ảnh, không dòng Tổng, không câu nhờ xác nhận (chủ shop yêu cầu 25/12)")
         ok(not any(w in txt.lower() for w in ["ship","giao hàng","phí giao"]),"tin nhắn không có chữ ship/giao hàng")
         ok(pg.is_visible("#ordbox") and pg.is_visible("#cp"),"có khung tin nhắn và nút 'Sao chép đơn hàng'")
         # --- 4. sao chép đơn ---

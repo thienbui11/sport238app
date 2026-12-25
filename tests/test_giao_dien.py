@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 B = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000").rstrip("/")
 try: api = json.load(urllib.request.urlopen(B + "/api/products"))
 except Exception: api = json.load(urllib.request.urlopen(B + "/products.json"))
-prods = api["products"]; fails = []; errs = []
+prods = api["products"]; anh = api.get("images") or {}; fails = []; errs = []
 
 
 def ok(c, m):
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     ok(ph and all(ph), f"{len(ph)} thẻ: có ảnh thật hoặc ô giữ chỗ bằng SVG (không emoji, không chữ)")
     css = pg.evaluate("[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\\n')}catch(e){return ''}}).join('\\n')")
     ok(not EMOJI.search(css), "CSS không chèn emoji (content: …)")
-    red = next((p for p in prods if len(colors(p)) == 1 and re.search(r"(?i)\bđỏ\b", p.get("display_title") or p["title"]) and not re.search(r"(?i)đô", p.get("display_title") or p["title"])), None)
+    red = next((p for p in prods if len(colors(p)) == 1 and not any(k.split(":")[0] == p["id"] for k in anh) and re.search(r"(?i)\bđỏ\b", p.get("display_title") or p["title"]) and not re.search(r"(?i)đô", p.get("display_title") or p["title"])), None)
     if red:
         pg.fill("#q", red["id"]); pg.wait_for_timeout(200)
         fill = pg.evaluate("(id)=>{const s=document.querySelector(`#grid .card[data-pid='${id}'] .ph svg`);return s&&s.style.getPropertyValue('--a')}", red["id"])

@@ -322,7 +322,7 @@ function total(){return cart.reduce(function(a,i){return a+(VM[i.id]?VM[i.id].v.
 function orderText(){var ls=cart.filter(function(i){return VM[i.id]});if(!ls.length)return"Chào shop, mình muốn hỏi về sản phẩm ạ.";
  var over=false,lines=ls.map(function(i,n){var m=VM[i.id],o=i.qty>m.v.stock;if(o)over=true;
   return(n+1)+". "+m.p.name+(i.lb?" – "+i.lb:"")+" x"+i.qty+" = "+money(m.v.price*i.qty)+(o?" (vượt tồn kho trên web, web ghi còn "+m.v.stock+")":"")});
- return"Chào shop, mình muốn đặt:\n"+lines.join("\n")+(over?"\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn.":"")+"\nTổng: "+money(total())+"\nShop xác nhận giúp mình nhé!"}
+ return"Chào shop, mình muốn đặt:\n"+lines.join("\n")+(over?"\nLưu ý: có món số lượng vượt tồn kho trên web, nhờ shop kiểm tra lại khi chốt đơn.":"")}
 function hasItems(){return cart.some(function(i){return VM[i.id]})}
 function renderCart(){var n=cart.reduce(function(a,i){return a+i.qty},0),has=hasItems();
  $("#cn").textContent=n;$("#cn").hidden=!n;$("#bcn").textContent=n;$("#bcn").hidden=!n;
