@@ -18,10 +18,11 @@ Cài đặt qua tệp .env cùng thư mục với package.json (hoặc biến m�
   TAI_VE           thư mục Tải về để tự lấy file Sapo (mặc định Downloads của máy; đặt TAI_VE=khong để tắt)
   DATA_DIR         thư mục dữ liệu của trang quản trị (mặc định data) – nơi sao lưu
   SITE_URL         địa chỉ web thật, vd https://sport238.vn (để chia sẻ Facebook/Zalo có logo)
-  DEPLOY_CMD       lệnh đưa dist lên hosting, vd: npx wrangler pages deploy dist --project-name=sport238
+  DEPLOY_CMD       lệnh đưa dist lên hosting, vd: npx wrangler pages deploy dist --project-name=sport238 --branch=dev
+                   (thiếu --branch thì tự thêm nhánh chính dev; đưa xong mở SITE_URL xem web đã đổi thật chưa)
   XUAT_WEB=html    luôn xuất bằng bản HTML dự phòng
 Cần: pip install pandas openpyxl"""
-import datetime, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, pathlib, re, secrets, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 APP = HERE.parent
@@ -73,6 +74,41 @@ def xuat_web(env, server, updated, out="dist"):
         else:
             log("Chưa cài thư viện Next.js (sport-shop-next/frontend: npm install), dùng bản HTML.")
     return export_static.export(server, out, site, updated, quiet=True), "HTML"
+
+
+NHANH_CHINH = "dev"          # nhánh chính của dự án Cloudflare Pages (chủ shop yêu cầu 25/11/2026)
+DAU_BAN = "ban-web.txt"      # mỗi lần xuất ghi một mã mới vào web để biết web thật đang là bản nào
+
+
+def lenh_dua_len(cmd):
+    """wrangler thiếu --branch thì lấy nhánh git đang mở trên máy: khác nhánh chính là web chỉ lên bản XEM THỬ mà vẫn báo xong → luôn ghi rõ nhánh."""
+    if "--branch" in cmd: return cmd
+    return re.sub(r"(\bwrangler(?:\.cmd)?(?:@\S+)?\s+pages\s+deploy)\b", rf"\1 --branch={NHANH_CHINH}", cmd, count=1)
+
+
+def chay_dua_len(cmd, env):
+    """Chạy lệnh đưa lên. Trả về (mã, các địa chỉ web mà lệnh in ra)."""
+    env = {k: v for k, v in env.items() if v or not k.startswith("CLOUDFLARE_")}   # dòng để trống thì bỏ, để wrangler dùng đăng nhập 'wrangler login'
+    if sys.stdout and sys.stdout.isatty():      # người ngồi trước cửa sổ lệnh: để nguyên cho wrangler hỏi đăng nhập được
+        return subprocess.run(cmd, shell=True, cwd=APP, env=env).returncode, []
+    p = subprocess.Popen(cmd, shell=True, cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    noi, ma = [], getattr(sys.stdout, "encoding", None) or "utf-8"
+    for d in p.stdout:
+        print(d.rstrip("\n").encode(ma, "replace").decode(ma), flush=True); noi += re.findall(r"https://[\w.-]+\.(?:pages|workers)\.dev", d)
+    return p.wait(), list(dict.fromkeys(noi))
+
+
+def web_da_doi(site, ma, cho=90):
+    """Mở web thật xem đã là bản vừa xuất chưa (chờ tối đa `cho` giây). True / False / None = không xem được (mất mạng, web chặn)."""
+    het = time.monotonic() + cho
+    while True:
+        try:
+            r = urllib.request.Request(f"{site.rstrip('/')}/{DAU_BAN}?x={time.time_ns()}", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(r, timeout=20) as f: kq = f.read(200).decode("utf-8", "replace").strip() == ma
+        except urllib.error.HTTPError as e: kq = False if e.code == 404 else None
+        except OSError: kq = None
+        if kq or time.monotonic() >= het: return kq
+        time.sleep(min(3, max(0.2, het - time.monotonic())))
 
 
 def _path(env, key, default):
@@ -204,16 +240,26 @@ def main(args=None):
         st = data_dir / "last_import.txt"
         updated = st.read_text(encoding="utf-8").strip() if st.exists() else datetime.date.today().strftime("%d/%m/%Y")
         out, kind = xuat_web(env, server, updated, env.get("THU_MUC_XUAT") or "dist")
+        ma = f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(4)}"
+        (pathlib.Path(out) / DAU_BAN).write_text(ma + "\n", encoding="utf-8")
         log(f"Đã xuất web tĩnh ({kind}) vào {out} (tồn kho ngày {updated}).")
     finally:
         if tam: tam.terminate(); tam.wait(10)
-    cmd = env.get("DEPLOY_CMD", "").strip()
+    cmd = lenh_dua_len(env.get("DEPLOY_CMD", "").strip())
     if cmd:
         log(f"Đưa lên hosting: {cmd}")
-        # env có cả biến trong .env (vd CLOUDFLARE_API_TOKEN); dòng để trống thì bỏ, để wrangler dùng đăng nhập 'wrangler login'
-        r = subprocess.run(cmd, shell=True, cwd=APP, env={k: v for k, v in env.items() if v or not k.startswith("CLOUDFLARE_")})
-        log("Đưa lên hosting " + ("thành công." if r.returncode == 0 else f"THẤT BẠI (mã {r.returncode})."))
-        return r.returncode
+        ma_loi, noi = chay_dua_len(cmd, env)      # env có cả biến trong .env (vd CLOUDFLARE_API_TOKEN)
+        if ma_loi:
+            log(f"Đưa lên hosting THẤT BẠI (mã {ma_loi})."); return ma_loi
+        site = env.get("SITE_URL", "").strip()
+        if site: log(f"Đang mở {site} xem web đã đổi chưa …")
+        doi = web_da_doi(site, ma, float(env.get("CHO_WEB_DOI") or 90)) if site else None
+        if doi is False:
+            log(f"WEB CHÍNH CHƯA ĐỔI: lệnh đưa lên báo xong nhưng {site} vẫn là bản cũ." + (f" Nơi vừa đưa lên: {', '.join(noi)}." if noi else "")
+                + " Kiểm tra dòng DEPLOY_CMD trong tệp .env (đúng tên dự án, --branch=dev) và tài khoản Cloudflare đang đăng nhập trên máy này.")
+            return 5
+        log("Đưa lên hosting thành công." + (f" Đã mở {site} kiểm tra: web đã đổi sang bản vừa xuất." if doi else f" Chưa kiểm tra được {site} (mất mạng?), anh/chị mở web xem lại." if site else ""))
+        return 0
     log("Chưa đặt DEPLOY_CMD: hãy tải thư mục dist lên hosting (xem HUONG-DAN-DUA-LEN-MANG.md).")
     return 0
 

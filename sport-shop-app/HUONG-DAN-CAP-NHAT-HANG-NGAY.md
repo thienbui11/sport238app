@@ -59,7 +59,7 @@ Bấm chuột phải vào **`dat-lich.ps1`** → *Run with PowerShell*. Mặc đ
 | `MAU_FILE=` | Mẫu tên file nhận. Thư mục riêng: `*.xlsx` (nhận cả file đổi tên, file cũ) | `danh_sach_san_pham*.xlsx` (chỉ file xuất trong 24 giờ) |
 | `INBOX=` | Thư mục bỏ file Excel bằng tay | `inbox` |
 | `XUAT_WEB=html` | Luôn xuất bằng bản HTML dự phòng | Next.js, lỗi thì HTML |
-| `DEPLOY_CMD=` | Lệnh đưa web lên mạng sau khi xuất | không đưa |
+| `DEPLOY_CMD=` | Lệnh đưa web lên mạng sau khi xuất (thiếu `--branch` thì tự thêm `--branch=dev`). Đưa xong, máy tự mở `SITE_URL` xem web đã đổi thật chưa | không đưa |
 
 ## Tự lấy dữ liệu từ Sapo (chưa làm được, ghi lại để sau)
 

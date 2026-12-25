@@ -50,6 +50,7 @@ Nguồn: [Cloudflare Pages – Limits](https://developers.cloudflare.com/pages/p
    - PowerShell báo "running scripts is disabled": gõ `npx.cmd` thay cho `npx`.
    - `wrangler login` mở trình duyệt để anh/chị đăng nhập Cloudflare và bấm cho phép (chỉ một lần trên máy này).
    - Tên dự án `sport238` đã có người dùng thì đổi tên khác, và dùng đúng tên đó ở các lệnh sau.
+   - Từ 25/12/2026 nút cập nhật tự thêm `--branch=dev` nếu tệp `.env` thiếu, và chỉ báo thành công khi web thật đã đổi. Gõ lệnh bằng tay thì vẫn phải ghi.
    - Luôn ghi `--branch=dev` (trùng nhánh chính đã tạo). Thiếu nó, máy đang dùng git ở nhánh khác thì web chỉ lên **bản xem thử**, không phải web chính.
 4. Mở địa chỉ `https://sport238.pages.dev` (hoặc tên dự án của anh/chị) trên **điện thoại thật**: chọn size, thêm giỏ, sao chép đơn, mở Zalo, mở Messenger.
 

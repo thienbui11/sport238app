@@ -59,6 +59,7 @@ Mở tab **Cập nhật web** để xem lý do:
 | "Đã dừng … số sản phẩm giảm mạnh" | Trong Sapo có thể đang lọc theo loại/kho. Bỏ lọc, xuất lại. Chắc chắn file đúng thì bấm **"Vẫn nhập file này"** |
 | "FILE KHÔNG DÙNG ĐƯỢC" | Xuất lại file trong Sapo (chọn **Tất cả sản phẩm**) |
 | "Bị lỗi" / "Đưa lên … thất bại" | Kiểm tra mạng, bấm **"Cập nhật web"** lại. Vẫn lỗi thì chụp màn hình gửi người phụ trách |
+| "WEB CHÍNH CHƯA ĐỔI" | Máy đã chạy xong lệnh đưa lên nhưng web vẫn là bản cũ (sai nhánh, sai dự án hoặc sai tài khoản Cloudflare). Chụp màn hình gửi người phụ trách |
 
 - Giá và tồn kho **chỉ sửa trong Sapo**.
 - Tắt/bật tự động: tab **Cập nhật web** → hai ô "Tự cập nhật khi có file Sapo mới", "Sửa xong tự đưa lên web".
