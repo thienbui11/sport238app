@@ -42,11 +42,13 @@ for (const p of ps) for (const id of ["", ...ids, M.CHUA_GHI]) for (const s of [
     else if (hop && con(p, own.c, s)) xet("lọc size sau: đổi sang size đang lọc, giữ màu khách đã bấm", t.c === own.c && t.s === s, () => ({ ...vd(), own, t }));
     else xet("khách bấm màu không hợp bộ lọc: chuyển sang thứ chọn sẵn, còn hàng", JSON.stringify(t) === JSON.stringify(san), () => ({ ...vd(), own, t }));
   }
+  else xet("không có gì hợp bộ lọc: giữ thứ khách đã bấm", t === own, () => ({ ...vd(), own, t }));
   const sau = { ...own, dau: M.dauLoc(id, s) }; xet("khách bấm SAU khi lọc: theo khách, kể cả màu, size ngoài bộ lọc", M.chonTren(p, sau, id, s) === sau, vd);
   // web tự chọn ở lần lọc khác: coi như không có, chỉ còn lựa chọn thật của khách (nếu có)
   const web = (cu) => M.tuChon({ c: lay(p.colors), s: lay(p.sizes) || null }, cu, "lần lọc khác"), kq = (o) => JSON.stringify(M.chonTren(p, o, id, s));
   xet("thứ web tự chọn không dính sang lần lọc sau", kq(web(undefined)) === JSON.stringify(san) && kq(web(own)) === JSON.stringify(t) && kq(web(web(own))) === JSON.stringify(t) && kq(web(web(undefined))) === JSON.stringify(san), () => ({ ...vd(), own }));
 }
+xet("chữ trên nút đang lọc màu", M.NHOM_MAU.every((n) => M.tenLocMau(n.id) === `Màu ${n.label.toLowerCase()}`) && M.tenLocMau(M.CHUA_GHI) === "Chưa ghi màu", () => M.tenLocMau(M.CHUA_GHI));
 for (let i = 0; i < 60; i++) { const ds = i ? ps.filter(() => r() < 0.3) : ps, d = M.demMau(ds);
   for (const id of ids) { const n = ds.filter((p) => p.colors.some((c) => con(p, c, "") && nhom(p, c).has(id))).length; xet("số ghi cạnh màu = số món hiện ra; màu không có món thì ẩn", (d.find((x) => x.id === id)?.n ?? 0) === n && !(d.some((x) => x.id === id) && !n), () => ({ id, n })); } }
 { const thu = (a) => [...a].sort((x, y) => S.sizeKey(x) - S.sizeKey(y)).join(" "); xet("thứ tự size", thu(["3XL", "XL", "S", "4XL", "XXL", "M", "L"]) === "S M L XL XXL 3XL 4XL" && thu(["42", "39", "S", "5"]) === "5 39 42 S", () => thu(["3XL", "XL", "S", "4XL", "XXL", "M", "L"])); }

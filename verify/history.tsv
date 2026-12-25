@@ -13,3 +13,10 @@ ts	id	event	commit	hash	note	result
 2026-12-25T02:24:24Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 82, survived 8, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 82 of 90
 2026-12-25T02:36:02Z	lac-dung-han	run	36351b2	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
 2026-12-25T02:36:02Z	loc-mau-con-hang	run	36351b2	c95f324b39c0196e	exit 0, 0.4 s	holds
+2026-12-25T02:55:43Z	lac-dung-han	run	d877dea	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:55:43Z	loc-mau-con-hang	run	d877dea	c7d36dd09d3b99d8	exit 0, 0.7 s	holds
+2026-12-25T02:56:10Z	loc-mau-con-hang	amend	d877dea	c7d36dd09d3b99d8	was {"property":"Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc, số ghi cạnh màu bằng số món hiện ra","covers":"sport-shop-next/frontend/lib/mau.ts","command":"node verify/mau.mjs","level":"sampled"} evidence: Bản chấm vòng 1 F1: size web chọn sẵn dính sang lần lọc sau làm thêm nhầm size vào giỏ. Quy tắc mới: ai nói sau cùng thì theo người đó	unchecked
+2026-12-25T02:56:59Z	loc-mau-con-hang	mutate	d877dea	c7d36dd09d3b99d8	killed 154, survived 25, invalid 0. 179 planted. Report in verify/mutation/loc-mau-con-hang.txt	killed 154 of 179
+2026-12-25T02:57:08Z	lac-dung-han	run	d877dea	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:57:08Z	loc-mau-con-hang	run	d877dea	c7d36dd09d3b99d8	exit 0, 0.7 s	holds
+2026-12-25T02:57:58Z	loc-mau-con-hang	mutate	d877dea	c7d36dd09d3b99d8	killed 156, survived 23, invalid 0. 179 planted. Report in verify/mutation/loc-mau-con-hang.txt	killed 156 of 179
