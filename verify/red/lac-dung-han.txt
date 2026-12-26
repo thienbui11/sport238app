@@ -1,0 +1,19 @@
+# made by 100x verify mutate
+# command: node verify/lac.mjs
+# defect: sport-shop-next/frontend/lib/lac.ts:6 number: 0.06 becomes 1.06
+# exit: 1
+# digest: 575c7d477acc3180
+FAIL  lac-dung-han. a planted defect made the check fail at sport-shop-next/frontend/lib/lac.ts:6: number: 0.06 becomes 1.06 (exit 1)
+ok   đẩy: góc chưa đổi: 60000 lần thử
+ok   đẩy xong tốc độ không quá 180: 57596 lần thử
+ok   góc luôn trong giới hạn: 226842 lần thử
+ok   đẩy nhẹ: tốc độ cộng đúng lực: 23025 lần thử
+ok   chạm giới hạn thì không cố đi tiếp ra ngoài: 4373 lần thử
+ok   máy khựng lâu: chỉ tính như 0,1 giây: 1500 lần thử
+ok   thời gian đứng hoặc lùi: giữ nguyên: 1500 lần thử
+ok   ngừng đẩy: về đúng 0 trong 4 giây: 1500 lần thử
+ok   đang lắc mạnh thì không dừng đột ngột (> 0,8 giây): 931 lần thử
+ok   đẩy bằng số lạ: giữ nguyên: 2404 lần thử
+FAIL lắc qua lại ít nhất 3 lần: 5 lần thử – ví dụ sai: {"v":40,"doi":2}
+ok   đẩy mạnh hơn 40 thì thấy được (góc ≥ 3°): 5 lần thử
+con lắc: SAMPLED, 1 quy tắc SAI

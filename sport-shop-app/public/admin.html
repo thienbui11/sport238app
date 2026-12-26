@@ -1,108 +1,279 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quản trị – SPORT 238</title>
+<meta name="robots" content="noindex,nofollow">
 <style>
-:root{--bg:#f6f2f2;--sf:#fff;--ink:#232326;--mu:#6b6264;--ln:#e6dcde;--ac:#a3122a;--rd:#c81e3a}
-@media(prefers-color-scheme:dark){:root{--bg:#151213;--sf:#1f1a1b;--ink:#f3eeee;--mu:#b3a8aa;--ln:#3a2b2e;--rd:#ff7a8a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-header{background:#232326;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center}header b{font-size:18px;margin-right:auto}
-main{max-width:1060px;margin:0 auto;padding:20px}.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:18px;margin-bottom:16px}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:8px;padding:8px 14px}
-button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
-input[type=text],input[type=password],input[type=search],textarea,select{padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-textarea{min-height:110px;resize:vertical}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#232326;color:#fff}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar input{flex:1 1 220px;width:auto}.bar select{width:auto}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{border-radius:99px;padding:5px 14px}.chips button[aria-pressed=true]{background:#232326;color:#fff;border-color:#232326}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln);vertical-align:middle}tr.r{cursor:pointer}tr.r:hover{background:var(--bg)}
-.mu{color:var(--mu);font-size:13px}.bad{color:var(--rd)}
-.tn{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--ln);display:block}
-.bd{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:2px 4px 0 0;border:1px solid var(--ln)}.bd.w{border-color:var(--rd);color:var(--rd)}.bd.f{background:var(--ac);border-color:var(--ac);color:#fff}
-dialog{border:0;border-radius:14px;max-width:960px;width:96vw;background:var(--sf);color:var(--ink);padding:0}dialog::backdrop{background:rgba(5,15,28,.6)}
-.dh{padding:14px 20px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center}.dh h3{margin:0;flex:1}
-.db{padding:16px 20px;display:grid;grid-template-columns:1fr 1.25fr;gap:22px;max-height:68vh;overflow:auto}@media(max-width:760px){.db{grid-template-columns:1fr}}
-.df{padding:12px 20px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-label.l{display:block;margin:12px 0 4px;font-weight:600}label.ck{display:flex;gap:8px;align-items:center;margin:8px 0}
-.th{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.th>div{width:96px}.th img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--ln);display:block}
-.th .ct{display:flex;gap:2px;margin-top:4px}.th .ct button{flex:1;padding:2px 0}.th .main{font-size:11px;color:#fff;background:var(--ac);border-radius:99px;text-align:center;margin-top:4px}
-.dz{display:block;border:2px dashed var(--ln);border-radius:12px;padding:16px;text-align:center;color:var(--mu);cursor:pointer}.dz.on{border-color:var(--ac);background:var(--bg)}
-.row{display:flex;gap:8px;margin:8px 0}.vt{font-size:13px}.vt th,.vt td{padding:4px 6px}
+/* Trang quản trị SPORT 238 – cùng bộ màu với cửa hàng (đỏ đô + xám đen), có chế độ tối.
+   Bản sao giống hệt: sport-shop-next/frontend/public/admin/index.html (dùng chung cho máy chủ Node và Spring Boot). */
+:root{--bg:#f5f3f3;--sf:#fff;--sf2:#f0eded;--ink:#1c1b1d;--mu:#5e585a;--ln:#e5e0e1;--ln2:#c4bcbe;--ac:#a3122a;--ac2:#7f0d1f;--acs:#f9e8eb;--aci:#a3122a;--dark:#232326;
+ --ok:#17733f;--okb:#e2f4e9;--warn:#8a5300;--warnb:#fff2d9;--bad:#c0182f;--r:12px;--sh:0 1px 2px rgba(0,0,0,.06),0 4px 14px -6px rgba(0,0,0,.12);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121113;--sf:#1b191b;--sf2:#252225;--ink:#f3eff0;--mu:#b4abad;--ln:#332e31;--ln2:#544c4f;--ac:#c4283f;--ac2:#a51d32;--acs:#3b1a21;--aci:#ff8a9a;--dark:#0d0c0e;
+ --ok:#5fd08f;--okb:#12301f;--warn:#f5c15c;--warnb:#33270f;--bad:#ff7b8d;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--aci);outline-offset:2px}
 [hidden]{display:none!important}
+.mu{color:var(--mu);font-size:13px}.bad{color:var(--bad);font-weight:700}
+/* đầu trang */
+.top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff}
+.top .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.top img{border-radius:50%;flex:none}.top b{font-size:17px;margin-right:auto;line-height:1.2}
+.top a{color:#ffb3bd;font-weight:600;white-space:nowrap}
+.top button{min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+main{max-width:1120px;margin:0 auto;padding:16px}
+/* nút, ô nhập */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1.5px solid var(--ln2);border-radius:10px;background:var(--sf);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--aci)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--ac2);border-color:var(--ac2)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+input[type=text],input[type=password],input[type=search],textarea,select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--ln2);border-radius:10px;background:var(--sf);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label.l{display:block;margin:14px 0 6px;font-weight:600}
+label.ck{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:600;cursor:pointer}label.ck input{width:20px;height:20px;accent-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.login{max-width:400px;margin:48px auto}.login h2{margin:0 0 12px}
+/* thẻ chọn mục */
+.tabs{display:flex;gap:4px;padding:4px;margin-bottom:14px;background:var(--sf2);border-radius:12px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--mu);font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
+/* danh sách sản phẩm */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) minmax(150px,210px);gap:8px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chips button{min-height:36px;padding:0 12px;border:1.5px solid var(--ln);border-radius:999px;background:var(--sf);font-size:14px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sf)}
+.bulk{position:sticky;top:60px;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px;margin:0 0 10px;border-radius:12px;background:var(--acs);border:1px solid var(--ac)}
+.bulk b{margin-right:6px}.bulk select{width:auto;min-height:36px;font-size:14px}
+.tw{border:1px solid var(--ln);border-radius:12px;overflow:visible;overflow:clip}
+table{width:100%;border-collapse:collapse}
+.pt th,.pt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.pt thead th{background:var(--sf2);font-size:13px;color:var(--mu);font-weight:600;position:sticky;top:60px;z-index:5}
+.pt tr.r{cursor:pointer}.pt tr.r:hover{background:var(--sf2)}.pt tr.r.on{background:var(--acs)}
+.pt td.c,.pt th.c{width:44px}.pt input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);cursor:pointer}
+.tn{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--sf2);border:1px solid var(--ln);display:block}
+.lnk{display:block;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-align:left;cursor:pointer}
+.lnk:hover{color:var(--aci);text-decoration:underline}
+.bd{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;border:1px solid var(--ln2)}
+.bd.w{border-color:var(--warn);color:var(--warn);background:var(--warnb)}.bd.x{border-color:var(--bad);color:var(--bad)}.bd.f{background:var(--ac);border-color:var(--ac);color:#fff}
+/* hộp sửa sản phẩm */
+dialog{border:0;border-radius:16px;max-width:980px;width:96vw;background:var(--sf);color:var(--ink);padding:0;box-shadow:0 20px 60px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,8,10,.6)}
+.dh{padding:12px 16px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center}.dh h3{margin:0;flex:1;font-size:18px}
+.db{padding:14px 16px;display:grid;grid-template-columns:1fr 1.2fr;gap:22px;max-height:70vh;overflow:auto}
+.df{padding:12px 16px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.th{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.th>div{width:100px}
+.th img{width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--ln);display:block;cursor:zoom-in}
+.th .ct{display:flex;gap:2px;margin-top:4px}.th .ct button{flex:1;min-height:32px;padding:0;border:1px solid var(--ln);border-radius:8px;background:var(--sf);cursor:pointer}
+.th .main{font-size:11px;color:#fff;background:var(--ac);border-radius:999px;text-align:center;margin-top:4px}
+.dz{display:block;border:2px dashed var(--ln2);border-radius:12px;padding:16px;text-align:center;color:var(--mu);cursor:pointer}.dz.on{border-color:var(--aci);background:var(--acs)}
+.row{display:flex;gap:8px;margin:8px 0}
+.vt{font-size:13px}.vt th,.vt td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.zoom{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.8);padding:16px;cursor:zoom-out}.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0 0 8px}.cr p{margin:0}
+.hit{display:inline-grid;place-items:center;width:44px;height:44px;margin:-12px -10px;cursor:pointer}
+code{background:var(--sf2);padding:1px 5px;border-radius:5px}
+/* Q1–Q3: thanh tình trạng web + tab Cập nhật web */
+.wst{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;margin-bottom:14px;background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--ln2);border-radius:12px;box-shadow:var(--sh)}
+.wst.ok{border-left-color:var(--ok)}.wst.warn{border-left-color:var(--warn)}.wst.bad{border-left-color:var(--bad)}.wst.run{border-left-color:var(--aci)}
+.wsi{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}.wsi b{display:block}.wsi>span{display:block}
+.wsb{display:flex;flex-wrap:wrap;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--ln2);vertical-align:1px}
+.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}.run .dot{background:var(--aci);animation:nh 1s infinite alternate}
+@keyframes nh{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.run .dot{animation:none}}
+.card h3{margin:0 0 8px}
+pre.log{max-height:280px;overflow:auto;margin:10px 0 0;padding:10px 12px;background:var(--sf2);border-radius:10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.kq{border-radius:12px;padding:12px 14px;margin:10px 0;border:1.5px solid var(--ln2);overflow-wrap:anywhere}.kq p{margin:4px 0}
+.kq.ok{border-color:var(--ok);background:var(--okb)}.kq.warn{border-color:var(--warn);background:var(--warnb)}.kq.bad{border-color:var(--bad)}
+.kq a,.li a{color:var(--aci);font-weight:600}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--ln)}.li:last-child{border-bottom:0}
+.li .w1{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.li .w1 b{display:block}
+.li .bd.ok{border-color:var(--ok);color:var(--ok);background:var(--okb)}
+details.card summary{cursor:pointer;font-weight:600;min-height:32px}
+.dtq{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.dtq svg{width:160px;height:160px;background:#fff;border-radius:8px}
+.big{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.plan{margin:10px 0}
+/* R1: chế độ chụp ảnh từng món (điện thoại) */
+.cp{display:grid;gap:12px}.cp .cph{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.cp .ten{font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.cp .meta{display:grid;gap:4px;font-size:15px}.cp .meta b{font-weight:700}
+.cp .thumbs{display:flex;flex-wrap:wrap;gap:8px}.cp .thumbs img{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}
+.cp .nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cp .nut .chup{grid-column:1/-1;min-height:56px;font-size:17px}
+.cp label.btn{cursor:pointer}
+.bar1{height:8px;border-radius:999px;background:var(--sf2);overflow:hidden}.bar1>i{display:block;height:100%;background:var(--ac)}.plan ul{margin:6px 0;padding-left:20px}
+/* điện thoại: mỗi sản phẩm một thẻ gọn */
+@media(max-width:760px){
+ main{padding:12px}.bar{grid-template-columns:1fr 1fr}.bar #s{grid-column:1/-1}.top b{font-size:16px}
+}
+@media(max-width:420px){.top .w{display:none}}
+@media(max-width:760px){
+ .pt thead{display:none}.tw{border:0;overflow:visible}
+ .pt tbody{display:grid;gap:8px}
+ .pt tr.r{display:grid;grid-template-columns:32px 52px minmax(0,1fr) auto;grid-template-areas:"c t n n" "c t g g" "c t s b";column-gap:10px;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+ .pt td{border:0;padding:0}
+ .pt td.c{grid-area:c;align-self:center}.pt td.t{grid-area:t;align-self:center}.pt td.n{grid-area:n}
+ .pt td.g{grid-area:g;font-size:13px;color:var(--mu)}.pt td.s{grid-area:s;font-size:13px}.pt td.s::before{content:"Tồn: ";color:var(--mu)}.pt td.b{grid-area:b;text-align:right}
+ .tabs button{flex:1 1 auto;padding:0 8px;font-size:14px}
+ .bulk{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px 16px 0 0;border-width:1px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px -12px rgba(0,0,0,.45)}
+ .bulk b{grid-column:span 2;order:-2;margin:0;align-self:center}#bcl{order:-1}.bulk select{grid-column:span 2;width:100%}.bulk .btn{padding:0 6px}#bm{grid-column:1/-1}#bm:empty{display:none}
+ body.sel main{padding-bottom:190px}
+ .chips button,.btn.sm,.bulk select,.th .ct button{min-height:44px}.hit{margin:0}
+ .wsb{width:100%}.wsb .btn{flex:1}
+ dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ dialog[open]{display:flex;flex-direction:column}.db{grid-template-columns:1fr;max-height:none;flex:1;min-height:0}
+}
 </style></head><body>
-<header><img src="/logo.png" width="34" height="34" alt="" style="border-radius:50%"><b>Quản trị SPORT 238</b><a href="/" style="color:#ff9aa6">Xem web</a><button id="out" hidden>Đăng xuất</button></header>
+<header class="top"><div class="in"><img src="/logo.png" width="34" height="34" alt=""><b>Quản trị<span class="w"> SPORT 238</span></b><a href="/" id="xw" target="_blank" rel="noopener">Xem web</a><button type="button" id="out" hidden>Đăng xuất</button></div></header>
 <main>
-<div class="card" id="login" hidden style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Đăng nhập</h2>
-<input type="password" id="pw" placeholder="Mật khẩu quản trị" autocomplete="current-password"><p class="bad" id="lm"></p><button class="p" id="lb">Đăng nhập</button></div>
+<div class="card login" id="login" hidden><h2>Đăng nhập</h2>
+<label class="l" for="pw">Mật khẩu quản trị</label><input type="password" id="pw" autocomplete="current-password"><p class="bad" id="lm" role="alert"></p><button type="button" class="btn p" id="lb">Đăng nhập</button></div>
 <div id="app" hidden>
-<div class="tabs"><button data-t="t1" aria-pressed="true">Sản phẩm &amp; ảnh</button><button data-t="t2" aria-pressed="false">Nhập từ Sapo</button><button data-t="t3" aria-pressed="false">Cài đặt shop</button></div>
-<section id="t1" class="card">
-<div class="bar"><input type="search" id="s" placeholder="Tìm theo tên hoặc mã sản phẩm…" aria-label="Tìm sản phẩm"><select id="ty" aria-label="Loại sản phẩm"></select></div>
-<div class="chips" id="chips"></div><p class="mu" id="cnt"></p>
-<div style="overflow-x:auto"><table><thead><tr><th></th><th>Sản phẩm</th><th>Loại</th><th>Tồn</th><th>Trạng thái</th></tr></thead><tbody id="tb"></tbody></table></div></section>
-<section id="t2" class="card" hidden><h3 style="margin-top:0">Cập nhật hàng từ Sapo</h3>
-<p>1. Xuất danh sách sản phẩm từ Sapo (Excel).<br>2. Chạy: <code>python tools/sapo_xlsx_to_json.py file.xlsx san-pham.json</code><br>3. Chọn file <code>san-pham.json</code> bên dưới. <b>Nếu dùng backend Spring Boot: bỏ bước 2, chọn thẳng file Excel (.xlsx) từ Sapo.</b> Ảnh, tên hiển thị và mô tả bạn đã nhập được giữ nguyên; sản phẩm không còn trong file sẽ bị ẩn.</p>
-<input type="file" id="imp" accept=".json,.xlsx"><p id="im" class="mu"></p></section>
-<section id="t3" class="card" hidden><h3 style="margin-top:0">Thông tin shop</h3>
-<label class="l">Tên shop</label><input type="text" id="c1"><label class="l">Tên trang Facebook (dán đường dẫn hoặc tên đều được, ví dụ Sport238)</label><input type="text" id="c2"><label class="l">Số Zalo (ví dụ 0962374770)</label><input type="text" id="c3">
-<p><button class="p" id="cs">Lưu</button> <span id="cm" class="mu"></span></p></section>
+<div class="wst" id="wst" role="region" aria-label="Tình trạng web" hidden>
+ <div class="wsi"><b id="wst-t" aria-live="polite"></b><span class="mu" id="wst-s"></span></div>
+ <div class="wsb"><button type="button" class="btn" id="wst-dl" hidden>Đưa lên ngay</button><button type="button" class="btn p" id="cn-ngay">Cập nhật web</button></div>
+</div>
+<div class="tabs"><button type="button" data-t="t1" aria-pressed="true">Sản phẩm</button><button type="button" data-t="t2" aria-pressed="false">Cập nhật web</button><button type="button" data-t="t4" aria-pressed="false">Nạp ảnh</button><button type="button" data-t="t3" aria-pressed="false">Cài đặt</button></div>
+<section id="t1">
+<div class="bar"><input type="search" id="s" placeholder="Tìm theo tên hoặc mã sản phẩm…" aria-label="Tìm sản phẩm"><select id="ty" aria-label="Lọc theo danh mục"></select><select id="so" aria-label="Sắp xếp"><option value="n">Tên A–Z</option><option value="">Thứ tự như Sapo</option><option value="sd">Tồn nhiều trước</option><option value="sa">Tồn ít trước</option></select></div>
+<div class="chips" id="chips" role="group" aria-label="Lọc nhanh"></div>
+<div class="bulk" id="bulk" role="region" aria-label="Sửa hàng loạt" hidden>
+ <b id="bn"></b>
+ <button type="button" class="btn sm" data-b="hide">Ẩn khỏi web</button><button type="button" class="btn sm" data-b="show">Hiện lại</button>
+ <button type="button" class="btn sm" data-b="feat">Bật nổi bật</button><button type="button" class="btn sm" data-b="unfeat">Tắt nổi bật</button>
+ <select id="bcat" aria-label="Đổi danh mục cho các sản phẩm đã chọn"></select>
+ <button type="button" class="btn sm" id="bcl">Bỏ chọn</button><span class="mu" id="bm" role="status"></span>
+</div>
+<div class="cr"><label class="ck"><input type="checkbox" id="all"> Chọn tất cả</label><p class="mu" id="cnt" aria-live="polite"></p></div>
+<div class="tw"><table class="pt"><thead><tr><th class="c"><span class="sr">Chọn</span></th><th><span class="sr">Ảnh</span></th><th>Sản phẩm</th><th>Danh mục</th><th>Tồn</th><th>Trạng thái</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<section id="t2" hidden>
+<div class="card" id="cn-box" hidden><h3>Cập nhật web</h3>
+<p>Trong Sapo bấm <b>Xuất file</b> (Tất cả sản phẩm), rồi tải file đó lên đây: web tự kiểm tra, sao lưu, nhập rồi đưa lên mạng. Dùng được từ máy khác, điện thoại.</p>
+<div class="dz" id="fs-dz"><p style="margin:0 0 10px">Kéo thả <b>file Excel Sapo</b> vào đây, hoặc</p><button type="button" class="btn p" id="fs-go">Tải file Sapo lên</button><input type="file" id="fs-in" accept=".xlsx" aria-label="Chọn file Excel Sapo" hidden></div>
+<p id="fs-m" role="status" style="overflow-wrap:anywhere"></p>
+<p class="mu">Nút <b>Cập nhật web</b> ở trên cùng thì lấy file mới nhất trong thư mục file Sapo của máy chính; không có file mới thì chỉ đưa phần vừa sửa lên.</p>
+<div id="cn-run" hidden><p class="big" id="cn-ten"></p><pre class="log" id="cn-log" tabindex="0" aria-label="Nhật ký đang chạy"></pre></div>
+<div id="cn-kq" hidden></div>
+<label class="ck"><input type="checkbox" id="td-sapo"> Tự cập nhật khi có file Sapo mới bỏ vào thư mục</label>
+<label class="ck"><input type="checkbox" id="td-sua"> Sửa xong tự đưa lên web (sau 2 phút không sửa nữa)</label>
+<p class="mu" id="td-tv" style="overflow-wrap:anywhere"></p>
+</div>
+<div class="card" id="ls-box" hidden><h3>Lịch sử cập nhật</h3><div id="ls"></div></div>
+<div class="card" id="bk-box" hidden><h3>Quay lại dữ liệu cũ</h3><p class="mu">Mỗi lần nhập file Sapo, dữ liệu trước đó được sao lưu. Lỡ nhập nhầm thì bấm "Quay lại" ở lần muốn quay về; dữ liệu hiện tại cũng được sao lưu trước, nên quay lại nhầm vẫn sửa được.</p><div id="bk"></div><p id="bkm" role="status" class="mu"></p></div>
+<details class="card" id="imp-box"><summary>Cách khác: nhập file thủ công</summary>
+<p class="mu">Chạy <code>python tools/sapo_xlsx_to_json.py file.xlsx san-pham.json</code> rồi chọn file <code>san-pham.json</code>. Nếu dùng backend Spring Boot: chọn thẳng file Excel (.xlsx). Ảnh, tên hiển thị và mô tả đã nhập được giữ nguyên; sản phẩm không còn trong file sẽ bị ẩn.</p>
+<input type="file" id="imp" accept=".json,.xlsx" aria-label="Chọn file nhập hàng"><p id="im" class="mu" role="status"></p></details>
+</section>
+<section id="t4" hidden>
+<div class="card" id="tc-box" hidden><h3>Ảnh từ thư mục chung</h3>
+<p>Bỏ ảnh đặt tên theo <b>mã SKU</b> vào thư mục này (kể cả từ máy khác, qua Google Drive): ảnh tự vào đúng sản phẩm, đúng màu. Ảnh đang có trên web và tệp trong thư mục được giữ nguyên.</p>
+<label class="ck"><input type="checkbox" id="tc-bat"> Tự nạp ảnh mới trong thư mục</label>
+<div id="tc-kq" role="status"></div>
+<p class="mu" id="tc-tm" style="overflow-wrap:anywhere"></p>
+</div>
+<div class="card" id="cp-box"><h3>Chụp ảnh từng món</h3>
+<p>Dùng điện thoại (tab <b>Cài đặt</b> có mã QR để mở trang này trên điện thoại). Trang hiện lần lượt từng món <b>chưa có ảnh</b>, hàng tồn nhiều trước; bấm <b>Chụp ảnh</b>, ảnh tự thu nhỏ và vào đúng sản phẩm, đúng màu.</p>
+<p class="mu" id="cp-tom"></p>
+<button type="button" class="btn p" id="cp-go">Bắt đầu chụp</button>
+<div class="cp" id="cp" hidden aria-live="polite"></div>
+</div>
+<div class="card"><h3>Nạp ảnh hàng loạt</h3>
+<p>Đặt tên ảnh theo <b>mã SKU</b> trong Sapo: <code>PVN3939.jpg</code> là ảnh chính, <code>PVN3939-1.jpg</code>, <code>PVN3939-2.jpg</code>… là ảnh phụ. Mã là của từng phiên bản nên ảnh tự vào đúng sản phẩm, đúng màu. Ảnh cũ được giữ; ảnh đã nạp rồi sẽ bỏ qua.</p>
+<label class="dz" id="na-dz">Kéo thả <b>cả thư mục ảnh</b> (hoặc nhiều ảnh) vào đây, hoặc bấm để chọn ảnh<input type="file" id="na-in" accept="image/*,.jpg,.jpeg,.png,.webp" multiple hidden></label>
+<div class="row"><button type="button" class="btn" id="na-dir">Chọn cả thư mục…</button><input type="file" id="na-dirin" multiple webkitdirectory hidden></div>
+<div id="na-plan" class="plan"></div>
+<button type="button" class="btn p" id="na-go" hidden></button>
+<div id="na-kq" role="status" aria-live="polite"></div>
+</div>
+</section>
+<section id="t3" hidden><div class="card"><h3>Thông tin shop</h3>
+<label class="l" for="c1">Tên shop</label><input type="text" id="c1"><label class="l" for="c2">Tên trang Facebook (dán đường dẫn hoặc tên đều được, ví dụ Sport238)</label><input type="text" id="c2"><label class="l" for="c3">Số Zalo (ví dụ 0962374770)</label><input type="text" id="c3">
+<p><button type="button" class="btn p" id="cs">Lưu</button> <span id="cm" class="mu" role="status"></span></p></div>
+<div class="card" id="dt-box" hidden><h3>Mở trang quản trị bằng điện thoại</h3>
+<p>Điện thoại dùng <b>cùng Wi-Fi</b> với máy tính này, quét mã hoặc gõ địa chỉ dưới đây rồi đăng nhập như bình thường. Chụp ảnh sản phẩm xong tải lên luôn.</p>
+<div class="dtq"><div id="dt-qr"></div><div><p class="big" id="dt-url"></p><p class="mu">Chỉ mở được trong Wi-Fi của shop, vẫn cần mật khẩu. Nếu điện thoại không vào được: trên máy tính này, khi Windows hỏi có cho "Node.js" dùng mạng không, chọn <b>Cho phép</b> (mạng riêng).</p></div></div></div>
+</section>
 </div></main>
-<dialog id="dg">
-<div class="dh"><h3 id="dt"></h3><button id="cl">Đóng</button></div>
+<dialog id="dg" aria-labelledby="dt">
+<div class="dh"><h3 id="dt"></h3><button type="button" class="btn sm" id="cl">Đóng</button></div>
 <div class="db"><div>
 <label class="l" for="f1">Tên hiển thị trên web</label><input type="text" id="f1"><div class="mu" id="f1h"></div>
 <label class="l" for="f2">Mô tả (hiện ở trang chi tiết)</label><textarea id="f2" placeholder="Chất liệu, form áo, lưu ý chọn size…"></textarea>
 <label class="l" for="f5">Danh mục trên web</label><select id="f5"></select><div class="mu">Chọn &quot;Tự động&quot; để web tự xếp theo tên sản phẩm.</div><label class="ck"><input type="checkbox" id="f3"> Ẩn khỏi web</label><label class="ck"><input type="checkbox" id="f4"> Sản phẩm nổi bật (xếp lên đầu)</label>
 <label class="l">Phiên bản (lấy từ Sapo, muốn sửa giá hoặc tồn thì sửa trong Sapo)</label><div style="overflow-x:auto"><table class="vt"><thead><tr><th>Size</th><th>Màu</th><th>Giá</th><th>Tồn</th><th>Mã</th></tr></thead><tbody id="vb"></tbody></table></div>
 </div><div id="imgs"></div></div>
-<div class="df"><button class="p" id="sv">Lưu</button><button id="sn">Lưu &amp; sản phẩm tiếp theo</button><span class="mu" id="dm"></span></div>
+<div class="df"><button type="button" class="btn p" id="sv">Lưu</button><button type="button" class="btn" id="sn">Lưu &amp; sản phẩm tiếp theo</button><span class="mu" id="dm" role="status"></span></div>
 </dialog>
 <script>
-var $=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-var CATS=["Cờ, Cúp, Huy Chương","Giày bóng đá","Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em","Phụ kiện thể thao","Vớ/tất ống đồng","Cầu lông"];
+var $=function(s){return document.querySelector(s)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var CATS=["Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em","Giày bóng đá","Giày thể thao","Cờ, Cúp, Huy Chương","Phụ kiện thể thao","Vớ/tất ống đồng","Cầu lông"];
 function fbUser(v){v=String(v||"").trim();var m=v.match(/(?:facebook\.com|fb\.com|m\.me)\/(?:profile\.php\?id=)?([^\/?#&\s]+)/i);if(m)v=m[1];return v.replace(/^@/,"")}
-var data={products:[],images:{}},cur=null,edit={},flt={q:"",chip:"all",type:""},dirty=false,order=[];
+var data={products:[],images:{}},cur=null,edit={},edit0={},flt={q:"",chip:"all",type:"",sort:"n"},dirty=false,order=[],sel={},busy=false;
 function nm(p){return p.display_title||p.title}
 function api(u,o){return fetch(u,o).then(function(r){if(r.status===401){$("#login").hidden=false;$("#app").hidden=true;$("#out").hidden=true;throw 0}return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
 function post(u,d){return api(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})}
+function put(p,patch){var info={display_title:p.display_title||"",description:p.description||"",hidden:!!p.hidden,featured:!!p.featured,category:p.category_override||""};for(var k in patch)info[k]=patch[k];
+ return api("/api/admin/products/"+encodeURIComponent(p.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(info)})}
 function load(){return api("/api/admin/products").then(function(d){data=d;$("#login").hidden=true;$("#app").hidden=false;$("#out").hidden=false;types();list()})}
 function colors(p){var u=[];p.variants.forEach(function(v){if(u.indexOf(v.option2)<0)u.push(v.option2)});return u}
 function keyOf(p,c){return c?p.id+":"+c:p.id}
 function imgCount(p){var n=0;Object.keys(data.images).forEach(function(k){if(k===p.id||k.indexOf(p.id+":")===0)n+=data.images[k].length});return n}
 function thumb(p){var cs=colors(p),a=data.images[p.id]||data.images[p.id+":"+cs[0]]||[];return a[0]}
-function stock(p){return p.variants.reduce(function(x,v){return x+v.inventory_quantity},0)}
+function stock(p){return p.variants.reduce(function(x,v){return x+Math.max(0,v.inventory_quantity)},0)}
 function types(){var t=[];data.products.forEach(function(p){if(p.category&&t.indexOf(p.category)<0)t.push(p.category)});
- $("#ty").innerHTML='<option value="">Tất cả loại</option>'+t.map(function(x){return '<option>'+esc(x)+'</option>'}).join("");$("#ty").value=flt.type}
+ $("#ty").innerHTML='<option value="">Mọi danh mục</option>'+t.map(function(x){return '<option>'+esc(x)+'</option>'}).join("");$("#ty").value=flt.type;
+ $("#bcat").innerHTML='<option value="">Đổi danh mục…</option><option value="__auto">Tự động (theo tên)</option>'+CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("")}
+// Lọc nhanh: thêm "Hết hàng", "Chưa có mô tả"
+var CH=[["all","Tất cả"],["noimg","Chưa có ảnh"],["out","Hết hàng"],["nodesc","Chưa có mô tả"],["hidden","Đang ẩn"],["feat","Nổi bật"]];
+function match(p,c){return c==="all"||(c==="noimg"&&!imgCount(p))||(c==="out"&&stock(p)<=0)||(c==="nodesc"&&!(p.description||"").trim())||(c==="hidden"&&(p.hidden||!p.active))||(c==="feat"&&p.featured)}
 function list(){var q=flt.q.trim().toLowerCase(),P=data.products;
  var base=P.filter(function(p){return(!flt.type||p.category===flt.type)&&(nm(p).toLowerCase().indexOf(q)>-1||p.id.toLowerCase().indexOf(q)>-1)});
- var cnt={all:base.length,noimg:base.filter(function(p){return!imgCount(p)}).length,hidden:base.filter(function(p){return p.hidden||!p.active}).length,feat:base.filter(function(p){return p.featured}).length};
- var CH=[["all","Tất cả"],["noimg","Chưa có ảnh"],["hidden","Đang ẩn"],["feat","Nổi bật"]];
- $("#chips").innerHTML=CH.map(function(c){return '<button data-ch="'+c[0]+'" aria-pressed="'+(flt.chip===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>'}).join("");
- document.querySelectorAll("[data-ch]").forEach(function(b){b.onclick=function(){flt.chip=b.dataset.ch;list()}});
- var a=base.filter(function(p){return flt.chip==="all"||(flt.chip==="noimg"&&!imgCount(p))||(flt.chip==="hidden"&&(p.hidden||!p.active))||(flt.chip==="feat"&&p.featured)});
- order=a.map(function(p){return p.id});$("#cnt").textContent=a.length+" sản phẩm. Bấm vào một dòng để sửa thông tin và thêm ảnh.";
- $("#tb").innerHTML=a.map(function(p){var st=stock(p),t=thumb(p);
-  return '<tr class="r" data-id="'+esc(p.id)+'"><td>'+(t?'<img class="tn" src="'+esc(t)+'" alt="">':'<div class="tn"></div>')+'</td><td>'+esc(nm(p))+'<div class="mu">'+esc(p.id)+'</div></td><td>'+esc(p.category||'')+'</td><td'+(st?'':' class="bad"')+'>'+st+'</td><td>'+
-  (imgCount(p)?'':'<span class="bd w">Chưa ảnh</span>')+(p.hidden?'<span class="bd w">Ẩn</span>':'')+(!p.active?'<span class="bd w">Không còn trong Sapo</span>':'')+(p.featured?'<span class="bd f">Nổi bật</span>':'')+'</td></tr>'}).join("");
- document.querySelectorAll("tr.r").forEach(function(r){r.onclick=function(){openP(r.dataset.id)}})}
+ $("#chips").innerHTML=CH.map(function(c){return '<button type="button" data-ch="'+c[0]+'" aria-pressed="'+(flt.chip===c[0])+'">'+c[1]+' ('+base.filter(function(p){return match(p,c[0])}).length+')</button>'}).join("");
+ all("[data-ch]").forEach(function(b){b.onclick=function(){flt.chip=b.dataset.ch;list()}});
+ var a=base.filter(function(p){return match(p,flt.chip)});
+ // Sắp xếp theo tồn: ví dụ lọc "Chưa có ảnh" + "Tồn nhiều trước" để chụp ảnh hàng bán nhiều trước
+ if(flt.sort==="n")a.sort(function(x,y){return nm(x).localeCompare(nm(y),"vi",{sensitivity:"base",numeric:true})});else if(flt.sort)a.sort(function(x,y){return flt.sort==="sd"?stock(y)-stock(x):stock(x)-stock(y)});
+ order=a.map(function(p){return p.id});$("#cnt").textContent=a.length+" sản phẩm. Bấm vào tên sản phẩm để sửa thông tin và thêm ảnh; đánh dấu ô vuông để sửa hàng loạt.";
+ $("#tb").innerHTML=a.map(function(p){var st=stock(p),t=thumb(p),on=!!sel[p.id];
+  return '<tr class="r'+(on?' on':'')+'" data-id="'+esc(p.id)+'"><td class="c"><label class="hit"><input type="checkbox" class="sel" data-id="'+esc(p.id)+'"'+(on?' checked':'')+' aria-label="Chọn '+esc(nm(p))+'"></label></td><td class="t">'+(t?'<img class="tn" src="'+esc(t)+'" alt="" loading="lazy">':'<div class="tn"></div>')+'</td><td class="n"><button type="button" class="lnk" data-open="'+esc(p.id)+'">'+esc(nm(p))+'</button><div class="mu">'+esc(p.id)+'</div></td><td class="g">'+esc(p.category||'')+'</td><td class="s'+(st?'':' bad')+'">'+st+'</td><td class="b">'+
+  (imgCount(p)?'':'<span class="bd w">Chưa ảnh</span>')+(st?'':'<span class="bd x">Hết hàng</span>')+(p.hidden?'<span class="bd w">Ẩn</span>':'')+(!p.active?'<span class="bd w">Không còn trong Sapo</span>':'')+(p.featured?'<span class="bd f">Nổi bật</span>':'')+'</td></tr>'}).join("");
+ all("tr.r").forEach(function(r){r.onclick=function(e){if(e.target.closest("label,input"))return;openP(r.dataset.id)}});
+ all("input.sel").forEach(function(c){c.onchange=function(){if(c.checked)sel[c.dataset.id]=1;else delete sel[c.dataset.id];c.closest("tr").classList.toggle("on",c.checked);bulkbar()}});
+ bulkbar()}
+// Sửa hàng loạt: gọi lần lượt API lưu từng sản phẩm (chạy được với cả máy chủ Node và Spring Boot), giữ nguyên các trường khác
+function picked(){return Object.keys(sel)}
+function bulkbar(){var n=picked().length,shown=order.filter(function(id){return sel[id]}).length;$("#bulk").hidden=!n;document.body.classList.toggle("sel",n>0);$("#bn").textContent="Đã chọn "+n+" sản phẩm";
+ var a=$("#all");a.checked=!!order.length&&shown===order.length;a.indeterminate=shown>0&&shown<order.length}
+$("#all").onchange=function(e){order.forEach(function(id){if(e.target.checked)sel[id]=1;else delete sel[id]});list()};
+$("#bcl").onclick=function(){sel={};list()};
+function bulk(patch,what){if(busy)return;var ids=picked(),i=0,fail=0;if(!ids.length)return;busy=true;all("#bulk button,#bulk select").forEach(function(b){b.disabled=true});
+ (function next(){if(i>=ids.length){busy=false;all("#bulk button,#bulk select").forEach(function(b){b.disabled=false});sel={};
+   return load().then(function(){$("#bm").textContent="";$("#cnt").textContent="Đã "+what+" "+(ids.length-fail)+" sản phẩm"+(fail?" ("+fail+" lỗi)":"")+". "+$("#cnt").textContent})}
+  var p=data.products.find(function(x){return x.id===ids[i]});$("#bm").textContent="Đang lưu "+(i+1)+"/"+ids.length+"…";i++;
+  (p?put(p,patch):Promise.reject()).catch(function(){fail++}).then(next)})()}
+all("[data-b]").forEach(function(b){b.onclick=function(){var k=b.dataset.b;bulk(k==="hide"?{hidden:true}:k==="show"?{hidden:false}:k==="feat"?{featured:true}:{featured:false},k==="hide"?"ẩn":k==="show"?"hiện lại":k==="feat"?"bật nổi bật cho":"tắt nổi bật cho")}});
+$("#bcat").onchange=function(e){var v=e.target.value;if(!v)return;bulk({category:v==="__auto"?"":v},"đổi danh mục cho");e.target.value=""};
 function openP(id){cur=data.products.find(function(p){return p.id===id});if(!cur)return;var cs=colors(cur),multi=cs.length>1;edit={};
- (multi?cs:[""]).forEach(function(c){edit[c]=(data.images[keyOf(cur,multi?c:"")]||[]).slice()});
+ (multi?cs:[""]).forEach(function(c){edit[c]=(data.images[keyOf(cur,multi?c:"")]||[]).slice()});edit0=JSON.parse(JSON.stringify(edit));
  $("#dt").textContent=cur.title;$("#f1").value=cur.display_title||"";$("#f1h").textContent="Để trống thì dùng tên trong Sapo: "+cur.title;
  $("#f2").value=cur.description||"";$("#f5").innerHTML='<option value="">Tự động ('+esc(cur.category_auto||cur.category||"")+')</option>'+CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");$("#f5").value=cur.category_override||"";$("#f3").checked=!!cur.hidden;$("#f4").checked=!!cur.featured;
  $("#vb").innerHTML=cur.variants.map(function(v){return '<tr><td>'+esc(v.option1||"–")+'</td><td>'+esc(v.option2)+'</td><td>'+v.price.toLocaleString("vi-VN")+'đ</td><td'+(v.inventory_quantity>0?'':' class="bad"')+'>'+v.inventory_quantity+'</td><td class="mu">'+esc(v.sku)+'</td></tr>'}).join("");
  var i=order.indexOf(id);$("#sn").disabled=i<0||i>=order.length-1;dirty=false;$("#dm").textContent="";draw();if(!$("#dg").open)$("#dg").showModal()}
 function draw(){$("#imgs").innerHTML=Object.keys(edit).map(function(c){var a=edit[c];
- return '<label class="l">'+(c?'Ảnh màu '+esc(c):'Ảnh sản phẩm')+' <span class="mu">(ảnh đầu tiên là ảnh đại diện)</span></label><div class="th">'+a.map(function(u,i){
-  return '<div><img src="'+esc(u)+'" alt="">'+(i===0?'<div class="main">Ảnh đại diện</div>':'')+'<div class="ct"><button data-m="-1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Chuyển trước"'+(i===0?' disabled':'')+'>◀</button><button data-m="1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Chuyển sau"'+(i===a.length-1?' disabled':'')+'>▶</button><button data-x="1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Xóa ảnh">✕</button></div></div>'}).join("")+'</div>'+
+ return '<label class="l">'+(c?'Ảnh màu '+esc(c):'Ảnh sản phẩm')+' <span class="mu">(ảnh đầu tiên là ảnh đại diện; bấm ảnh để xem to)</span></label><div class="th">'+a.map(function(u,i){
+  return '<div><img src="'+esc(u)+'" alt="Ảnh '+(i+1)+'" data-zoom="'+esc(u)+'">'+(i===0?'<div class="main">Ảnh đại diện</div>':'')+'<div class="ct"><button type="button" data-m="-1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Chuyển ảnh '+(i+1)+' lên trước"'+(i===0?' disabled':'')+'>◀</button><button type="button" data-m="1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Chuyển ảnh '+(i+1)+' ra sau"'+(i===a.length-1?' disabled':'')+'>▶</button><button type="button" data-x="1" data-c="'+esc(c)+'" data-i="'+i+'" aria-label="Xóa ảnh '+(i+1)+'">✕</button></div></div>'}).join("")+'</div>'+
   '<label class="dz" data-dz="'+esc(c)+'">Kéo thả ảnh vào đây hoặc bấm để chọn (chọn được nhiều ảnh)<input type="file" accept="image/*" multiple hidden data-up="'+esc(c)+'"></label>'+
-  '<div class="row"><input type="text" placeholder="hoặc dán link ảnh https://…" data-url="'+esc(c)+'"><button data-add="'+esc(c)+'">Thêm</button></div>'}).join("");
- document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){var a=edit[b.dataset.c],i=+b.dataset.i,j=i+ +b.dataset.m,t=a[i];a[i]=a[j];a[j]=t;dirty=true;draw()}});
- document.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){edit[b.dataset.c].splice(+b.dataset.i,1);dirty=true;draw()}});
- document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var i=document.querySelector('[data-url="'+b.dataset.add+'"]'),v=i.value.trim();if(/^https?:\/\//.test(v)){edit[b.dataset.add].push(v);dirty=true;draw()}}});
- document.querySelectorAll("[data-up]").forEach(function(i){i.onchange=function(){up(i.dataset.up,i.files)}});
- document.querySelectorAll("[data-dz]").forEach(function(z){z.ondragover=function(e){e.preventDefault();z.classList.add("on")};z.ondragleave=function(){z.classList.remove("on")};z.ondrop=function(e){e.preventDefault();z.classList.remove("on");up(z.dataset.dz,e.dataTransfer.files)}})}
-// Thu nhỏ ảnh lớn (tối đa 1400px, JPEG) trước khi tải lên để web nhẹ, khách xem nhanh trên điện thoại
-function shrinkImg(f){return new Promise(function(ok){if(f.type==="image/gif"||f.size<400000)return ok(f);var im=new Image(),u=URL.createObjectURL(f);
- im.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){ok(b&&b.size<f.size?b:f)},"image/jpeg",.85)};
+  '<div class="row"><input type="text" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh" data-url="'+esc(c)+'"><button type="button" class="btn" data-add="'+esc(c)+'">Thêm</button></div>'}).join("");
+ all("[data-m]").forEach(function(b){b.onclick=function(){var a=edit[b.dataset.c],i=+b.dataset.i,j=i+ +b.dataset.m,t=a[i];a[i]=a[j];a[j]=t;dirty=true;draw()}});
+ all("[data-x]").forEach(function(b){b.onclick=function(){edit[b.dataset.c].splice(+b.dataset.i,1);dirty=true;draw()}});
+ all("[data-add]").forEach(function(b){b.onclick=function(){var i=document.querySelector('[data-url="'+b.dataset.add+'"]'),v=i.value.trim();if(/^https?:\/\//.test(v)){edit[b.dataset.add].push(v);dirty=true;draw()}}});
+ all("[data-up]").forEach(function(i){i.onchange=function(){up(i.dataset.up,i.files)}});
+ all("[data-zoom]").forEach(function(im){im.onclick=function(){var z=document.createElement("div");z.className="zoom";z.innerHTML='<img src="'+esc(im.dataset.zoom)+'" alt="">';z.onclick=function(){z.remove()};$("#dg").appendChild(z)}});
+ all("[data-dz]").forEach(function(z){z.ondragover=function(e){e.preventDefault();z.classList.add("on")};z.ondragleave=function(){z.classList.remove("on")};z.ondrop=function(e){e.preventDefault();z.classList.remove("on");up(z.dataset.dz,e.dataTransfer.files)}})}
+// Thu nhỏ ảnh (cạnh dài tối đa 1400px) và đổi sang WebP trước khi tải lên (máy không hỗ trợ WebP thì dùng JPEG) để web nhẹ, khách xem nhanh
+function shrinkImg(f){return new Promise(function(ok){if(f.type==="image/gif"||(f.size<300000&&f.type==="image/webp"))return ok(f);var im=new Image(),u=URL.createObjectURL(f);
+ im.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  c.toBlob(function(b){if(b&&b.type==="image/webp")return ok(b.size<f.size||f.type!=="image/webp"?b:f);c.toBlob(function(j){ok(j&&j.size<f.size?j:f)},"image/jpeg",.85)},"image/webp",.82)};
  im.onerror=function(){ok(f)};im.src=u})}
 function up(c,files){var fs=Array.prototype.slice.call(files).filter(function(f){return/^image\//.test(f.type)});if(!fs.length){$("#dm").textContent="Chỉ nhận tệp ảnh";return}
  $("#dm").textContent="Đang tải "+fs.length+" ảnh lên…";
@@ -110,20 +281,124 @@ function up(c,files){var fs=Array.prototype.slice.call(files).filter(function(f)
  .then(function(){dirty=true;draw();$("#dm").textContent="Đã tải lên. Nhớ bấm Lưu."}).catch(function(){draw();$("#dm").textContent="Lỗi: chỉ nhận JPG, PNG, WEBP, GIF dưới 8MB"})}
 function save(next){var p=cur,info={display_title:$("#f1").value,description:$("#f2").value,hidden:$("#f3").checked,featured:$("#f4").checked,category:$("#f5").value};$("#dm").textContent="Đang lưu…";
  api("/api/admin/products/"+encodeURIComponent(p.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(info)})
- .then(function(){return Promise.all(Object.keys(edit).map(function(c){return post("/api/admin/images",{product_id:p.id,color:c,urls:edit[c]})}))})
- .then(function(){var i=order.indexOf(p.id),nid=order[i+1];return load().then(function(){dirty=false;if(next&&nid)openP(nid);else{cur=data.products.find(function(x){return x.id===p.id});$("#dm").textContent="Đã lưu"}})})
+ .then(function(){return Promise.all(Object.keys(edit).filter(function(c){return JSON.stringify(edit[c])!==JSON.stringify(edit0[c])}).map(function(c){return post("/api/admin/images",{product_id:p.id,color:c,urls:edit[c]})}))})
+ .then(function(){edit0=JSON.parse(JSON.stringify(edit));var i=order.indexOf(p.id),nid=order[i+1];return load().then(function(){dirty=false;if(next&&nid)openP(nid);else{cur=data.products.find(function(x){return x.id===p.id});$("#dm").textContent=savedMsg()}poll(true)})})
  .catch(function(){$("#dm").textContent="Lưu thất bại"})}
+/* ===== Q1–Q3: cập nhật web ngay trên trang (chỉ khi máy chủ có chức năng này – máy chủ Node trên máy shop) ===== */
+var TD=false,ST=null,pollT=null,lastRun=false;
+function hm(t){var d=new Date(t),n=new Date(),p=function(x){return("0"+x).slice(-2)};return p(d.getHours())+":"+p(d.getMinutes())+(d.toDateString()===n.toDateString()?" hôm nay":" ngày "+p(d.getDate())+"/"+p(d.getMonth()+1))}
+function dur(ms){var s=Math.max(0,Math.round(ms/1000));return(s>=60?Math.floor(s/60)+" phút ":"")+(s%60)+" giây"}
+var KQ={ok:["ok","Thành công – đã đưa lên mạng"],"chua-dua-len":["warn","Đã xuất web nhưng CHƯA đưa lên mạng (chưa cài lệnh đưa lên)"],dung:["warn","Đã dừng, chưa nhập"],loi:["bad","Bị lỗi"]};
+function tdStart(o){if(!TD)return;$("#cn-ngay").disabled=true;post("/api/admin/cap-nhat",o||{}).then(function(){poll(true)}).catch(function(e){$("#cn-ngay").disabled=false;$("#wst-t").textContent=e&&e.message==="dang_chay"?"Đang có một lần cập nhật chạy, chờ xong rồi bấm lại.":e&&e.message==="khong_co_python"?"Máy chưa cài Python nên chưa cập nhật được.":"Không bắt đầu được cập nhật."})}
+function render(st){ST=st;var w=$("#wst"),c=st.cuoi,run=st.chay,t,sub="",cls;
+ if(run){cls="run";t="Đang cập nhật web… "+dur(Date.now()-run.batDau);sub=run.log.length?run.log[run.log.length-1]:"Đang bắt đầu…"}
+ else if(c){var k=KQ[c.ketQua]||KQ.loi;cls=k[0];t=(c.ketQua==="ok"?"Web đã cập nhật lúc ":"Lần cập nhật lúc ")+hm(c.luc)+(c.ketQua==="ok"?"":": "+k[1].toLowerCase());sub=c.ketQua==="dung"||c.ketQua==="loi"?c.lyDo:c.tomTat||""}
+ else{cls="";t="Chưa cập nhật web lần nào từ trang này";sub="Bấm \u201cCập nhật web\u201d sau khi xuất file Sapo hoặc sửa sản phẩm."}
+ if(st.cho)sub=(st.cho.luc?"Có thay đổi chưa lên web – tự đưa lên lúc "+new Date(st.cho.luc).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+".":"Có thay đổi chưa lên web.")+(sub?" · "+sub:"");
+ w.className="wst "+cls;$("#wst-t").innerHTML='<span class="dot"></span>'+esc(t);$("#wst-s").textContent=sub;$("#wst-dl").hidden=!st.cho||!!run;$("#cn-ngay").disabled=!!run;
+ if(st.web)$("#xw").href=st.web;
+ $("#td-sapo").checked=st.caiDat.sapo;$("#td-sua").checked=st.caiDat.sua;$("#td-tv").textContent=st.taiVe?"Thư mục file Sapo đang theo dõi: "+st.taiVe:"";
+ $("#cn-run").hidden=!run;if(run){$("#cn-ten").textContent=run.ten+" – "+dur(Date.now()-run.batDau);var lg=$("#cn-log"),end=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;lg.textContent=run.log.join("\n");if(end)lg.scrollTop=lg.scrollHeight}
+ var kq=$("#cn-kq");kq.hidden=!!run||!c;if(c&&!run){var k2=KQ[c.ketQua]||KQ.loi;kq.className="kq "+k2[0];
+  kq.innerHTML='<p class="big">'+esc(k2[1])+'</p><p>'+esc(c.ten)+" · lúc "+esc(hm(c.luc))+(c.giay?" · "+esc(dur(c.giay*1000)):"")+(c.file?" · file "+esc(c.file):"")+'</p>'+(c.tomTat?'<p>'+esc(c.tomTat)+'</p>':'')+(c.lyDo?'<p><b>'+esc(c.lyDo)+'</b></p>':'')+
+  (c.baoCao?'<p><a href="/api/admin/bao-cao/'+esc(c.baoCao)+'" target="_blank" rel="noopener">Xem báo cáo thay đổi</a></p>':'')+(c.ketQua==="dung"&&/giảm mạnh/.test(c.lyDo||"")?'<p><button type="button" class="btn" id="cn-force">Vẫn nhập file này (tôi đã kiểm tra file đúng)</button></p>':'')+
+  (c.ketQua==="chua-dua-len"?'<p class="mu">Cần điền DEPLOY_CMD trong tệp .env (xem HUONG-DAN-DUA-LEN-MANG.md).</p>':'');
+  var fb=$("#cn-force");if(fb)fb.onclick=function(){tdStart({force:true})}}
+ tcRender(st.anh);
+ $("#fs-go").disabled=!!run||fsBan;
+ if(lastRun&&!run){lastRun=false;$("#fs-m").textContent="";load();if(!$("#t2").hidden)lichSu()}lastRun=!!run}
+/* Ảnh từ thư mục chung (THU_MUC_ANH, vd Google Drive) */
+var tcLuc=null,tcHtml="";
+function tcDs(t,ds,n){return n?'<p class="bad">'+esc(t)+'</p><ul>'+ds.slice(0,30).map(function(x){return'<li style="overflow-wrap:anywhere">'+esc(x)+'</li>'}).join("")+(n>30?'<li>… và '+(n-30)+' tệp nữa</li>':'')+'</ul>':''}
+function tcRender(a){$("#tc-box").hidden=!a;if(!a)return;$("#tc-bat").checked=a.bat;$("#tc-tm").textContent="Thư mục: "+a.thuMuc;
+ var h=!a.co?'<p class="bad">Không thấy thư mục này trên máy shop. Kiểm tra Google Drive đã mở và đăng nhập chưa, thư mục có bị đổi tên không.</p>':
+  '<p><b>'+(a.dangChay?"Đang nạp ảnh…":!a.bat?"Đang tắt.":a.luc?"Xem lần cuối lúc "+esc(hm(a.luc))+": "+(a.moi?a.moi+" ảnh mới.":"không có ảnh mới."):"Chưa có ảnh nào trong thư mục.")+'</b>'+(a.tong?" Đã tự nạp tất cả "+a.tong+" ảnh.":"")+'</p>'+(a.loiChay?'<p class="bad">'+esc(a.loiChay)+'</p>':'')+
+  tcDs(a.soSaiTen+" tệp sai tên, chưa nạp. Đổi tên theo mã SKU (vd PVN3939.jpg, PVN3939-1.jpg) ngay trong thư mục:",a.saiTen,a.soSaiTen)+tcDs(a.soLoi+" tệp chưa dùng được:",a.loi.map(function(x){return x[0]+" – "+x[1]}),a.soLoi);
+ if(h!==tcHtml){tcHtml=h;$("#tc-kq").innerHTML=h}
+ if(tcLuc!==null&&tcLuc!==a.luc&&a.moi)load();tcLuc=a.luc}
+function poll(now){clearTimeout(pollT);if(!TD)return;var go=function(){api("/api/admin/cap-nhat").then(function(st){render(st);pollT=setTimeout(go,st.chay||!$("#t2").hidden||!$("#t4").hidden?1500:15000)}).catch(function(){})};if(now)go();else pollT=setTimeout(go,1500)}
+function lichSu(){if(!TD)return;api("/api/admin/lich-su").then(function(d){
+ $("#ls").innerHTML=d.lichSu.length?d.lichSu.map(function(e){var k=KQ[e.ketQua]||KQ.loi;return '<div class="li"><div class="w1"><b>'+esc(e.ten)+'</b><span class="mu">'+esc(hm(e.luc))+(e.file?" · "+esc(e.file):"")+(e.tomTat?" · "+esc(e.tomTat):"")+(e.lyDo?" · "+esc(e.lyDo):"")+'</span></div><span class="bd '+(k[0]==="ok"?"ok":k[0]==="bad"?"x":"w")+'">'+esc(e.ketQua==="ok"?"Thành công":e.ketQua==="chua-dua-len"?"Chưa lên mạng":e.ketQua==="dung"?"Đã dừng":"Lỗi")+'</span>'+(e.baoCao?'<a href="/api/admin/bao-cao/'+esc(e.baoCao)+'" target="_blank" rel="noopener">Báo cáo</a>':'')+'</div>'}).join(""):'<p class="mu">Chưa có lần cập nhật nào.</p>';
+ $("#bk").innerHTML=d.saoLuu.length?d.saoLuu.slice(0,15).map(function(b){return '<div class="li"><div class="w1"><b>'+esc(b.luc)+'</b><span class="mu">'+esc(b.loai)+(b.soSp!=null?" · "+b.soSp+" sản phẩm đang bán":"")+'</span></div><button type="button" class="btn sm" data-kp="'+esc(b.ten)+'" data-luc="'+esc(b.luc)+'">Quay lại</button></div>'}).join(""):'<p class="mu">Chưa có bản sao lưu nào (bản sao lưu được tạo mỗi lần nhập file Sapo).</p>';
+ all("[data-kp]").forEach(function(b){b.onclick=function(){if(!confirm("Quay lại dữ liệu hàng và ảnh như lúc "+b.dataset.luc+"?\nDữ liệu hiện tại sẽ được sao lưu trước."))return;$("#bkm").textContent="Đang quay lại…";
+  post("/api/admin/khoi-phuc",{ten:b.dataset.kp}).then(function(){$("#bkm").textContent="Đã quay lại dữ liệu lúc "+b.dataset.luc+"."+(ST&&ST.caiDat.sua?" Web sẽ tự cập nhật sau 2 phút.":" Bấm \u201cCập nhật web\u201d để đưa lên.");return load()}).then(function(){lichSu();poll(true)}).catch(function(e){$("#bkm").textContent=e&&e.message==="dang_chay"?"Đang cập nhật web, chờ xong rồi quay lại.":"Không quay lại được."})}})})}
+function tdInit(){return api("/api/admin/cap-nhat").then(function(st){TD=true;$("#wst").hidden=false;$("#cn-box").hidden=$("#ls-box").hidden=$("#bk-box").hidden=false;render(st);poll()}).catch(function(e){if(e===0)throw e;TD=false;$("#imp-box").open=true})}
+/* Tải file Sapo lên từ trình duyệt (máy khác, điện thoại cũng được) */
+var fsBan=false;
+function fsUp(f){if(!f||fsBan)return;var m=$("#fs-m");if(!/\.xlsx$/i.test(f.name)){m.textContent="File này không phải Excel (.xlsx). Hãy chọn file vừa xuất từ Sapo.";return}
+ if(f.size>3e7){m.textContent="File quá lớn (trên 30 MB). Hãy xuất lại từ Sapo.";return}
+ fsBan=true;$("#fs-go").disabled=true;m.textContent="Đang tải "+f.name+" lên…";
+ api("/api/admin/file-sapo?ten="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}).then(function(){m.textContent="Đã nhận "+f.name+", đang cập nhật web. Theo dõi ở ngay bên dưới."})
+ .catch(function(e){m.textContent=e&&e.message==="dang_chay"?"Đang có một lần cập nhật chạy, chờ xong rồi tải lại.":e&&e.message==="not_xlsx"?"File này không phải Excel hoặc đã hỏng. Hãy xuất lại từ Sapo.":e&&e.message==="khong_co_python"?"Máy chính chưa cài Python nên chưa nhập được.":"Không tải lên được. Kiểm tra mạng rồi thử lại."})
+ .then(function(){fsBan=false;$("#fs-go").disabled=false;poll(true)})}
+$("#fs-go").onclick=function(){$("#fs-in").click()};$("#fs-in").onchange=function(e){fsUp(e.target.files[0]);e.target.value=""};
+(function(z){z.ondragover=function(e){e.preventDefault();z.classList.add("on")};z.ondragleave=function(){z.classList.remove("on")};z.ondrop=function(e){e.preventDefault();z.classList.remove("on");fsUp(e.dataTransfer.files[0])}})($("#fs-dz"));
+$("#cn-ngay").onclick=function(){tdStart({})};$("#wst-dl").onclick=function(){tdStart({chiWeb:true})};
+$("#td-sapo").onchange=$("#td-sua").onchange=function(){post("/api/admin/cap-nhat/cai-dat",{sapo:$("#td-sapo").checked,sua:$("#td-sua").checked}).then(function(){poll(true)})};
+$("#tc-bat").onchange=function(){post("/api/admin/cap-nhat/cai-dat",{anh:$("#tc-bat").checked}).then(function(){poll(true)})};
+function savedMsg(){return TD?(ST&&ST.caiDat.sua?"Đã lưu. Web tự cập nhật sau 2 phút.":"Đã lưu. Bấm \u201cCập nhật web\u201d để đưa lên."):"Đã lưu"}
+/* ===== Q7: mở bằng điện thoại ===== */
+function mang(){if(!TD)return;api("/api/admin/mang").then(function(d){if(!d.urls.length)return;$("#dt-box").hidden=false;$("#dt-url").textContent=d.urls[0].replace(/^http:\/\//,"");$("#dt-qr").innerHTML=d.qr||""}).catch(function(){})}
+/* ===== Q4: nạp ảnh hàng loạt (tên tệp theo mã SKU; chỉ dùng API có sẵn nên chạy được với cả Spring Boot) ===== */
+var NA=null,NA_EXT=/\.(jpe?g|png|webp)$/i,NA_SUF=/^(.+?)(?:[-_ ]\(?(\d{1,3})\)?|\s*\((\d{1,3})\))$/;
+function naPlan(files){var by={};data.products.forEach(function(p){var cs=colors(p);p.variants.forEach(function(v){by[String(v.sku).toUpperCase()]={p:p,c:cs.length>1?v.option2:""}})});
+ var g={},bad=[],skip=[];files.forEach(function(f){var n=f.name;if(!NA_EXT.test(n)){if(!/^\./.test(n))skip.push(n);return}var st=n.replace(/\.[^.]+$/,"").trim(),hit=by[st.toUpperCase()],o=0;
+  if(!hit){var m=st.match(NA_SUF);if(m&&by[m[1].trim().toUpperCase()]){hit=by[m[1].trim().toUpperCase()];o=+(m[2]||m[3])}}
+  if(!hit){bad.push(n);return}var k=keyOf(hit.p,hit.c);(g[k]=g[k]||{p:hit.p,c:hit.c,k:k,f:[]}).f.push({o:o,n:n,file:f})});
+ Object.keys(g).forEach(function(k){g[k].f.sort(function(a,b){return a.o-b.o||a.n.localeCompare(b.n)})});return{g:g,bad:bad,skip:skip}}
+function naShow(files){NA=naPlan(files);var ks=Object.keys(NA.g),n=ks.reduce(function(a,k){return a+NA.g[k].f.length},0);$("#na-kq").innerHTML="";
+ $("#na-plan").innerHTML='<p><b>'+n+' ảnh</b> khớp với <b>'+ks.length+'</b> sản phẩm/màu.</p>'+(NA.bad.length?'<p class="bad">'+NA.bad.length+' tệp không khớp mã SKU nào (sẽ bỏ qua):</p><ul>'+NA.bad.slice(0,30).map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+(NA.bad.length>30?'<li>…</li>':'')+'</ul>':'')+(NA.skip.length?'<p class="mu">'+NA.skip.length+' tệp không phải ảnh JPG/PNG/WEBP, bỏ qua.</p>':'');
+ var b=$("#na-go");b.hidden=!n;b.disabled=false;b.textContent="Nạp "+n+" ảnh"}
+function naRun(){if(!NA)return;var ks=Object.keys(NA.g),tot=ks.reduce(function(a,k){return a+NA.g[k].f.length},0),done=0,added=0,dup=0,err=0,b=$("#na-go");b.disabled=true;
+ ks.reduce(function(pr,k){return pr.then(function(){var gr=NA.g[k],urls=(data.images[k]||[]).slice(),n0=urls.length;
+  return gr.f.reduce(function(p2,it){return p2.then(function(){$("#na-kq").textContent="Đang nạp "+(++done)+"/"+tot+": "+it.n;return shrinkImg(it.file).then(function(bl){return api("/api/admin/upload",{method:"POST",body:bl})}).then(function(j){if(urls.indexOf(j.url)>-1)dup++;else{urls.push(j.url);added++}}).catch(function(){err++})})},Promise.resolve())
+  .then(function(){if(urls.length>n0)return post("/api/admin/images",{product_id:gr.p.id,color:gr.c,urls:urls})})})},Promise.resolve())
+ .then(function(){return load()}).then(function(){var miss=data.products.filter(function(p){return p.active&&!p.hidden&&!imgCount(p)}).sort(function(a,b){return stock(b)-stock(a)});NA=null;b.hidden=true;$("#na-plan").innerHTML="";
+  $("#na-kq").innerHTML='<div class="kq ok"><p class="big">Đã nạp '+added+' ảnh mới</p><p>'+(dup?dup+' ảnh đã có từ trước nên bỏ qua. ':'')+(err?err+' ảnh lỗi (chỉ nhận JPG, PNG, WEBP dưới 8MB). ':'')+(TD?(ST&&ST.caiDat.sua?"Web tự cập nhật sau 2 phút.":"Bấm \u201cCập nhật web\u201d để đưa lên."):"")+'</p></div>'+
+  (miss.length?'<p><b>Còn '+miss.length+' sản phẩm chưa có ảnh</b> (hàng tồn nhiều ở trên – nên chụp trước):</p><ul id="na-miss">'+miss.slice(0,25).map(function(p){return'<li>'+esc(nm(p))+' <span class="mu">– tồn '+stock(p)+' – mã '+esc(p.variants.map(function(v){return v.sku}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4).join(", "))+'</span></li>'}).join("")+'</ul>':'<p>Mọi sản phẩm đang bán đều đã có ảnh.</p>')})}
+/* ===== R1: chụp ảnh từng món – chỉ dùng API có sẵn (tải ảnh, lưu ảnh) nên chạy được với cả Spring Boot ===== */
+var CP={ds:[],i:0,chup:0};
+function cpQueue(){var out=[];data.products.forEach(function(p){if(!p.active||p.hidden)return;var cs=colors(p),multi=cs.length>1;
+ (multi?cs:[""]).forEach(function(c){var k=keyOf(p,multi?c:""),vs=p.variants.filter(function(v){return !c||v.option2===c}),st=vs.reduce(function(a,v){return a+Math.max(0,v.inventory_quantity)},0);
+  if(st>0&&!(data.images[k]||[]).length)out.push({p:p,c:multi?c:"",k:k,st:st,skus:vs.map(function(v){return v.sku}).filter(function(x,i,a){return a.indexOf(x)===i}),sz:vs.filter(function(v){return v.inventory_quantity>0}).map(function(v){return v.option1}).filter(function(x,i,a){return x&&a.indexOf(x)===i})})})});
+ return out.sort(function(a,b){return b.st-a.st})}
+function cpTom(){var n=cpQueue().length;$("#cp-tom").textContent=n?n+" món/màu còn hàng chưa có ảnh.":"Mọi món còn hàng đều đã có ảnh.";$("#cp-go").disabled=!n}
+function cpDraw(){var box=$("#cp"),it=CP.ds[CP.i];box.hidden=false;$("#cp-go").hidden=true;
+ if(!it){box.innerHTML='<div class="kq ok"><p class="big">Xong lượt chụp: đã chụp '+CP.chup+' ảnh.</p><p>'+(TD?(ST&&ST.caiDat.sua?"Web tự cập nhật sau 2 phút.":"Bấm \u201cCập nhật web\u201d để đưa lên."):"")+'</p></div><button type="button" class="btn" id="cp-end">Đóng</button>';$("#cp-end").onclick=cpEnd;return}
+ var im=data.images[it.k]||[],pct=Math.round(CP.i/CP.ds.length*100);
+ box.innerHTML='<div class="cph"><b>Món '+(CP.i+1)+'/'+CP.ds.length+'</b><span class="mu">Đã chụp '+CP.chup+' ảnh</span></div><div class="bar1" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="ten" id="cp-ten">'+esc(nm(it.p))+'</div><div class="meta">'+(it.c?'<span>Màu: <b>'+esc(it.c)+'</b></span>':'')+'<span>Mã: <b>'+esc(it.skus.slice(0,6).join(", "))+(it.skus.length>6?" …":"")+'</b></span>'+(it.sz.length?'<span>Size còn: '+esc(it.sz.join(", "))+'</span>':'')+'<span>Tồn: '+it.st+'</span></div>'+
+  '<div class="thumbs" id="cp-th">'+im.map(function(u,i){return'<img src="'+esc(u)+'" alt="Ảnh '+(i+1)+' vừa chụp">'}).join("")+'</div><p class="mu" id="cp-m" role="status"></p>'+
+  '<div class="nut"><label class="btn p chup" id="cp-chup">'+(im.length?"Chụp thêm ảnh":"Chụp ảnh")+'<input type="file" accept="image/*" capture="environment" hidden id="cp-cam"></label>'+
+  '<label class="btn" id="cp-chon">Chọn ảnh có sẵn<input type="file" accept="image/*" multiple hidden id="cp-file"></label>'+
+  '<button type="button" class="btn'+(im.length?' p':'')+'" id="cp-next">'+(im.length?"Món tiếp theo":"Bỏ qua món này")+'</button>'+
+  '<button type="button" class="btn" id="cp-back"'+(CP.i?'':' disabled')+'>Món trước</button><button type="button" class="btn" id="cp-stop">Dừng chụp</button></div>';
+ $("#cp-cam").onchange=$("#cp-file").onchange=function(e){cpUp(it,e.target.files);e.target.value=""};
+ $("#cp-next").onclick=function(){CP.i++;cpDraw();window.scrollTo(0,$("#cp-box").offsetTop-70)};$("#cp-back").onclick=function(){CP.i=Math.max(0,CP.i-1);cpDraw()};$("#cp-stop").onclick=cpEnd}
+function cpUp(it,files){var fs=Array.prototype.slice.call(files).filter(function(f){return/^image\//.test(f.type)});if(!fs.length)return;var urls=(data.images[it.k]||[]).slice();$("#cp-m").textContent="Đang tải "+fs.length+" ảnh lên…";
+ fs.reduce(function(pr,f){return pr.then(function(){return shrinkImg(f).then(function(bl){return api("/api/admin/upload",{method:"POST",body:bl})}).then(function(j){if(urls.indexOf(j.url)<0){urls.push(j.url);CP.chup++}})})},Promise.resolve())
+ .then(function(){return post("/api/admin/images",{product_id:it.p.id,color:it.c,urls:urls})}).then(function(){data.images[it.k]=urls;cpDraw();$("#cp-m").textContent="Đã lưu ảnh. Chụp thêm hoặc bấm \u201cMón tiếp theo\u201d."})
+ .catch(function(){$("#cp-m").textContent="Chưa tải được ảnh (chỉ nhận JPG, PNG, WEBP dưới 8MB). Thử lại."})}
+function cpEnd(){$("#cp").hidden=true;$("#cp").innerHTML="";$("#cp-go").hidden=false;load().then(cpTom);poll(true)}
+$("#cp-go").onclick=function(){CP={ds:cpQueue(),i:0,chup:0};cpDraw()};
+function walk(entry){return new Promise(function(ok){if(entry.isFile)return entry.file(function(f){ok([f])},function(){ok([])});
+ var r=entry.createReader(),out=[];(function rd(){r.readEntries(function(es){if(!es.length)return Promise.all(out).then(function(a){ok([].concat.apply([],a))});es.forEach(function(e){out.push(walk(e))});rd()},function(){ok([])})})()})}
+$("#na-in").onchange=function(e){naShow(Array.prototype.slice.call(e.target.files));e.target.value=""};
+$("#na-dirin").onchange=function(e){naShow(Array.prototype.slice.call(e.target.files));e.target.value=""};
+$("#na-dir").onclick=function(){$("#na-dirin").click()};$("#na-go").onclick=naRun;
+(function(z){z.ondragover=function(e){e.preventDefault();z.classList.add("on")};z.ondragleave=function(){z.classList.remove("on")};
+ z.ondrop=function(e){e.preventDefault();z.classList.remove("on");var it=e.dataTransfer.items,es=[];if(it&&it.length&&it[0].webkitGetAsEntry){for(var i=0;i<it.length;i++){var en=it[i].webkitGetAsEntry();if(en)es.push(walk(en))}Promise.all(es).then(function(a){naShow([].concat.apply([],a))})}else naShow(Array.prototype.slice.call(e.dataTransfer.files))}})($("#na-dz"));
 function closeDlg(){if(dirty&&!confirm("Bỏ các thay đổi chưa lưu?"))return;$("#dg").close()}
 $("#sv").onclick=function(){save(false)};$("#sn").onclick=function(){save(true)};$("#cl").onclick=closeDlg;
 $("#dg").addEventListener("cancel",function(e){if(dirty&&!confirm("Bỏ các thay đổi chưa lưu?"))e.preventDefault()});
 ["#f1","#f2","#f3","#f4"].forEach(function(s){$(s).oninput=function(){dirty=true}});$("#f5").onchange=function(){dirty=true};
-$("#s").oninput=function(e){flt.q=e.target.value;list()};$("#ty").onchange=function(e){flt.type=e.target.value;list()};
-$("#lb").onclick=function(){post("/api/admin/login",{password:$("#pw").value}).then(function(){$("#lm").textContent="";return load()}).then(cfg).catch(function(){$("#lm").textContent="Sai mật khẩu hoặc bị khóa tạm thời"})};
+$("#s").oninput=function(e){flt.q=e.target.value;list()};$("#ty").onchange=function(e){flt.type=e.target.value;list()};$("#so").onchange=function(e){flt.sort=e.target.value;list()};
+$("#lb").onclick=function(){post("/api/admin/login",{password:$("#pw").value}).then(function(){$("#lm").textContent="";return load()}).then(cfg).then(tdInit).catch(function(){$("#lm").textContent="Sai mật khẩu hoặc bị khóa tạm thời"})};
 $("#pw").onkeydown=function(e){if(e.key==="Enter")$("#lb").click()};
-$("#out").onclick=function(){document.cookie="sid=;Max-Age=0;Path=/";location.reload()};
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b);$("#"+x.dataset.t).hidden=x!==b})}});
-$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(){$("#im").textContent="File không hợp lệ hoặc nhập thất bại."})};
+$("#out").onclick=function(){fetch("/api/admin/logout",{method:"POST"}).catch(function(){}).then(function(){location.reload()})};
+all(".tabs button").forEach(function(b){b.onclick=function(){all(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b);$("#"+x.dataset.t).hidden=x!==b});if(b.dataset.t==="t2"){lichSu();poll(true)}if(b.dataset.t==="t3")mang();if(b.dataset.t==="t4"){cpTom();poll(true)}}});
+$("#imp").onchange=function(e){var f=e.target.files[0];if(!f)return;if(TD&&/\.xlsx$/i.test(f.name)){$("#im").textContent="File Excel được nhập bằng nút \u201cTải file Sapo lên\u201d: xem kết quả ở đầu trang này.";fsUp(f);return}$("#im").textContent="Đang nhập…";(/\.xlsx$/i.test(f.name)?(function(){var fd=new FormData();fd.append("file",f);return api("/api/admin/import",{method:"POST",body:fd})})():f.text().then(function(t){return post("/api/admin/import",JSON.parse(t))})).then(function(r){$("#im").textContent="Xong: "+r.products+" sản phẩm, "+r.variants+" phiên bản.";return load()}).catch(function(e){$("#im").textContent=e&&e.message==="xlsx_not_supported"?"Bản trang quản trị này chưa đọc trực tiếp file Excel. Hãy chép file Excel vào thư mục inbox rồi bấm cap-nhat-web.bat (tự đọc Excel và nhập), hoặc chọn file .json đã chuyển sẵn.":"File không hợp lệ hoặc nhập thất bại."})};
 function cfg(){return fetch("/api/config").then(function(r){return r.json()}).then(function(c){$("#c1").value=c.shopName;$("#c2").value=c.messengerUser;$("#c3").value=c.zaloPhone})}
-$("#cs").onclick=function(){post("/api/admin/config",{shopName:$("#c1").value,messengerUser:fbUser($("#c2").value),zaloPhone:$("#c3").value}).then(function(){$("#cm").textContent="Đã lưu"})};
-load().then(cfg).catch(function(){});
+$("#cs").onclick=function(){post("/api/admin/config",{shopName:$("#c1").value,messengerUser:fbUser($("#c2").value),zaloPhone:$("#c3").value}).then(function(){$("#cm").textContent=savedMsg();poll(true)})};
+load().then(cfg).then(tdInit).catch(function(){});
 </script></body></html>
