@@ -120,12 +120,22 @@ with sync_playwright() as pw:
     # chủ shop yêu cầu 26/12/2026: bấm một lần là chép cả tin nhắn lẫn hình
     xoa(); pg.click("#cp"); pg.wait_for_timeout(700)
     ok(chu() == pg.input_value("#ordtxt") and loai() == "image/png,text/plain" and co_mau(hinh(), (230, 20, 20)), f"bấm 'Sao chép' một lần: có cả tin nhắn và hình ({loai()})")
-    ok("đơn hàng và hình" in pg.inner_text("#cpok") and "Ctrl+V" in pg.inner_text("#cpok") and "Chỉ sao chép hình" in pg.inner_text("#cpok"), "báo đã chép cả hai, cách dán, cách thêm hình nếu khung chat chỉ nhận chữ")
+    ok("đơn hàng và hình" in pg.inner_text("#cpok") and "Ctrl+V" in pg.inner_text("#cpok") and "Messenger chỉ hiện hình" in pg.inner_text("#cpok") and "đủ đơn" in pg.inner_text("#cpok") and "hai nút" in pg.inner_text("#cpok"), "báo đã chép cả hai, cách dán, Messenger chỉ hiện hình là đủ đơn, cách chép riêng")
     for nut, noi in (("#fs", "Messenger"), ("#zs", "Zalo")):
         xoa()
         with ctx.expect_page() as pi: pg.click(nut)
         ch = pi.value; ch.wait_for_selector("#e"); pg.wait_for_timeout(700); ch.bring_to_front(); ch.click("#e"); ch.keyboard.press("Control+V"); ch.wait_for_timeout(250); n = ch.evaluate("window.nhan"); ch.close()
         ok(bool(n) and n["t"].replace("\r\n", "\n") == pg.input_value("#ordtxt") and n["f"] == ["image/png"] and noi in pg.inner_text("#cpok"), f"mở {noi}, dán một lần: khung chat nhận được cả chữ và hình")
+    # Messenger thật chỉ lấy hình khi dán (chủ shop thử 26/12/2026): nói trước điều đó, và có nút chép riêng chữ để dán thêm
+    with ctx.expect_page() as pi: pg.click("#fs")
+    ch = pi.value; ch.wait_for_selector("#e"); pg.wait_for_timeout(700); bao = pg.inner_text("#cpok"); pg.bring_to_front(); co = pg.locator("#cpchu").count() == 1
+    ok("Messenger chỉ hiện hình" in bao and "đủ đơn" in bao and "Chỉ sao chép chữ" in bao, f"mở Messenger: báo trước là chỉ hiện hình, hình đã đủ đơn, cách thêm chữ ({bao[:60]}…)")
+    ok(co and all(pg.locator(x).bounding_box()["height"] >= 44 for x in ("#cpchu", "#cphinh")), "có nút 'Chỉ sao chép chữ', hai nút chép riêng cao ≥ 44 px")
+    if co:
+        pg.click("#cpchu"); pg.wait_for_timeout(300); bao = pg.inner_text("#cpok"); l1 = loai()
+        ch.bring_to_front(); ch.click("#e"); ch.keyboard.press("Control+V"); ch.wait_for_timeout(250); n = ch.evaluate("window.nhan"); pg.bring_to_front()
+        ok(l1 == "text/plain" and n["f"] == [] and n["t"].replace("\r\n", "\n") == pg.input_value("#ordtxt") and "Ctrl+V" in bao and "chữ" in bao, "'Chỉ sao chép chữ' rồi dán: khung chat nhận đúng tin nhắn, không kèm hình")
+    ch.close()
     pg.evaluate("window.__ve.length=0"); pg.click(".ci [data-q='1']"); pg.wait_for_timeout(150); pg.click("#cp"); pg.wait_for_timeout(900); ve = lien(" ".join(pg.evaluate("window.__ve"))); dong = pg.input_value("#ordtxt").split("\n")[1]
     ok("x2 = " in dong and dong.split(" x2 = ")[1].split(" (")[0] in ve and "x2" in ve, "đổi số lượng rồi chép: hình ghi đúng số lượng và giá mới")
     gio([con[0][0]]); pg.click("#cphinh"); pg.wait_for_timeout(700); im = hinh()
@@ -160,6 +170,10 @@ with sync_playwright() as pw:
     gio([con[1][0]]); xoa(); pg.click("#cp"); pg.wait_for_timeout(1000); pg.click(".ci [data-q='1']"); pg.wait_for_timeout(100); cu = pg.inner_text("#cpok"); pg.wait_for_timeout(2600)
     ok(not cu.strip() and not pg.inner_text("#cpok").strip() and loai() == "text/plain", "đổi giỏ khi đang chờ hình: bỏ lần chép cũ, không báo nhầm là đã chép")
     pg.click("#cp"); pg.wait_for_timeout(1200); ok(chu() == pg.input_value("#ordtxt") and "x2" in chu(), "chép lại: đúng đơn mới")
+    if pg.locator("#cpchu").count():
+        gio([con[1][0]]); pg.click("#cp"); pg.wait_for_timeout(1000); pg.click("#cpchu"); pg.wait_for_timeout(2600); ok(loai() == "text/plain" and "Đã sao chép chữ" in pg.inner_text("#cpok"), "đang chờ hình mà bấm 'Chỉ sao chép chữ': hình về sau không chen vào")
+        gio([con[1][0]]); pg.click("#cphinh"); pg.wait_for_timeout(300); pg.click("#cpchu"); pg.wait_for_timeout(200); pg.click("#cphinh"); pg.wait_for_timeout(3200)
+        ok(loai() == "image/png" and "Đã sao chép hình" in pg.inner_text("#cpok") and "Chỉ sao chép hình" in pg.inner_text("#cphinh"), "mạng chậm, bấm hình → chữ → hình: lần bấm cuối có tác dụng")
     # ảnh tải mãi không xong: thôi chờ, không để hình về muộn đè lên thứ khách vừa chép ở chỗ khác
     pg.add_init_script("const f2=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('thu-xanh'))await new Promise(r=>setTimeout(r,4000));return f2(u,o)}")   # cộng với 3 giây ở trên
     gio([con[1][0]]); pg.click("#cp"); pg.wait_for_timeout(1000); xoa(); pg.wait_for_timeout(6500); ok(chu() == "cu" and "chưa kèm được hình" in pg.inner_text("#cpok"), "ảnh quá chậm: thôi chờ, không đè bộ nhớ sao chép của khách, báo rõ")

@@ -8,7 +8,7 @@ import { Gia } from "./Gia";
 import JerseyPreview, { bestInk, contrast, FONTS, INK, LOGO, type FontId, type InkId, type LogoId } from "./JerseyPreview";
 import { copyText, shareLink } from "./Extras";
 import { Icon } from "./Icons";
-import { DAN_MESS, useMess } from "./Mess";
+import { danMess, useMess } from "./Mess";
 import { useShop } from "./Providers";
 
 type Player = { name: string; num: string; size: string };
@@ -291,7 +291,7 @@ export default function TeamOrder({ products }: { products: Product[] }) {
               <p className="tt"><span>Tạm tính</span><b id="tm-tong"><Gia t={money(shirt + printTotal)} /></b></p>
             </div>
             <textarea className="inp ta" id="tm-msg" readOnly rows={8} value={text} aria-label="Tin nhắn đặt đồng phục gửi shop" />
-            {msg && <p className={"cpok " + (msg.ok ? "ok" : "bad")} role="status">{msg.ok ? (msg.where === "Messenger" ? mess.may ? `Đã sao chép. ${DAN_MESS}` : "Messenger đã điền sẵn đơn, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán." : `Đã sao chép. ${msg.where ? `Trong ${msg.where}, dán vào khung chat rồi gửi cho shop.` : "Mở Zalo hoặc Messenger, dán rồi gửi."}`) : "Chưa sao chép được tự động. Hãy chọn hết chữ trong khung trên, sao chép rồi dán vào chat."}</p>}
+            {msg && <p className={"cpok " + (msg.ok ? "ok" : "bad")} role="status">{msg.ok ? (msg.where === "Messenger" ? mess.may ? `Đã sao chép. ${danMess()}` : "Messenger đã điền sẵn đơn, bạn chỉ cần bấm Gửi. Nếu khung chat trống: bấm giữ rồi chọn Dán." : `Đã sao chép. ${msg.where ? `Trong ${msg.where}, dán vào khung chat rồi gửi cho shop.` : "Mở Zalo hoặc Messenger, dán rồi gửi."}`) : "Chưa sao chép được tự động. Hãy chọn hết chữ trong khung trên, sao chép rồi dán vào chat."}</p>}
             <div className="tact">
               <a className="btn" id="tm-zalo" data-zl href={l.zalo} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Zalo"); }}><Icon n="chat" />Sao chép đơn & mở Zalo</a>
               <a className="btn ghost" id="tm-mess" href={mess.href} target="_blank" rel="noopener" onClick={(e) => { if (!sets) { e.preventDefault(); toast("Bạn chưa nhập số lượng"); return; } void send("Messenger"); }}><Icon n="messenger" />{mess.may ? "Sao chép đơn & mở Messenger" : "Mở Messenger (đơn điền sẵn)"}</a>

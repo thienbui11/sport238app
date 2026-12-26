@@ -16,8 +16,8 @@ export function useMess(tin = "") {
   return { may, href: may ? l.chatMay : mText(l.messenger, tin) };
 }
 
-/** Hướng dẫn sau khi bấm Messenger trên máy tính (tin đã sao chép) */
-export const DAN_MESS = "Trong Messenger, bấm vào khung chat rồi dán (Ctrl+V) và gửi. Facebook có thể hỏi đăng nhập; nếu bạn không dùng Facebook, hãy gửi qua Zalo.";
+/** Hướng dẫn sau khi bấm Messenger trên máy tính (tin đã sao chép); `them` chen ngay sau cách dán */
+export const danMess = (them = "") => `Trong Messenger, bấm vào khung chat rồi dán (Ctrl+V) và gửi.${them} Facebook có thể hỏi đăng nhập; nếu bạn không dùng Facebook, hãy gửi qua Zalo.`;
 
 export function NutMess({ className, children }: { className?: string; children: ReactNode }) {
   return <a className={className} data-fb href={useMess().href} target="_blank" rel="noopener">{children}</a>;
