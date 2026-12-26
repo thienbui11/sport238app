@@ -144,7 +144,7 @@ export default function Providers({ site, children }: { site: Site; children: Re
     setCart((list) => list.map((x) => (x.id === id ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0));
   };
   const total = items.reduce((a, i) => a + i.price * i.qty, 0);
-  /** Tin nhắn chỉ có lời chào và các món: không link ảnh, không dòng Tổng, không câu nhờ xác nhận (chủ shop yêu cầu 25/12/2026); hình thì khách dán bằng nút "Sao chép hình" */
+  /** Tin nhắn chỉ có lời chào và các món: không link ảnh, không dòng Tổng, không câu nhờ xác nhận (chủ shop yêu cầu 25/12/2026); hình được chép kèm theo (CartDrawer) */
   const orderText = () => {
     if (items.length === 0) return "Chào shop, mình muốn hỏi về sản phẩm ạ.";
     const over = items.some((i) => i.qty > i.stock);
