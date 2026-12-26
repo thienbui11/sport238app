@@ -18,7 +18,7 @@ for (const v of viec) {
   Date.now = () => Date.parse(v.luc ?? "2026-12-26T05:00:00Z");
   for (let i = 0; i < (v.lan ?? 1); i++) {
     const h = { "User-Agent": v.ua ?? "Mozilla/5.0 (Windows NT 10.0) Chrome/140", ...(v.cach === "GET" ? {} : { Origin: v.tu ?? "https://sport238.pages.dev" }) };
-    const env = { ASSETS: { fetch: async () => new Response("tệp tĩnh") }, ...(v.kho === false ? {} : { LUOT: v.kho === "hong" ? { batch: async () => { throw new Error("D1_ERROR: quá hạn mức"); }, prepare: D1.prepare } : D1 }) };
+    const env = { ASSETS: { fetch: async () => new Response("tệp tĩnh"), prepare() {}, batch() {} }, ...(v.kho === false ? {} : { [v.ten ?? "LUOT"]: v.kho === "hong" ? { batch: async () => { throw new Error("D1_ERROR: quá hạn mức"); }, prepare: D1.prepare } : D1 }) };
     const r = await w.fetch(new Request("https://sport238.pages.dev" + (v.duong ?? "/api/luot"), { method: v.cach ?? "POST", headers: h }), env);
     if (i === (v.lan ?? 1) - 1) { const t = await r.text(); ra.push({ ma: r.status, dem: r.headers.get("Cache-Control"), kq: t.startsWith("{") ? JSON.parse(t) : t }); }
   }
@@ -63,9 +63,13 @@ def test_khong_tinh_may_tim_kiem_va_trang_khac():
 
 def test_chua_bat_kho_hoac_kho_loi_thi_tra_rong_khong_bao_loi():
     k = goi({"kho": False}, {"kho": "hong"}, {}, {"duong": "/san-pham/", "cach": "GET"}, {"cach": "DELETE"})["ra"]
-    assert k[0] == {"ma": 200, "dem": "no-store", "kq": {}} and k[1]["ma"] == 200 and k[1]["kq"] == {}
+    assert k[0] == {"ma": 200, "dem": "no-store", "kq": {"thieu": "chua-noi-kho"}} and k[1]["ma"] == 200 and k[1]["kq"] == {"thieu": "kho-loi"}, "nói rõ thiếu gì để xem từ ngoài biết đường sửa"
     assert so(k[2]) == [1] * 4, "kho mới tinh: tự tạo bảng"
     assert k[3]["kq"] == "tệp tĩnh" and k[4]["ma"] == 405
+
+
+def test_go_ten_noi_kho_khac_van_dem():
+    assert so(goi({"ten": "luot"}, {"ten": "sport238_luot"})["ra"][1])[0] == 2
 
 
 def test_chi_luu_ngay_va_so_luot():

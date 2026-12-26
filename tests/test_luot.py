@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         r = pg.evaluate("""()=>{const q=s=>{const e=document.querySelector(s);return e&&e.offsetParent!==null||e&&getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null},
           a=q('#luot'),f=q('footer .fnote'),t=q('.bbar');return {phai:Math.abs(a.right-f.right),day:Math.abs(a.bottom-f.bottom),trai:a.left,duoi:a.bottom,che:t?t.top:innerHeight,tran:document.documentElement.scrollWidth-innerWidth}}""")
         ok(r["phai"] < 2 and r["day"] < 2 and r["trai"] >= 0 and r["duoi"] <= r["che"] + 1 and r["tran"] <= 0, f"{ten}: nằm sát góc dưới bên phải, không bị thanh nút che, không tràn ngang {({k: round(v) for k, v in r.items()})}"); ctx.close()
-    for ten, tra, ma in (("chưa bật kho đếm", {}, 200), ("máy đếm lỗi", {"loi": 1}, 500), ("trả sai kiểu", {"ngay": "x"}, 200)):
+    for ten, tra, ma in (("chưa bật kho đếm", {"thieu": "chua-noi-kho"}, 200), ("máy đếm lỗi", {"loi": 1}, 500), ("trả sai kiểu", {"ngay": "x"}, 200)):
         ctx, pg, _ = mo(tra, ma); ok(pg.locator("#luot").count() == 0 and "Tồn kho" in pg.inner_text(".fnote"), f"{ten}: ẩn hẳn, chân trang vẫn bình thường"); ctx.close()
     ctx = b.new_context(); pg = ctx.new_page(); goi = []; pg.on("request", lambda r: goi.append(r.url) if "/api/luot" in r.url else None); pg.goto(B + "/"); pg.wait_for_timeout(700)
     ok(not goi, "mở thử trên máy shop (localhost): không đếm"); b.close()

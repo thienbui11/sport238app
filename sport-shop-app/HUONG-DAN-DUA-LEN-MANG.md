@@ -86,7 +86,8 @@ Cần bật **một lần** trên Cloudflare (gói miễn phí là đủ, khoả
 2. **Nối kho với web:** mở <https://dash.cloudflare.com/?to=/:account/workers-and-pages> → dự án `sport238` → **Settings** (chọn môi trường **Production** nếu trang có hỏi) → **Bindings** → **Add** → **D1 database**:
    - **Variable name:** gõ đúng `LUOT` (chữ in hoa)
    - **D1 database:** chọn `sport238-luot` → **Save**.
-3. **Đưa web lên lại một lần** (mục 5). Mở web, kéo xuống cuối trang là thấy số.
+3. **Đưa web lên lại một lần** (mục 5), phải làm **sau** bước 2 thì mới có tác dụng. Mở web, kéo xuống cuối trang là thấy số.
+4. Không thấy số: mở `https://sport238.pages.dev/api/luot`. Ghi `chua-noi-kho` là bước 2 chưa xong hoặc chưa đưa web lên lại sau bước 2; ghi `kho-loi` là kho D1 đang báo lỗi.
 
 Cách đếm:
 - Một lượt là một lần khách vào web. Xem nhiều trang liền nhau vẫn là một lượt; nghỉ quá 30 phút rồi quay lại là lượt mới. Anh/chị tự mở web cũng được tính.
