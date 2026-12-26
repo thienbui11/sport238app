@@ -82,6 +82,14 @@ Quy tắc tính toán (không cần trình duyệt, Node ≥ 22.18): `node verif
 Đi như khách: lọc giày size 42, thêm hai món liền nhau (món sau bấm khi hình món trước còn đang bay), mở giỏ, đổi số lượng, so tin nhắn với products.json (tên, size, tiền, tổng; không mã SP, không câu bị cấm), mở Zalo, đơn đã sao chép.
 Sau đó: đổi ý giữa các bộ lọc (ai nói sau cùng thì theo người đó); gõ "áo đỏ", "ao do", "đồ bóng đá"; từng khoảng giá; 3XL = XXXL; mất mạng, giỏ hỏng; hình vẽ đúng loại, ghi rõ "Hình vẽ", tương phản với nền ≥ 3:1 ở chế độ sáng và tối (cần `pip install pillow`).
 
+## Lượt truy cập ở góc dưới bên phải (chỉ bản Next.js)
+
+    py tests/test_luot.py http://localhost:3602
+    py -m pytest tests/py/test_dem_luot.py
+
+Bài đầu mở web tĩnh bằng tên giả (mở localhost thì web cố ý không đếm) với số giả: đủ bốn số, đúng góc ở 1366, 390, 320 px, chuyển trang hay tải lại không cộng thêm, nghỉ 31 phút thì cộng, máy đếm lỗi hoặc chưa bật thì ẩn hẳn. Bài sau chạy đúng tệp đưa lên Cloudflare: ngày, tuần, tháng, năm theo giờ Việt Nam.
+Muốn thử với bộ chạy thử của Cloudflare: `npx wrangler pages dev dist --d1 LUOT=thu`.
+
 ## Tìm theo tên CLB, gửi link giỏ hàng / đơn đội (M7, M8)
 
     py tests/test_tim_clb_link.py http://localhost:3602

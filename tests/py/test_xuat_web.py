@@ -35,6 +35,8 @@ def test_next_la_ban_chinh(server, tmp_path, monkeypatch):
     assert (out / "san-pham").is_dir() and not (out / "admin").exists()
     d = json.loads((out / "products.json").read_text(encoding="utf-8"))
     assert d["updated"] == "24/11/2026" and len(d["products"]) == len(list((out / "san-pham").iterdir()))
+    r = json.loads((out / "_routes.json").read_text(encoding="utf-8"))
+    assert r["include"] == ["/api/luot"] and "/api/luot" in (out / "_worker.js").read_text(encoding="utf-8"), "đếm lượt: chỉ một đường dẫn chạy mã, các trang vẫn là tệp tĩnh"
     assert "https://vidu.vn/sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")
 
 

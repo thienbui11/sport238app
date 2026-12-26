@@ -135,6 +135,9 @@ def export(server="http://localhost:3000", out="dist", site_url="", updated=None
     phang_rsc(out)
     data = check_public(out / "products.json")
     (out / "_headers").write_text(HEADERS + "/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n", encoding="utf-8")
+    # đếm lượt truy cập: chỉ /api/luot chạy mã trên Cloudflare, các trang vẫn là tệp tĩnh (không tốn lượt chạy mã)
+    shutil.copy(APP / "tools" / "cloudflare" / "_worker.js", out / "_worker.js")
+    (out / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/api/luot"], "exclude": []}), encoding="utf-8")
     # chép ảnh sản phẩm đang dùng
     (out / "uploads").mkdir(exist_ok=True)
     n_img = 0

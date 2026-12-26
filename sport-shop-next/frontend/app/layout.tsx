@@ -5,6 +5,7 @@ import ArtSprite from "@/components/ArtSprite";
 import CartDrawer from "@/components/CartDrawer";
 import Header, { BottomBar } from "@/components/Header";
 import { Icon } from "@/components/Icons";
+import LuotXem from "@/components/LuotXem";
 import Providers from "@/components/Providers";
 import { getSite, GOOGLE_REVIEW_URL, HOURS, links, phone, SITE_URL, SLOGAN } from "@/lib/shop";
 import "./globals.css";
@@ -64,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <li><Link href="/#ve-shop">Về shop</Link></li>
                 </ul>
               </nav>
-              <p className="fnote">© {site.name}. Tồn kho cập nhật theo đợt, shop xác nhận còn hàng khi chốt đơn.</p>
+              <div className="fnote"><p>© {site.name}. Tồn kho cập nhật theo đợt, shop xác nhận còn hàng khi chốt đơn.</p><LuotXem /></div>
             </div>
           </footer>
           <BottomBar />

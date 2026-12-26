@@ -342,7 +342,15 @@ footer a{color:#fff;font-weight:600}
 footer .flinks ul{gap:0}
 .flinks a{display:inline-flex;align-items:center;min-height:40px;color:var(--on-dark);text-decoration:none}
 .flinks a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-footer .fnote{grid-column:1/-1;padding-top:var(--sp-4);border-top:1px solid rgba(255,255,255,.14);font-size:var(--fs-sm)}
+footer .fnote{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid rgba(255,255,255,.14);font-size:var(--fs-sm)}
+footer .fnote p{margin:0}
+/* Lượt truy cập: góc dưới bên phải */
+.luot{margin-left:auto;text-align:right}
+.luot b{font-weight:600;color:#fff}
+.luot dl{display:flex;justify-content:flex-end;gap:var(--sp-5);margin:var(--sp-1) 0 0}
+.luot dl div{display:flex;flex-direction:column-reverse}
+.luot dt{white-space:nowrap}
+.luot dd{margin:0;font-family:var(--chu-to);font-weight:700;font-size:var(--fs-xl);line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
 .fab{display:none}
 
 /* ===== Giỏ hàng ===== */
@@ -775,6 +783,7 @@ footer .fnote{grid-column:1/-1;padding-top:var(--sp-4);border-top:1px solid rgba
   .phead .lead2{font-size:15px}
   footer .wrap{grid-template-columns:1fr;gap:var(--sp-5);padding-top:var(--sp-6)}
   footer .fzb{width:100%}
+  .luot dl{flex-wrap:wrap;gap:var(--sp-1) var(--sp-4)}
   .gal{margin:0 -16px}
   .thumbs{padding:0 16px}
   .ask{grid-template-columns:1fr}

@@ -76,7 +76,30 @@ Nguồn: [Use Direct Upload with continuous integration](https://developers.clou
 3. Điền `SITE_URL=https://ten-mien-cua-shop` vào `.env`, bấm lại `cap-nhat-web.bat`: sơ đồ web (`sitemap.xml`), ảnh chia sẻ Zalo/Facebook, dữ liệu cho Google sẽ dùng đúng địa chỉ.
 4. Khai báo với Google: vào Google Search Console, thêm tên miền, gửi `https://ten-mien-cua-shop/sitemap.xml`.
 
-## 7. Xem số người ghé web (không cookie)
+## 7. Xem số người ghé web
+
+### 7a. Lượt truy cập hôm nay, tuần, tháng, năm ở góc dưới bên phải web
+
+Cần bật **một lần** trên Cloudflare (gói miễn phí là đủ, khoảng 5 phút). Chưa bật thì web vẫn chạy bình thường, chỉ là không hiện số.
+
+1. **Tạo kho lưu số:** mở <https://dash.cloudflare.com/?to=/:account/workers/d1> (mục **D1 SQL Database**) → **Create database** → tên `sport238-luot` → **Create**.
+2. **Nối kho với web:** mở <https://dash.cloudflare.com/?to=/:account/workers-and-pages> → dự án `sport238` → **Settings** (chọn môi trường **Production** nếu trang có hỏi) → **Bindings** → **Add** → **D1 database**:
+   - **Variable name:** gõ đúng `LUOT` (chữ in hoa)
+   - **D1 database:** chọn `sport238-luot` → **Save**.
+3. **Đưa web lên lại một lần** (mục 5). Mở web, kéo xuống cuối trang là thấy số.
+
+Cách đếm:
+- Một lượt là một lần khách vào web. Xem nhiều trang liền nhau vẫn là một lượt; nghỉ quá 30 phút rồi quay lại là lượt mới. Anh/chị tự mở web cũng được tính.
+- Tính theo giờ Việt Nam; tuần bắt đầu từ thứ Hai. Số chỉ có từ ngày bật (web ghi "đếm từ …"), nên vài ngày đầu bốn số gần như nhau.
+- Tuần vắt qua năm mới: "Tuần này" gồm cả mấy ngày cuối năm cũ nên có thể lớn hơn "Tháng này", "Năm nay" (vừa đếm lại từ 1/1). Số vẫn đúng.
+- Google, Facebook và máy tự động tự xưng tên thì không tính. Ai cố ý bấm cho tăng số vẫn làm được, nên xem số này để biết đông hay vắng, đừng coi là chính xác tuyệt đối.
+- Khách cũng nhìn thấy số này. Kho chỉ lưu ngày và số lượt, không lưu gì về khách; máy khách chỉ nhớ giờ ghé gần nhất.
+- Web đang dùng bản HTML dự phòng thì không hiện và không đếm; số cũ vẫn còn.
+- Xem từng ngày: mở kho `sport238-luot` → **Console** → gõ `SELECT * FROM luot ORDER BY ngay DESC` → **Execute**.
+
+Nguồn: [Nối D1 với Pages](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases), [mức miễn phí của D1](https://developers.cloudflare.com/d1/platform/pricing/).
+
+### 7b. Số liệu chi tiết hơn, chỉ anh/chị xem (không cookie)
 
 Cloudflare **Web Analytics** miễn phí, không dùng cookie hay localStorage để đếm. Nguồn: [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/).
 Bật: Workers & Pages → dự án → **Metrics** → Web Analytics → **Enable**, rồi đưa web lên lại một lần (bấm `cap-nhat-web.bat`). Nguồn: [Get started](https://developers.cloudflare.com/web-analytics/get-started/).
