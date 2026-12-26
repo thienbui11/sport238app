@@ -64,7 +64,7 @@ export default function Header() {
       </div></aside>
       <header className="nav" id="hdr" ref={hdr}>
         <div className="wrap">
-          <Link className="logo" href="/#top" aria-label={`${site.name} – Trang chủ`}><img src="/logo-96.webp" alt="" width={42} height={42} /><span>{site.name}</span></Link>
+          <Link className="logo" href="/#top" aria-label={`${site.name} – Trang chủ`}><img src="/logo-144.webp" alt="" width={52} height={52} /><span>{site.name}</span></Link>
           <nav className="menu" aria-label="Điều hướng">
             {MENU.map(([id, t]) => <Link key={id} data-s={id} href={`/#${id}`} className={active === id ? "on" : ""} aria-current={active === id ? "true" : undefined}>{t}</Link>)}
             <Link href="/chon-do/" className={path?.startsWith("/chon-do") ? "on" : ""}>Chọn đồ</Link>

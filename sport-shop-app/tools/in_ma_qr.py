@@ -28,9 +28,8 @@ def qr_svg(data, cls="qr"):
 
 
 def logo_uri():
-    for f, t in ((APP.parent / "sport-shop-next" / "frontend" / "public" / "logo-96.webp", "image/webp"), (APP / "public" / "logo.png", "image/png")):
-        if f.is_file(): return f"data:{t};base64," + base64.b64encode(f.read_bytes()).decode()
-    return ""
+    f = APP / "public" / "logo.png"      # bản nét: tấm in lớn 28 mm, logo có chữ
+    return "data:image/png;base64," + base64.b64encode(f.read_bytes()).decode() if f.is_file() else ""
 
 
 def build(products, site, shop, zalo, chi_tam_lon=False, review=""):

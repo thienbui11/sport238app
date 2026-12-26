@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  icons: { apple: "/icon-192.png" },
+  icons: { apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "SPORT 238", statusBarStyle: "default" },
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL), alternates: { canonical: "/" } } : {}),
   openGraph: { type: "website", locale: "vi_VN", siteName: "SPORT 238", title: "SPORT 238 – Đồ bóng đá, giày, phụ kiện", description: `${SLOGAN} Chọn size, nhắn shop qua Zalo hoặc Messenger. SPORT 238 – KCN An Hiệp, Vĩnh Long.`, ...(SITE_URL ? { url: "/", images: [{ url: "/logo.png", alt: "SPORT 238" }] } : {}) },
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer>
             <div className="wrap">
               <div className="fcol">
-                <p className="fb"><img src="/logo-96.webp" alt="" width={44} height={44} loading="lazy" /><span>{site.name}<small>KCN An Hiệp, Vĩnh Long</small></span></p>
+                <p className="fb"><img src="/logo-144.webp" alt="" width={64} height={64} loading="lazy" /><span>{site.name}<small>KCN An Hiệp, Vĩnh Long</small></span></p>
                 <p>Đồ bóng đá, giày, quần áo thể thao, phụ kiện. Chọn hàng trên web, nhắn shop qua Zalo hoặc Messenger.</p>
                 <a className="btn sm fzb" href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo {phone(site.zalo)}</a>
               </div>
