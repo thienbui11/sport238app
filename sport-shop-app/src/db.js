@@ -58,7 +58,7 @@ function importProducts(list) {
   return { products: list.length, variants: nv };
 }
 
-const CATEGORIES = ["Cờ, Cúp, Huy Chương", "Giày bóng đá", "Quần áo CLB/Đội tuyển", "Quần áo không logo", "Quần áo trẻ em", "Phụ kiện thể thao", "Vớ/tất ống đồng", "Cầu lông"];
+const CATEGORIES = ["Cờ, Cúp, Huy Chương", "Giày bóng đá", "Giày thể thao", "Quần áo CLB/Đội tuyển", "Quần áo không logo", "Quần áo trẻ em", "Phụ kiện thể thao", "Vớ/tất ống đồng", "Cầu lông"];
 
 // Thông tin chỉ có trên web (Sapo không quản lý): không bị ghi đè khi nhập lại từ Sapo
 function setProductInfo(id, o) {
@@ -96,4 +96,28 @@ function seedIfEmpty() {
   }
 }
 
-module.exports = { DATA, catalog, importProducts, setImages, setProductInfo, getConfig, setConfig, seedIfEmpty };
+// Cài đặt nội bộ (không công khai): vd bật/tắt tự cập nhật web
+function getSetting(k) { const r = db.prepare("SELECT value FROM settings WHERE key=?").get("_" + k); return r ? r.value : null; }
+function setSetting(k, v) { db.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run("_" + k, String(v)); }
+
+// Q5: sao lưu / quay lại bản sao lưu ngay khi trang quản trị đang chạy (không phải tắt máy chủ)
+const q = (f) => "'" + String(f).replace(/'/g, "''") + "'";
+function backupTo(file) { db.exec(`VACUUM INTO ${q(file)}`); }
+/** Chép lại dữ liệu hàng + ảnh (products, variants, images) từ một bản sao lưu; cài đặt shop giữ nguyên. Một giao dịch: lỗi thì không đổi gì. */
+function restoreFrom(file) {
+  db.exec(`ATTACH DATABASE ${q(file)} AS bk`);
+  try {
+    const cols = (s, t) => db.prepare(`PRAGMA ${s}.table_info(${t})`).all().map((c) => c.name);
+    tx(() => {
+      for (const t of ["products", "variants", "images"]) {
+        const have = cols("bk", t);
+        if (!have.length) throw new Error("bad_backup");
+        const c = cols("main", t).filter((x) => have.includes(x)).join(",");
+        db.exec(`DELETE FROM main.${t}`);
+        db.exec(`INSERT INTO main.${t}(${c}) SELECT ${c} FROM bk.${t}`);
+      }
+    });
+  } finally { db.exec("DETACH DATABASE bk"); }
+}
+
+module.exports = { DATA, catalog, importProducts, setImages, setProductInfo, getConfig, setConfig, seedIfEmpty, getSetting, setSetting, backupTo, restoreFrom };

@@ -6,7 +6,7 @@ Chỉ dùng thư viện có sẵn của Python.
 
 dist/ gồm: index.html, products.json, config.json, logo.png, uploads/ (ảnh sản phẩm), _headers, robots.txt
 Dữ liệu lấy qua API công khai của trang quản trị nên không bao giờ có giá nhập, giá vốn hay giá buôn."""
-import argparse, datetime, json, pathlib, shutil, sys, urllib.request
+import argparse, datetime, json, pathlib, shutil, sys, urllib.parse, urllib.request
 
 APP = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = """/*
@@ -26,6 +26,14 @@ HEADERS = """/*
 def fetch_json(url):
     with urllib.request.urlopen(url, timeout=30) as r:
         return json.load(r)
+
+
+def stub(folder, to):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(
+        f'<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>SPORT 238</title>'
+        f'<meta http-equiv="refresh" content="0;url={to}"><script>location.replace({json.dumps(to)})</script>'
+        f'<a href="{to}">Mở trang SPORT 238</a></html>', encoding="utf-8")
 
 
 def export(server="http://localhost:3000", out="dist", site_url="", updated=None, quiet=False):
@@ -55,6 +63,13 @@ def export(server="http://localhost:3000", out="dist", site_url="", updated=None
     (out / "products.json").write_text(json.dumps(products, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
     shutil.copy(APP / "public" / "logo.png", out / "logo.png")
+    # Đường dẫn riêng từng sản phẩm của bản chính (/san-pham/MÃ/ – dùng trong mã QR dán ở shop, link chia sẻ) vẫn mở đúng
+    # sản phẩm khi web đang dùng bản HTML dự phòng: trang nhỏ chuyển sang /#p-MÃ. Trang đặt đội, bảng size → trang chủ.
+    for p in products["products"]:
+        to = "/#p-" + urllib.parse.quote(p["id"], safe="")
+        stub(out / "san-pham" / p["id"], to)
+    for d in ("dat-doi", "bang-size", "chon-do"):
+        stub(out / d, "/")
     (out / "_headers").write_text(HEADERS, encoding="utf-8")
     robots = "User-agent: *\nAllow: /\n" + (f"Sitemap: {site_url.rstrip('/')}/sitemap.xml\n" if site_url else "")
     (out / "robots.txt").write_text(robots, encoding="utf-8")

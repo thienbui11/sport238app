@@ -8,8 +8,35 @@ try:
 except Exception:
     api=json.load(urllib.request.urlopen(B+"/products.json"))   # web tĩnh
 prods=api["products"]
+# Chủ shop yêu cầu 25/11/2026: áo CLB/Đội tuyển hết hàng tạm ẩn khỏi danh sách web (trang riêng vẫn có)
+def listed(p): return not (p["category"] == "Quần áo CLB/Đội tuyển" and sum(max(0, v["inventory_quantity"]) for v in p["variants"]) <= 0)
+allp=prods; prods=[p for p in allp if listed(p)]
 print("API:",len(prods),"sản phẩm")
 fails=[];errs=[]
+def show_all(pg):
+    # danh sách hiện 20 sản phẩm mỗi lần; bấm "Xem thêm" cho tới hết
+    while pg.locator("#more").is_visible(): pg.click("#more button"); pg.wait_for_timeout(40)
+def vkey(s):
+    """Khóa so tên theo bảng chữ cái tiếng Việt (như web): a<ă<â, d<đ, e<ê, o<ô<ơ, u<ư; dấu thanh không tính; 3 từ đầu."""
+    import unicodedata
+    out = []
+    for ch in " ".join(s.lower().split()[:3]):
+        if ch == "đ": out.append(("d", 1)); continue
+        d = unicodedata.normalize("NFD", ch)
+        v = 1 if "̆" in d else 2 if "̂" in d else 3 if "̛" in d else 0
+        out.append((d[0], v))
+    return out
+
+
+def check_abc(names, where, cv=True):
+    """Thứ tự tên A–Z (chủ shop yêu cầu 25/11): các "Quần áo CV…" liền nhau, tên không đi lùi (so không dấu, không phân biệt hoa thường)."""
+    import unicodedata
+    k = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("đ", "d")) if not unicodedata.combining(c))
+    cvi = [i for i, n in enumerate(names) if k(n).startswith("quan ao cv")]
+    back = [(names[i], names[i + 1]) for i in range(len(names) - 1) if vkey(names[i]) > vkey(names[i + 1])]
+    cv_ok = not cv or (bool(cvi) and cvi == list(range(cvi[0], cvi[0] + len(cvi))))
+    return cv_ok and not back, back[:2]
+
 def fail(m):
     fails.append(m); print("  ✗",m)
 with sync_playwright() as p:
@@ -23,25 +50,42 @@ with sync_playwright() as p:
     lines=pg.evaluate("(()=>{const h=document.querySelector('.hero h1');return Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight))})()")
     print("Số dòng tiêu đề hero:",lines)
     if lines>3:fail(f"tiêu đề hero {lines} dòng")
+    show_all(pg)
+    byid={p["id"]:p for p in allp}
+    order=[byid[i] for i in pg.eval_on_selector_all("#grid .card", "e=>e.map(x=>x.dataset.pid)")]
+    st=[sum(max(0,v["inventory_quantity"]) for v in p["variants"])>0 for p in order]
+    if st!=sorted(st,reverse=True): fail("hàng hết chưa xếp sau hàng còn")
+    nm=lambda p:p.get("display_title") or p["title"]
+    # sản phẩm "nổi bật" được lên đầu (quy tắc chủ shop), phần còn lại theo tên A–Z
+    ft = [bool(p.get("featured")) for p,s in zip(order,st) if s]
+    if ft != sorted(ft, reverse=True): fail("sản phẩm nổi bật chưa lên đầu")
+    a1, b1 = check_abc([nm(p) for p,s in zip(order,st) if s and not p.get("featured")], "còn hàng"); a2, b2 = check_abc([nm(p) for p,s in zip(order,st) if not s and not p.get("featured")], "hết hàng", cv=False)
+    abc_ok, abc_back = a1 and a2, b1 + b2
+    print("Sắp xếp A–Z:", "đúng" if abc_ok else abc_back)
+    if not abc_ok: fail(f"danh sách chưa xếp theo tên A–Z: {abc_back}")
     tiles=pg.eval_on_selector_all(".cat","els=>els.map(e=>[e.querySelector('b').textContent,e.querySelector('span').textContent])")
     print("Ô danh mục:",tiles)
-    if len(tiles)!=8:fail("không đủ 8 ô danh mục")
+    if len(tiles)!=9:fail("không đủ 9 ô danh mục")
     # 2. không có chữ ship/giao hàng
     html=pg.content()
     bad=re.findall(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng|vận chuyển",pg.inner_text("body"))
     pg.click("#cb");txt=pg.inner_text("#dr");bad+=re.findall(r"(?i)\bship\b|giao hàng|phí giao|gửi hàng",txt);pg.click("#dx")
     if bad:fail(f"còn chữ giao/ship: {bad}")
+    # chủ shop yêu cầu 25/11/2026: bỏ các câu "giữ hàng cho bạn", "ghé shop nhận hàng"
+    pg.click("#cb");drt=pg.inner_text("#dr");pg.click("#dx")
+    bad2=re.findall(r"(?i)giữ hàng|nhận hàng|ghé shop|ghé lấy",pg.inner_text("body")+" "+drt+" "+(pg.get_attribute("meta[property='og:description']","content") or ""))
+    if bad2:fail(f"còn câu giữ hàng/ghé shop nhận hàng: {bad2}")
     # 3. link Facebook
-    for sel,want in [("#sfb","https://www.facebook.com/Sport238"),("#ff","https://www.facebook.com/Sport238"),("#fs","https://m.me/Sport238"),("[data-fp]","https://www.facebook.com/Sport238"),("[data-fb]","https://m.me/Sport238"),("#fab","https://zalo.me/0962374770")]:
+    for sel,want in [("#sfb","https://www.facebook.com/Sport238"),("#ff","https://www.facebook.com/Sport238"),("#fs","https://www.facebook.com/messages/t/448647705159619"),("[data-fp]","https://www.facebook.com/Sport238"),("[data-fb]","https://www.facebook.com/messages/t/448647705159619"),("#fab","https://zalo.me/0962374770")]:
         got=pg.get_attribute(sel,"href")
         print(" ",sel,"→",got)
         if got!=want:fail(f"{sel}: {got} != {want}")
     # 4. lọc theo danh mục
-    for c in ["Cờ, Cúp, Huy Chương","Giày bóng đá","Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em","Phụ kiện thể thao","Vớ/tất ống đồng","Cầu lông"]:
-        pg.click(f".cat[data-go='{c}']");pg.wait_for_timeout(120)
+    for c in ["Cờ, Cúp, Huy Chương","Giày bóng đá","Giày thể thao","Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em","Phụ kiện thể thao","Vớ/tất ống đồng","Cầu lông"]:
+        pg.click(f".cat[data-go='{c}']");pg.wait_for_timeout(120);show_all(pg)
         got=pg.eval_on_selector_all("#grid .card","e=>e.length");want=sum(1 for x in prods if x["category"]==c)
         if got!=want:fail(f"danh mục {c}: hiện {got}, đúng {want}")
-    pg.click(".chip[data-c='Tất cả']");pg.wait_for_timeout(100)
+    pg.click(".chip[data-c='Tất cả']");pg.wait_for_timeout(100);show_all(pg)
     if pg.eval_on_selector_all("#grid .card","e=>e.length")!=len(prods):fail("chip Tất cả sai số lượng")
     # 6. chip size trên thẻ
     withsz=sum(1 for x in prods if any(v["option1"] for v in x["variants"]))
@@ -67,7 +111,7 @@ with sync_playwright() as p:
             else:
                 pg.click(f"[data-sz='{sizes[0]}']")
                 if not pg.is_disabled("#ad"):fail(f"{x['title']}: hết hàng nhưng nút thêm vẫn bật")
-        elif x["category"] in("Giày bóng đá","Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em"):
+        elif x["category"] in("Giày bóng đá","Giày thể thao","Quần áo CLB/Đội tuyển","Quần áo không logo","Quần áo trẻ em"):
             if not pg.query_selector(".note"):fail(f"{x['title']}: thiếu ghi chú chưa có size")
         checked+=1
     print("Đã kiểm tra",checked,"trang chi tiết")
@@ -88,7 +132,7 @@ with sync_playwright() as p:
     if first:first.click()
     ot=pg.evaluate("document.querySelector('#dpick').textContent");print("Ghi chú nhận hàng:",ot[:60],"…")
     pg.screenshot(path=OUTDIR+"/t_cart.png")
-    pg.click("#cc");pg.wait_for_timeout(100)
+    pg.click("#cc");pg.click("#ccy");pg.wait_for_timeout(100)
     # 8. điện thoại
     m=b.new_context(viewport={"width":390,"height":844}).new_page()
     m.goto(B+"/");m.wait_for_selector(".cat")

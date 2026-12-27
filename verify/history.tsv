@@ -1,0 +1,27 @@
+ts	id	event	commit	hash	note	result
+2026-12-25T02:22:06Z	lac-dung-han	add	a2c812d	b9c02f67a78a8f1b	Ngừng đẩy thì áo treo về đứng yên trong 4 giây, góc không bao giờ quá 16 độ, số lạ không làm hỏng	unchecked
+2026-12-25T02:22:06Z	loc-mau-con-hang	add	a2c812d	c95f324b39c0196e	Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc, số ghi cạnh màu bằng số món hiện ra	unchecked
+2026-12-25T02:22:06Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.3 s	holds
+2026-12-25T02:22:06Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.8 s	holds
+2026-12-25T02:22:23Z	lac-dung-han	mutate	a2c812d	b9c02f67a78a8f1b	killed 21 (2 by a timeout), survived 16, invalid 0. 37 planted. Report in verify/mutation/lac-dung-han.txt	killed 21 of 37
+2026-12-25T02:22:31Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.2 s	holds
+2026-12-25T02:22:32Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.7 s	holds
+2026-12-25T02:23:03Z	lac-dung-han	mutate	a2c812d	b9c02f67a78a8f1b	killed 24 (2 by a timeout), survived 13, invalid 0. 37 planted. Report in verify/mutation/lac-dung-han.txt	killed 24 of 37
+2026-12-25T02:23:16Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 60, survived 30, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 60 of 90
+2026-12-25T02:23:39Z	lac-dung-han	run	a2c812d	b9c02f67a78a8f1b	exit 0, 0.2 s	holds
+2026-12-25T02:23:39Z	loc-mau-con-hang	run	a2c812d	c95f324b39c0196e	exit 0, 0.4 s	holds
+2026-12-25T02:24:24Z	loc-mau-con-hang	mutate	a2c812d	c95f324b39c0196e	killed 82, survived 8, invalid 0. 90 planted of 163 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 82 of 90
+2026-12-25T02:36:02Z	lac-dung-han	run	36351b2	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:36:02Z	loc-mau-con-hang	run	36351b2	c95f324b39c0196e	exit 0, 0.4 s	holds
+2026-12-25T02:55:43Z	lac-dung-han	run	d877dea	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:55:43Z	loc-mau-con-hang	run	d877dea	c7d36dd09d3b99d8	exit 0, 0.7 s	holds
+2026-12-25T02:56:10Z	loc-mau-con-hang	amend	d877dea	c7d36dd09d3b99d8	was {"property":"Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc, số ghi cạnh màu bằng số món hiện ra","covers":"sport-shop-next/frontend/lib/mau.ts","command":"node verify/mau.mjs","level":"sampled"} evidence: Bản chấm vòng 1 F1: size web chọn sẵn dính sang lần lọc sau làm thêm nhầm size vào giỏ. Quy tắc mới: ai nói sau cùng thì theo người đó	unchecked
+2026-12-25T02:56:59Z	loc-mau-con-hang	mutate	d877dea	c7d36dd09d3b99d8	killed 154, survived 25, invalid 0. 179 planted. Report in verify/mutation/loc-mau-con-hang.txt	killed 154 of 179
+2026-12-25T02:57:08Z	lac-dung-han	run	d877dea	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T02:57:08Z	loc-mau-con-hang	run	d877dea	c7d36dd09d3b99d8	exit 0, 0.7 s	holds
+2026-12-25T02:57:58Z	loc-mau-con-hang	mutate	d877dea	c7d36dd09d3b99d8	killed 156, survived 23, invalid 0. 179 planted. Report in verify/mutation/loc-mau-con-hang.txt	killed 156 of 179
+2026-12-25T03:25:21Z	loc-mau-con-hang	amend	48636ce	feccf9d0802b0455	was {"property":"Lọc màu hoặc size chỉ hiện và chọn sẵn biến thể còn hàng đúng bộ lọc; bộ lọc đặt sau thắng lựa chọn cũ, khách bấm sau thắng bộ lọc; số ghi cạnh màu bằng số món hiện ra","covers":"sport-shop-next/frontend/lib/mau.ts","command":"node verify/mau.mjs","level":"sampled"} evidence: judge round 2 F1, F3, F4: price filter, typed color words and 3XL=XXXL now go through the same rules; owner feature rules unchanged	unchecked
+2026-12-25T03:25:21Z	loc-mau-con-hang	run	48636ce	feccf9d0802b0455	exit 0, 1.5 s	holds
+2026-12-25T03:26:21Z	loc-mau-con-hang	mutate	48636ce	feccf9d0802b0455	killed 140, survived 10, invalid 0. 150 planted of 279 possible, seed 1. Report in verify/mutation/loc-mau-con-hang.txt	killed 140 of 150
+2026-12-25T03:27:44Z	lac-dung-han	run	48636ce	b9c02f67a78a8f1b	exit 0, 0.1 s	holds
+2026-12-25T03:27:45Z	loc-mau-con-hang	run	48636ce	feccf9d0802b0455	exit 0, 1.5 s	holds

@@ -1,64 +1,100 @@
+import GiaTreo from "@/components/GiaTreo";
+import { Icon } from "@/components/Icons";
 import Storefront from "@/components/Shop";
-import { CATEGORIES, getCatalog, getSite, links, phone } from "@/lib/shop";
+import { MapEmbed, RecentlyViewed } from "@/components/Extras";
+import { NutMess } from "@/components/Mess";
+import { chonTreo } from "@/lib/treo";
+import { abs, getCatalog, listed, getSite, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, HOURS, links, pack, phone, SITE_URL, SLOGAN } from "@/lib/shop";
 
 export const revalidate = 60;
 
-const RIBBON = ["ÁO CLB & ĐỘI TUYỂN ⚽", "GIÀY BÓNG ĐÁ 👟", "ĐỒNG PHỤC ĐỘI NHÓM 🎽", "CÚP · HUY CHƯƠNG 🏆", "PHỤ KIỆN 🎒", "CẦU LÔNG 🏸"];
-const SERVICES = ["Áo bóng đá CLB và đội tuyển", "Áo bóng đá không logo", "Giày bóng đá, giày thể dục", "Quần áo thể thao", "Đồng phục đội nhóm, công ty", "Phụ kiện bóng đá, thể thao"];
+const SERVICES = ["Áo bóng đá CLB và đội tuyển", "Áo bóng đá không logo", "Giày bóng đá, giày thể thao", "Quần áo thể thao trẻ em", "Đồng phục đội nhóm, công ty", "Phụ kiện bóng đá, cầu lông"];
 
 export default async function Home() {
-  const [{ products, updated }, site] = await Promise.all([getCatalog(), getSite()]);
+  const [{ products: all, updated }, site] = await Promise.all([getCatalog(), getSite()]);
+  const products = all.filter(listed);
   const l = links(site);
+  // Thông tin cửa hàng cho Google (địa chỉ, giờ mở cửa). Không ghi số điện thoại khi chủ shop chưa xác nhận số gọi được.
+  const ld = {
+    "@context": "https://schema.org", "@type": "SportingGoodsStore", name: site.name,
+    address: { "@type": "PostalAddress", streetAddress: "238 ấp Thuận Điền (Ngã 3 KCN An Hiệp)", addressLocality: "xã Phú Túc", addressRegion: "Vĩnh Long", addressCountry: "VN" },
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "08:00", closes: "21:00" }],
+    sameAs: [l.page, ...(GOOGLE_MAPS_URL ? [GOOGLE_MAPS_URL] : [])],
+    ...(SITE_URL ? { url: abs("/"), image: abs("/logo.png") } : {}),
+  };
   return (
     <>
-      <div className="herobg">
-        <div className="wrap">
-          <section id="top" className="hero">
-            <div>
-              <span className="pill">⚽ PASSION FOR FOOTBALL</span>
-              <h1>Đồ bóng đá,<br /><span className="hl">chọn đúng size</span><br />nhận tại shop</h1>
-              <p>Xem size, màu và tình trạng hàng, thêm vào giỏ rồi gửi danh sách cho shop qua Zalo hoặc Messenger. Shop giữ hàng, bạn ghé lấy.</p>
-              <div className="hbtns">
-                <a className="btn" href="#san-pham">Xem sản phẩm →</a>
-                <a className="btn ghost" href={l.zalo} target="_blank" rel="noopener">💬 Nhắn Zalo</a>
-              </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      {/* Phòng thay đồ: tường đỏ đô, thanh treo áo chạy ngang; dưới là dải sàn ghi số hàng đang bán và địa chỉ */}
+      <section id="top" className="hero" aria-labelledby="hero-h">
+        <div className="wrap hdau">
+          <h1 id="hero-h">{SLOGAN}</h1>
+          <div className="hphu">
+            <p className="lead">Áo CLB, áo không logo, giày, vớ và phụ kiện. Xem còn size nào rồi gửi đơn cho shop qua Zalo hoặc Messenger.</p>
+            <div className="hbtns">
+              <a className="btn trang" href="#san-pham">Xem sản phẩm</a>
+              <a className="btn light" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo</a>
             </div>
-            <div className="art" aria-hidden="true">
-              <div className="b2" /><div className="b1" /><img className="lg" src="/logo.png" alt="" />
-              <span className="e1">⚽</span><span className="e2">👟</span><span className="e3">🏆</span>
-              <span className="cf f1">👟 Giày bóng đá</span><span className="cf f2">🏆 Cúp · Huy chương</span><span className="cf f3">⚽ Áo CLB &amp; đội tuyển</span>
-            </div>
-          </section>
-          <div className="stats">
-            <div className="stat"><b>{products.length}</b><span>sản phẩm</span></div>
-            <div className="stat"><b>{CATEGORIES.length}</b><span>danh mục</span></div>
-            <div className="stat"><b>📏</b><span>Xem tồn từng size</span></div>
-            <div className="stat"><b>📍</b><span>Ghé shop nhận hàng</span></div>
           </div>
         </div>
+        <GiaTreo items={chonTreo(products)} />
+      </section>
+      <div className="san">
+        <div className="wrap">
+          <p className="stats"><span className="stat"><b>{products.length}</b> <span>sản phẩm đang bán, xem được tồn kho từng size</span></span></p>
+          <aside className="visit" aria-label="Địa chỉ cửa hàng">
+            <span className="vd"><Icon n="pin" />{site.address}</span>
+            <a data-map href={l.map} target="_blank" rel="noopener"><Icon n="map" />Chỉ đường</a>
+          </aside>
+        </div>
       </div>
-      <div className="ribbon" aria-hidden="true"><div>{[...RIBBON, ...RIBBON].map((t, i) => <span key={i}>{t}</span>)}</div></div>
 
-      <Storefront products={products} updated={updated} />
+      <Storefront data={pack(products)} updated={updated} />
+      <div className="wrap"><RecentlyViewed /></div>
 
-      <section id="ve-shop" className="sec wrap">
+      <section id="ve-shop" className="sec wrap" aria-labelledby="vs-h">
+        <div className="sh"><div><h2 id="vs-h">Về {site.name}</h2></div></div>
         <div className="about">
-          <h2>Về {site.name}</h2>
-          <p>{site.name} – KCN An Hiệp chuyên cung cấp quần áo, giày, phụ kiện bóng đá, cầu lông… Nhắn shop để được tư vấn size và giữ hàng, sau đó ghé shop nhận hàng.</p>
-          <div className="tags">{SERVICES.map((s) => <span key={s}>{s}</span>)}</div>
-          <p className="addr2">📍 {site.address}</p>
-          <div className="links"><a href={l.map} target="_blank" rel="noopener">Chỉ đường</a><a href={l.page} target="_blank" rel="noopener">Facebook</a><a href={l.zalo} target="_blank" rel="noopener">Zalo {phone(site.zalo)}</a></div>
+          <div>
+            <p>{site.name} – KCN An Hiệp chuyên quần áo, giày, phụ kiện bóng đá và cầu lông. Nhắn shop qua Zalo hoặc Messenger để được tư vấn size.</p>
+            <ul className="tags">{SERVICES.map((s) => <li key={s}>{s}</li>)}</ul>
+          </div>
+          <div className="panel">
+            <ul className="info">
+              <li><Icon n="pin" /><span className="addr2">{site.address}</span></li>
+              <li><Icon n="clock" /><span className="hours">Mở cửa {HOURS.time}, {HOURS.days}</span></li>
+            </ul>
+            <div className="links">
+              <a className="btn ghost sm" data-map href={l.map} target="_blank" rel="noopener"><Icon n="map" />Chỉ đường</a>
+              <a className="btn ghost sm" data-fp href={l.page} target="_blank" rel="noopener"><Icon n="facebook" />Facebook</a>
+              <a className="btn sm" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Zalo {phone(site.zalo)}</a>
+              {GOOGLE_REVIEW_URL && <a className="btn ghost sm" id="gr" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener"><Icon n="star" />Đánh giá trên Google</a>}
+            </div>
+            <MapEmbed address={site.address} />
+          </div>
         </div>
       </section>
-      <section id="cach-mua" className="sec wrap">
-        <span className="eyebrow">CÁCH MUA</span>
-        <h2>Mua hàng siêu dễ</h2><p className="sub" />
-        <div className="steps">
-          <div className="step"><i>1</i><b>Chọn món</b><span>Chọn size, màu rồi thêm vào giỏ</span></div>
-          <div className="step"><i>2</i><b>Nhắn shop</b><span>Gửi danh sách qua Zalo hoặc Messenger</span></div>
-          <div className="step"><i>3</i><b>Ghé shop nhận hàng</b><span>Shop giữ hàng cho bạn, bạn ghé lấy tại cửa hàng</span></div>
+
+      <section id="cach-mua" className="sec wrap" aria-labelledby="cm-h">
+        <div className="sh"><div><h2 id="cm-h">Cách mua hàng</h2><p className="sub">Không cần tài khoản, không thanh toán trên web.</p></div></div>
+        {/* Bảng chiến thuật: bóng chuyền qua ba bước khi cuộn tới (không hỗ trợ thì bóng nằm sẵn ở bước cuối) */}
+        <div className="bang">
+          <svg className="ve-san" viewBox="0 0 1140 190" aria-hidden="true" focusable="false">
+            <g className="vach"><path d="M570-40V230" /><circle cx="570" cy="95" r="70" /><path d="M-10 25h130v140H-10M1150 25h-130v140h130" /></g>
+            <path className="chuyen" d="M190 118C300 10 450 10 570 95S840 180 950 70" />
+            <g className="cau"><circle cx="190" cy="118" r="17" /><circle cx="570" cy="95" r="17" /><circle cx="950" cy="70" r="17" /></g>
+            <g className="bong"><use href="#art-ball" x="-24" y="-27" width="48" height="48" /></g>
+          </svg>
+          <ol className="steps">
+            <li className="step"><i>1</i><div><b>Chọn món</b><p>Chọn size, màu rồi bấm “Thêm vào giỏ”.</p></div></li>
+            <li className="step"><i>2</i><div><b>Nhắn shop</b><p>Mở giỏ, bấm gửi đơn qua Zalo hoặc Messenger.</p></div></li>
+            <li className="step"><span className="bong-doc" aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false"><use href="#art-ball" /></svg></span><i>3</i><div><b>Shop xác nhận</b><p>Shop nhắn lại xác nhận đơn. Mở cửa {HOURS.time} hằng ngày.</p></div></li>
+          </ol>
         </div>
-        <div className="cta"><a className="btn" href={l.zalo} target="_blank" rel="noopener">💬 Nhắn Zalo {phone(site.zalo)}</a><a className="btn ghost" href={l.messenger} target="_blank" rel="noopener">Nhắn Messenger</a></div>
+        <div className="cta">
+          <a className="btn" data-zl href={l.zalo} target="_blank" rel="noopener"><Icon n="chat" />Nhắn Zalo {phone(site.zalo)}</a>
+          <NutMess className="btn ghost"><Icon n="messenger" />Nhắn Messenger</NutMess>
+        </div>
       </section>
     </>
   );
